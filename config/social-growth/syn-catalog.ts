@@ -2759,4 +2759,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "lilac cascade kinetic geometry radial structure 65766614",
     format: "avif",
   },
+  {
+    id: "2026-10-23-charcoal-geometric-abstraction-flowing-contours-41029521",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-charcoal-geometric-abstraction-flowing-contours-41029521.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "charcoal geometric abstraction flowing contours 41029521",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-gentle-monochromatic-study-calligraphic-beams-26114713",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-gentle-monochromatic-study-calligraphic-beams-26114713.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "gentle monochromatic study calligraphic beams 26114713",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-obsidian-sculptural-abstraction-concentric-squares-65592182",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-obsidian-sculptural-abstraction-concentric-squares-65592182.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "obsidian sculptural abstraction concentric squares 65592182",
+    format: "avif",
+  },
 ];
