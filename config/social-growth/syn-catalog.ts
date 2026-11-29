@@ -2783,4 +2783,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "obsidian sculptural abstraction concentric squares 65592182",
     format: "avif",
   },
+  {
+    id: "2026-10-23-acrylic-monochromatic-study-floating-discs-1871356",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-acrylic-monochromatic-study-floating-discs-1871356.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "acrylic monochromatic study floating discs 1871356",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-black-tessellation-biomorphic-abstraction-94220285",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-black-tessellation-biomorphic-abstraction-94220285.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "black tessellation biomorphic abstraction 94220285",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-indirect-biomorphic-abstraction-folded-planes-99329568",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-indirect-biomorphic-abstraction-folded-planes-99329568.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "indirect biomorphic abstraction folded planes 99329568",
+    format: "avif",
+  },
 ];
