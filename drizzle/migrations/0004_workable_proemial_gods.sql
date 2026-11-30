@@ -1,0 +1,1 @@
+ALTER TABLE `chatbots` ADD `last_seen_at` integer;

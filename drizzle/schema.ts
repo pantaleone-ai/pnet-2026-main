@@ -135,6 +135,8 @@ export const chatbots = sqliteTable("chatbots", {
   leadCaptureMode: text("lead_capture_mode").notNull().default("contact"),
   /** JSON: { theme, launcherPosition } — safe subset only. */
   appearanceJson: text("appearance_json").notNull().default("{}"),
+  /** Last inbound embed ping (install verification handshake). */
+  lastSeenAt: integer("last_seen_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
