@@ -2807,4 +2807,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "indirect biomorphic abstraction folded planes 99329568",
     format: "avif",
   },
+  {
+    id: "2026-10-24-bands-spatial-abstraction-parallel-85833099",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-bands-spatial-abstraction-parallel-85833099.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "bands spatial abstraction parallel 85833099",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-arcs-topological-abstraction-concentric-123072",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-arcs-topological-abstraction-concentric-123072.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "arcs topological abstraction concentric 123072",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-lattice-sculptural-abstraction-hexagonal-92215617",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-lattice-sculptural-abstraction-hexagonal-92215617.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "lattice sculptural abstraction hexagonal 92215617",
+    format: "avif",
+  },
 ];
