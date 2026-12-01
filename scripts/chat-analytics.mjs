@@ -18,17 +18,13 @@ const DAYS = daysIdx >= 0 ? Number(args[daysIdx + 1]) || 14 : 14;
 
 function namespaceId() {
   if (process.env.CHAT_KV_NAMESPACE_ID) return process.env.CHAT_KV_NAMESPACE_ID;
-  // wrangler.jsonc has comments — strip them before parsing.
-  const raw = readFileSync("wrangler.jsonc", "utf-8").replace(
-    /\/\/.*$/gm,
-    "",
-  );
-  const config = JSON.parse(raw);
-  const ns = (config.kv_namespaces || []).find(
-    (n) => n.binding === "CHAT_ANALYTICS",
-  );
-  if (!ns) throw new Error("CHAT_ANALYTICS namespace not in wrangler.jsonc");
-  return ns.id;
+  // wrangler.jsonc has comments (and URLs containing //), so a full parse
+  // after comment-stripping is fragile — extract the id with a regex.
+  const raw = readFileSync("wrangler.jsonc", "utf-8");
+  const block = raw.match(/\{[^{}]*"binding"\s*:\s*"CHAT_ANALYTICS"[^{}]*\}/);
+  const id = block?.[0].match(/"id"\s*:\s*"([^"]+)"/)?.[1];
+  if (!id) throw new Error("CHAT_ANALYTICS namespace not in wrangler.jsonc");
+  return id;
 }
 
 function wrangler(...a) {

@@ -670,7 +670,7 @@ export async function POST(request: Request) {
     // count. Token counts remain log-only. Raw question text (≤200 chars)
     // is stored owner-approved for zero-result search-term mining.
     let kvMissingWarned = false;
-    const schedule = (r: TurnReport) => {
+    const schedule = (r: TurnReport & { zeroResult?: boolean }) => {
       if (!kv) {
         if (!kvMissingWarned) {
           kvMissingWarned = true;
@@ -688,7 +688,9 @@ export async function POST(request: Request) {
         promptBucket: lengthBucket(message.length),
         retrievalMs: requestElapsed(),
         serverMs: requestElapsed(),
-        zeroResult: context.length === 0,
+        // Intent answers bypass retrieval (context stays empty), so they
+        // must never count as zero-result — the caller overrides this.
+        zeroResult: r.zeroResult ?? context.length === 0,
         question: message.slice(0, 200),
         via: via ?? "typed",
         route: routeGroup(route),
@@ -711,7 +713,7 @@ export async function POST(request: Request) {
     // on lexical luck. Same SSE shape as every other answer.
     const intent = matchIntent(message);
     if (intent) {
-      schedule({ path: "intent", model: intent.id });
+      schedule({ path: "intent", model: intent.id, zeroResult: false });
       return streamIntent(intent);
     }
 
