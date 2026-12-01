@@ -3,9 +3,11 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-import { subscriptions, webhookEvents } from "@/drizzle/schema";
+import { organizationMembers, subscriptions, user, webhookEvents } from "@/drizzle/schema";
 import { getDb, isUniqueViolation, type ChatDatabase } from "@/lib/db";
 import { getBillingConfig } from "@/lib/billing";
+import { getChatPlan, isValidPlanId, TRIAL_DAYS } from "@/config/plans";
+import { getResendClient } from "@/lib/resendClient";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +35,8 @@ export async function POST(request: Request) {
     CHAT_DB?: unknown;
     STRIPE_SECRET_KEY?: string;
     STRIPE_WEBHOOK_SECRET?: string;
+    RESEND_API_KEY?: string;
+    CONTACT_FROM_EMAIL?: string;
   };
   const cfg = getBillingConfig(e as { STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; BETTER_AUTH_URL?: string });
   if (!cfg.stripeSecretKey || !cfg.webhookSecret) {
@@ -65,8 +69,9 @@ export async function POST(request: Request) {
   // and journaling is safe (retry re-applies the same values, then hits
   // the UNIQUE row). Journal-first would be wrong here: a failed apply
   // must stay retryable, not skipped as "duplicate".
+  let notice: TrialEndNotice | null = null;
   try {
-    await applyEvent(db, event);
+    notice = (await applyEvent(db, event)) ?? null;
   } catch (err) {
     logger.error("Stripe webhook apply failed", err, {
       context: "billing",
@@ -84,7 +89,50 @@ export async function POST(request: Request) {
     }
     throw err;
   }
+  // Reminder emails send only after the event is journaled, so a crash
+  // before this point retries (and re-sends) while a crash after it is
+  // deduped as a duplicate delivery. One reminder per subscription.
+  if (notice) {
+    try {
+      await sendTrialEndingEmail(e.RESEND_API_KEY, e.CONTACT_FROM_EMAIL, notice);
+    } catch (err) {
+      logger.warn("Trial-ending email failed", {
+        context: "billing",
+        meta: { error: err instanceof Error ? err.message : String(err) },
+      });
+    }
+  }
   return NextResponse.json({ received: true }, { headers: NO_STORE });
+}
+
+interface TrialEndNotice {
+  emails: string[];
+  planName: string;
+  trialEndsAt: Date;
+}
+
+async function sendTrialEndingEmail(
+  resendKey: string | undefined,
+  fromEmail: string | undefined,
+  notice: TrialEndNotice,
+): Promise<void> {
+  if (notice.emails.length === 0) return;
+  const resend = getResendClient(resendKey);
+  const from = fromEmail || "Pantaleone <contact@pantaleone.net>";
+  const when = notice.trialEndsAt.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+  });
+  const { error } = await resend.emails.send({
+    from,
+    to: notice.emails,
+    subject: `Your ${notice.planName} trial ends ${when}`,
+    html: `<p>Your ${notice.planName} trial ends on ${when}. Your card will be charged then unless you cancel first.</p><p><a href="https://www.pantaleone.net/dashboard">Manage your subscription</a> — cancel anytime during the trial and pay nothing.</p>`,
+    text: `Your ${notice.planName} trial ends on ${when}. Your card will be charged then unless you cancel first. Manage: https://www.pantaleone.net/dashboard`,
+  });
+  if (error) {
+    throw new Error(`Trial-ending email failed: ${error.message}`);
+  }
 }
 
 async function upsertSubscription(
@@ -150,12 +198,12 @@ function periodEndOf(sub: Stripe.Subscription): number | null {
   return typeof end === "number" ? end : null;
 }
 
-async function applyEvent(db: ChatDatabase, event: Stripe.Event): Promise<void> {
+async function applyEvent(db: ChatDatabase, event: Stripe.Event): Promise<TrialEndNotice | null> {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
       const organizationId = session.metadata?.organization_id;
-      if (!organizationId) return;
+      if (!organizationId) return null;
       // The subscription object may not be expanded — fetch is avoided on
       // purpose (webhook must stay fast); the subscription.* event that
       // follows carries the authoritative state.
@@ -167,7 +215,31 @@ async function applyEvent(db: ChatDatabase, event: Stripe.Event): Promise<void> 
           status: "incomplete",
         });
       }
-      return;
+      return null;
+    }
+    case "customer.subscription.trial_will_end": {
+      const sub = event.data.object as Stripe.Subscription;
+      const organizationId =
+        sub.metadata?.organization_id ??
+        (await findOrgByCustomer(db, typeof sub.customer === "string" ? sub.customer : null));
+      if (!organizationId) return null;
+      const trialEndsAt =
+        typeof sub.trial_end === "number"
+          ? new Date(sub.trial_end * 1000)
+          : toDateOrNull(periodEndOf(sub)) ?? new Date(Date.now() + TRIAL_DAYS * 86400_000);
+      const planId = sub.metadata?.plan_id ?? null;
+      const planName =
+        planId && isValidPlanId(planId) ? getChatPlan(planId).name : "Business Chatbot";
+      const owners = await db
+        .select({ email: user.email })
+        .from(organizationMembers)
+        .innerJoin(user, eq(organizationMembers.userId, user.id))
+        .where(eq(organizationMembers.organizationId, organizationId));
+      return {
+        emails: [...new Set(owners.map((o) => o.email).filter(Boolean))] as string[],
+        planName,
+        trialEndsAt,
+      };
     }
     case "customer.subscription.created":
     case "customer.subscription.updated": {
@@ -175,7 +247,7 @@ async function applyEvent(db: ChatDatabase, event: Stripe.Event): Promise<void> 
       const organizationId =
         sub.metadata?.organization_id ??
         (await findOrgByCustomer(db, typeof sub.customer === "string" ? sub.customer : null));
-      if (!organizationId) return;
+      if (!organizationId) return null;
       await upsertSubscription(db, organizationId, {
         stripeCustomerId: typeof sub.customer === "string" ? sub.customer : null,
         stripeSubscriptionId: sub.id,
@@ -185,32 +257,32 @@ async function applyEvent(db: ChatDatabase, event: Stripe.Event): Promise<void> 
         currentPeriodEnd: toDateOrNull(periodEndOf(sub)),
         cancelAtPeriodEnd: sub.cancel_at_period_end ?? false,
       });
-      return;
+      return null;
     }
     case "customer.subscription.deleted": {
       const sub = event.data.object as Stripe.Subscription;
       const organizationId =
         sub.metadata?.organization_id ??
         (await findOrgByCustomer(db, typeof sub.customer === "string" ? sub.customer : null));
-      if (!organizationId) return;
+      if (!organizationId) return null;
       await upsertSubscription(db, organizationId, {
         stripeSubscriptionId: sub.id,
         status: "canceled",
         cancelAtPeriodEnd: false,
       });
-      return;
+      return null;
     }
     case "invoice.payment_failed": {
       const invoice = event.data.object as Stripe.Invoice;
       const customerId =
         typeof invoice.customer === "string" ? invoice.customer : null;
       const organizationId = await findOrgByCustomer(db, customerId);
-      if (!organizationId) return;
+      if (!organizationId) return null;
       await upsertSubscription(db, organizationId, { status: "past_due" });
-      return;
+      return null;
     }
     default:
-      return;
+      return null;
   }
 }
 

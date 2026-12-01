@@ -30,6 +30,15 @@ function VerifyEmailContent() {
   const token = searchParams.get("token")?.trim() || "";
   const verified = searchParams.get("verified") === "true";
   const error = searchParams.get("error")?.trim() || "";
+  // Funnel params ride through verification so dashboard + checkout keep
+  // the selected plan and billing period (previously dropped here).
+  const passthrough = new URLSearchParams();
+  for (const key of ["website", "plan", "billing"]) {
+    const value = searchParams.get(key)?.trim();
+    if (value) passthrough.set(key, value);
+  }
+  const dashboardHref =
+    passthrough.size > 0 ? `/dashboard?${passthrough.toString()}` : "/dashboard";
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
   const [resendError, setResendError] = useState<string | null>(null);
@@ -64,7 +73,7 @@ function VerifyEmailContent() {
           assistant.
         </p>
         <Button asChild>
-          <Link href="/dashboard">Continue to dashboard</Link>
+          <Link href={dashboardHref}>Continue to dashboard</Link>
         </Button>
       </div>
     );

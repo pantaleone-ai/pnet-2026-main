@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { track } from "@/lib/analytics";
+import { TRIAL_DAYS } from "@/config/plans";
 
 /**
  * Website URL capture → signup handoff. The value travels as the
@@ -47,7 +48,9 @@ export default function UrlCaptureForm({
     }
     setError(null);
     track.lead(`chatbot-url-capture:${id}`);
-    router.push(`/signup?website=${encodeURIComponent(normalized)}`);
+    // Plan selection happens before signup so the trial plan is chosen
+    // up front; the website rides along for onboarding.
+    router.push(`/plans?website=${encodeURIComponent(normalized)}`);
   }
 
   return (
@@ -79,8 +82,8 @@ export default function UrlCaptureForm({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Free to set up and test — pay only when you publish. No credit card to
-        start; your site becomes the demo.
+        Free to set up and test — pay only when you publish. Card required
+        at checkout to start your trial; cancel anytime before day {TRIAL_DAYS}.
       </p>
     </form>
   );

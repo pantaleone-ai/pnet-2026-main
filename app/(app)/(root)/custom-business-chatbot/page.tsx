@@ -1,7 +1,7 @@
 import Heading from "@/components/HeadingTitle";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
 import HEAD from "@/config/seo/head";
-import { CHAT_PLANS } from "@/config/plans";
+import { CHAT_PLANS, TRIAL_DAYS } from "@/config/plans";
 import { siteConfig } from "@/config/site";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
@@ -105,7 +105,7 @@ const FAQS: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "When does billing start?",
-    a: "Setting up and testing your assistant is free and needs no credit card. You choose a plan at checkout before publishing; billing starts when your subscription becomes active, and your monthly AI replies reset from then. Until you publish, visitors see nothing and nothing is charged.",
+    a: `Setting up and testing your assistant is free and needs no credit card. When you are ready to publish, you choose a plan at checkout: your ${TRIAL_DAYS}-day free trial starts then (card required, cancel anytime before day ${TRIAL_DAYS} and pay nothing), and billing begins automatically when the trial ends. Until you publish, visitors see nothing and nothing is charged.`,
     group: "Getting started",
   },
   {

@@ -9,10 +9,20 @@ import {
 } from "./billing";
 import { isUniqueViolation } from "./db";
 
+// Minimal drizzle stand-in: queries resolve to the given rows.
+function fakeDb(rows: never[] = []) {
+  const afterWhere = {
+    limit: async () => rows,
+    then: (resolve: (v: never[]) => unknown) => resolve(rows),
+  };
+  const chain = { from: () => ({ where: () => afterWhere }) };
+  return { select: () => chain } as never;
+}
+
 describe("priceIdFor", () => {
-  it("returns null until the owner attaches Stripe prices", () => {
-    expect(priceIdFor("starter", "monthly")).toBeNull();
-    expect(priceIdFor("growth", "annual")).toBeNull();
+  it("returns the wired live price ids", () => {
+    expect(priceIdFor("starter", "monthly")).toBe("price_1Uhb1KA6IHcdPSqUbzmWoLAH");
+    expect(priceIdFor("growth", "annual")).toBe("price_1Uhb1LA6IHcdPSqUoirdl2OV");
   });
 
   it("rejects unknown plans", () => {
@@ -21,17 +31,18 @@ describe("priceIdFor", () => {
 });
 
 describe("isBillingLive", () => {
-  it("stays off without keys or prices", () => {
-    expect(
-      isBillingLive({ appUrl: "https://example.com" }),
-    ).toBe(false);
+  it("stays off without keys", () => {
+    expect(isBillingLive({ appUrl: "https://example.com" })).toBe(false);
+  });
+
+  it("is on with keys and wired prices", () => {
     expect(
       isBillingLive({
         stripeSecretKey: "sk_test_x",
         webhookSecret: "whsec_x",
         appUrl: "https://example.com",
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
@@ -46,17 +57,6 @@ describe("isUniqueViolation", () => {
   });
 });
 describe("entitlements without a subscription", () => {
-  // Minimal stand-in: every query resolves to no rows.
-  function fakeDb() {
-    const rows = async () => [] as never[];
-    const afterWhere = {
-      limit: rows,
-      then: (resolve: (v: never[]) => unknown) => resolve([] as never[]),
-    };
-    const chain = { from: () => ({ where: () => afterWhere }) };
-    return { select: () => chain } as never;
-  }
-
   it("returns null entitlement and zero usage when nothing exists", async () => {
     const db = fakeDb();
     expect(await getEntitlement(db, "org-1")).toBeNull();
@@ -71,6 +71,48 @@ describe("entitlements without a subscription", () => {
       "org-1",
     );
     expect(allowance.allowed).toBe(true);
+    expect(allowance.planId).toBeNull();
+  });
+});
+
+describe("trialing subscriptions", () => {
+  const liveCfg = {
+    stripeSecretKey: "sk_test_x",
+    webhookSecret: "whsec_x",
+    appUrl: "https://example.com",
+  };
+
+  function trialingDb() {
+    return fakeDb([
+      {
+        id: "sub-1",
+        organizationId: "org-1",
+        status: "trialing",
+        planId: "growth",
+      },
+    ] as never[]);
+  }
+
+  it("treats trialing as entitled with the plan allowance", async () => {
+    const entitlement = await getEntitlement(trialingDb(), "org-1");
+    expect(entitlement?.planId).toBe("growth");
+    expect(entitlement?.status).toBe("trialing");
+    const allowance = await checkMessageAllowance(trialingDb(), liveCfg, "org-1");
+    expect(allowance.allowed).toBe(true);
+    expect(allowance.limit).toBe(4000);
+  });
+
+  it("blocks past_due subscriptions with an upgrade path", async () => {
+    const db = fakeDb([
+      {
+        id: "sub-1",
+        organizationId: "org-1",
+        status: "past_due",
+        planId: "growth",
+      },
+    ] as never[]);
+    const allowance = await checkMessageAllowance(db, liveCfg, "org-1");
+    expect(allowance.allowed).toBe(false);
     expect(allowance.planId).toBeNull();
   });
 });
