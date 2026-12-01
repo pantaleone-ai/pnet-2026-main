@@ -15,12 +15,24 @@ import {
 } from "@/components/ui/sheet";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import ChatBrandIcon from "@/features/chat/ChatBrandIcon";
 
 const NAV = [
   { href: "/dashboard", label: "Overview" },
   { href: "/assistant", label: "Assistant" },
   { href: "/knowledge", label: "Knowledge" },
 ] as const;
+
+function BrandMark() {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <ChatBrandIcon className="size-5" />
+      <span className="text-sm font-semibold tracking-tight">
+        Pantaleone Chat
+      </span>
+    </span>
+  );
+}
 
 function SignOutButton() {
   const router = useRouter();
@@ -91,7 +103,9 @@ export default function AppSidebar() {
           </SheetTrigger>
           <SheetContent side="left" className="flex w-72 flex-col gap-4">
             <SheetHeader className="text-left">
-              <SheetTitle className="text-base">Pantaleone Chat</SheetTitle>
+              <SheetTitle className="text-base">
+                <BrandMark />
+              </SheetTitle>
             </SheetHeader>
             <NavLinks onNavigate={() => setOpen(false)} />
             <Separator />
@@ -100,15 +114,15 @@ export default function AppSidebar() {
             </div>
           </SheetContent>
         </Sheet>
-        <span className="text-sm font-medium">Pantaleone Chat</span>
+        <BrandMark />
         <span className="w-16" aria-hidden="true" />
       </div>
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-4 overflow-y-auto border-r border-border p-4 lg:flex">
-        <p className="px-3 text-sm font-semibold tracking-tight">
-          Pantaleone Chat
-        </p>
+        <div className="px-3">
+          <BrandMark />
+        </div>
         <NavLinks />
         <div className="mt-auto flex flex-col gap-3">
           <Separator />
