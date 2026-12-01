@@ -337,7 +337,12 @@ export default function AssistantWorkspace({
 
       {error && (
         <p className="text-sm text-destructive" role="alert">
-          {error}
+          {error}{" "}
+          {/subscription|plan/i.test(error) && (
+            <Link href="/plans" className="underline underline-offset-4">
+              Choose a plan to start your trial
+            </Link>
+          )}
         </p>
       )}
       {notice && (

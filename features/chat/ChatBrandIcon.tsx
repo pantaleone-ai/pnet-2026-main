@@ -1,8 +1,13 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
 import { cn } from "@/lib/utils";
+
+function subscribe() {
+  return () => {};
+}
 
 /**
  * Brand P-mark for chat surfaces. The glyph must contrast the surface it
@@ -15,9 +20,10 @@ import { cn } from "@/lib/utils";
  * File names refer to the button context, not the page: p-icon-dark.svg
  * is the WHITE glyph, p-icon-light.svg is the BLACK glyph.
  *
- * Follows the next-themes site theme. Before hydration resolvedTheme is
- * undefined on both server and first client paint, so both render the
- * dark-mode asset — no hydration mismatch.
+ * The glyph renders only after mount: before hydration resolvedTheme is
+ * undefined, and guessing would flash the wrong (invisible) glyph in
+ * light mode. The placeholder keeps layout stable; server and first
+ * client paint match, so there is no hydration mismatch.
  */
 const WHITE_GLYPH = "https://www.pantaleone.net/images/p-icon-dark.svg";
 const BLACK_GLYPH = "https://www.pantaleone.net/images/p-icon-light.svg";
@@ -31,6 +37,14 @@ export default function ChatBrandIcon({
   inverted?: boolean;
 }) {
   const { resolvedTheme } = useTheme();
+  // Client-only gate (no setState-in-effect): before mount the theme is
+  // unknown, and guessing flashes the wrong (invisible) glyph in light
+  // mode. Placeholder keeps layout stable; server and first client paint
+  // match, so there is no hydration mismatch.
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  if (!mounted) {
+    return <span className={cn("size-4", className)} aria-hidden="true" />;
+  }
   const isLight = resolvedTheme === "light";
   const useWhiteGlyph = inverted ? isLight : !isLight;
   const src = useWhiteGlyph ? WHITE_GLYPH : BLACK_GLYPH;

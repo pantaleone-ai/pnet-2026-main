@@ -12,6 +12,7 @@ import {
   formatUSD,
   marketableFeatures,
   signupHref,
+  TRIAL_DAYS,
   type BillingPeriod,
 } from "@/config/plans";
 import { track } from "@/lib/analytics";
@@ -19,9 +20,11 @@ import { track } from "@/lib/analytics";
 /**
  * Plan cards with a monthly/annual toggle. Monthly is the default;
  * annual totals 10x monthly (2 months free). Prices come from
- * `config/plans.ts` — never hardcoded here.
+ * `config/plans.ts` — never hardcoded here. Every plan starts with a
+ * TRIAL_DAYS-day free trial (card collected at checkout, first charge
+ * when the trial ends unless canceled).
  */
-export default function PricingSection() {
+export default function PricingSection({ website }: { website?: string }) {
   const [billing, setBilling] = useState<BillingPeriod>("monthly");
 
   return (
@@ -85,6 +88,9 @@ export default function PricingSection() {
                       {formatUSD(tier.monthlyPrice)}
                     </span>
                     <span className="text-muted-foreground ml-1">/ month</span>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Free for {TRIAL_DAYS} days, then {formatUSD(tier.monthlyPrice)}/mo
+                    </p>
                   </>
                 ) : (
                   <>
@@ -95,6 +101,9 @@ export default function PricingSection() {
                     <p className="text-sm text-muted-foreground mt-1">
                       {formatUSD(annualEffectiveMonthly(tier))}/mo billed
                       annually · save {formatUSD(annualSavings(tier))}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {TRIAL_DAYS}-day free trial included
                     </p>
                   </>
                 )}
@@ -127,12 +136,12 @@ export default function PricingSection() {
                 ))}
               </ul>
               <Link
-                href={signupHref(tier, billing)}
+                href={signupHref(tier, billing, website)}
                 onClick={() =>
                   track.ctaClicked(
                     "chatbot-plan",
                     tier.id,
-                    signupHref(tier, billing),
+                    signupHref(tier, billing, website),
                   )
                 }
                 className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors ${

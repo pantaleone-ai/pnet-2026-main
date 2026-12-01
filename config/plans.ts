@@ -23,6 +23,12 @@
 export type PlanId = "starter" | "growth" | "pro" | "agency";
 export type BillingPeriod = "monthly" | "annual";
 
+/** Free trial before the first charge, in days. Card collected at
+ * checkout; first payment occurs when the trial ends unless canceled.
+ * Display copy and the checkout API both derive from this — never
+ * hardcode the trial length in UI strings. */
+export const TRIAL_DAYS = 3;
+
 /** Months free on annual billing (annual total = monthly × (12 - N)). */
 export const ANNUAL_FREE_MONTHS = 2;
 

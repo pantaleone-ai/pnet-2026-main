@@ -12,7 +12,7 @@ import TurnstileWidget, {
 } from "@/components/TurnstileWidget";
 import { authClient } from "@/lib/auth-client";
 import { track } from "@/lib/analytics";
-import { getChatPlan, isValidPlanId, type BillingPeriod } from "@/config/plans";
+import { getChatPlan, isValidPlanId, TRIAL_DAYS, type BillingPeriod } from "@/config/plans";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -117,8 +117,9 @@ function SignupForm() {
                 {selectedPlan.name}
               </span>{" "}
               ({billing === "annual" ? "annual" : "monthly"} billing). One
-              workspace and one assistant are created automatically — paid
-              billing starts at launch, nothing is charged today.
+              workspace and one assistant are created automatically. Your
+              {TRIAL_DAYS}-day free trial starts at checkout — card required,
+              cancel anytime before day {TRIAL_DAYS} and pay nothing.
             </>
           ) : (
             "One workspace and one assistant are created automatically."

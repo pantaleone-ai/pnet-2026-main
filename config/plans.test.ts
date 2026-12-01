@@ -11,6 +11,7 @@ import {
   isValidPlanId,
   marketableFeatures,
   signupHref,
+  TRIAL_DAYS,
   type BillingPeriod,
 } from "./plans";
 
@@ -91,5 +92,10 @@ describe("chat plans", () => {
   it("formats prices for display", () => {
     expect(formatUSD(29)).toBe("$29");
     expect(formatUSD(4990)).toBe("$4,990");
+  });
+
+  it("defines a positive whole-day trial used by checkout and copy", () => {
+    expect(Number.isInteger(TRIAL_DAYS)).toBe(true);
+    expect(TRIAL_DAYS).toBeGreaterThan(0);
   });
 });

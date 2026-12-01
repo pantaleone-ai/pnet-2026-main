@@ -4,10 +4,10 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { z } from "zod";
 
-import { chatbots } from "@/drizzle/schema";
+import { chatbots, subscriptions } from "@/drizzle/schema";
 import { getSession, requireOrgMembership } from "@/lib/auth-session";
 import { getBillingConfig, isBillingLive, priceIdFor } from "@/lib/billing";
-import { isValidPlanId, type BillingPeriod } from "@/config/plans";
+import { isValidPlanId, TRIAL_DAYS, type BillingPeriod } from "@/config/plans";
 import { getDb } from "@/lib/db";
 import { logger } from "@/lib/logger";
 
@@ -80,6 +80,14 @@ export async function POST(request: Request) {
 
   try {
     const stripe = new Stripe(cfg.stripeSecretKey);
+    // One trial per workspace, ever: an org with any subscription history
+    // (active, trialing, canceled) pays immediately on re-checkout.
+    const [prior] = await db
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .where(eq(subscriptions.organizationId, bot.organizationId))
+      .limit(1);
+    const trialDays = prior ? undefined : TRIAL_DAYS;
     const checkout = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer_email: session.user.email,
@@ -96,6 +104,14 @@ export async function POST(request: Request) {
           plan_id: parsed.data.planId,
           billing,
         },
+        ...(trialDays
+          ? {
+              trial_period_days: trialDays,
+              trial_settings: {
+                end_behavior: { missing_payment_method: "cancel" },
+              },
+            }
+          : {}),
       },
       success_url: `${cfg.appUrl}/dashboard?checkout=success`,
       cancel_url: `${cfg.appUrl}/dashboard?checkout=cancelled`,
