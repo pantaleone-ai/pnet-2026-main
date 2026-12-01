@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { track } from "@/lib/analytics";
+
 /**
  * Website URL capture → signup handoff. The value travels as the
  * `website` query param (server-readable, bookmarkable) — never
@@ -44,6 +46,7 @@ export default function UrlCaptureForm({
       return;
     }
     setError(null);
+    track.lead(`chatbot-url-capture:${id}`);
     router.push(`/signup?website=${encodeURIComponent(normalized)}`);
   }
 
@@ -76,7 +79,8 @@ export default function UrlCaptureForm({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Free during early access. No credit card — your site becomes the demo.
+        Free to set up and test — pay only when you publish. No credit card to
+        start; your site becomes the demo.
       </p>
     </form>
   );

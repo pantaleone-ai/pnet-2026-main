@@ -14,6 +14,7 @@ import {
   signupHref,
   type BillingPeriod,
 } from "@/config/plans";
+import { track } from "@/lib/analytics";
 
 /**
  * Plan cards with a monthly/annual toggle. Monthly is the default;
@@ -127,6 +128,13 @@ export default function PricingSection() {
               </ul>
               <Link
                 href={signupHref(tier, billing)}
+                onClick={() =>
+                  track.ctaClicked(
+                    "chatbot-plan",
+                    tier.id,
+                    signupHref(tier, billing),
+                  )
+                }
                 className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors ${
                   tier.highlighted
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -141,7 +149,10 @@ export default function PricingSection() {
       </div>
       <p className="text-center text-sm text-muted-foreground mt-6">
         Prices in USD. Annual plans cost 10× the monthly price — two months
-        free. <a href="#usage-faq" className="underline underline-offset-4">How usage works</a>
+        free.{" "}
+        <a href="#usage-faq" className="underline underline-offset-4">
+          How usage works
+        </a>
       </p>
     </div>
   );

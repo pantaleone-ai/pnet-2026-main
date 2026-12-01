@@ -7,13 +7,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import TurnstileWidget, { type TurnstileRef } from "@/components/TurnstileWidget";
+import TurnstileWidget, {
+  type TurnstileRef,
+} from "@/components/TurnstileWidget";
 import { authClient } from "@/lib/auth-client";
-import {
-  getChatPlan,
-  isValidPlanId,
-  type BillingPeriod,
-} from "@/config/plans";
+import { track } from "@/lib/analytics";
+import { getChatPlan, isValidPlanId, type BillingPeriod } from "@/config/plans";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -35,7 +34,8 @@ function SignupForm() {
   const planParam = searchParams.get("plan")?.trim() || "";
   const selectedPlan = isValidPlanId(planParam) ? getChatPlan(planParam) : null;
   const billingParam = searchParams.get("billing")?.trim() || "";
-  const billing: BillingPeriod = billingParam === "annual" ? "annual" : "monthly";
+  const billing: BillingPeriod =
+    billingParam === "annual" ? "annual" : "monthly";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,10 +55,15 @@ function SignupForm() {
       if (turnstileSiteKey) {
         try {
           const token = await turnstileRef.current?.execute();
-          if (!token) throw new Error("Verification did not complete. Please try again.");
+          if (!token)
+            throw new Error("Verification did not complete. Please try again.");
           captchaHeaders = { "x-captcha-response": token };
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Verification failed. Please try again.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Verification failed. Please try again.",
+          );
           return;
         }
       }
@@ -80,6 +85,7 @@ function SignupForm() {
       // dashboard would bounce. Land on the verify notice instead; the
       // verification email's callbackURL brings them to /dashboard after
       // they click through. Plan + billing ride along for P5.
+      track.completeRegistration("email");
       const verifyParams = new URLSearchParams({
         email: email.trim(),
       });
@@ -100,14 +106,19 @@ function SignupForm() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Create your account
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {selectedPlan ? (
             <>
-              You selected <span className="font-medium text-foreground">{selectedPlan.name}</span>
-              {" "}({billing === "annual" ? "annual" : "monthly"} billing).
-              One workspace and one assistant are created automatically —
-              paid billing starts at launch, nothing is charged today.
+              You selected{" "}
+              <span className="font-medium text-foreground">
+                {selectedPlan.name}
+              </span>{" "}
+              ({billing === "annual" ? "annual" : "monthly"} billing). One
+              workspace and one assistant are created automatically — paid
+              billing starts at launch, nothing is charged today.
             </>
           ) : (
             "One workspace and one assistant are created automatically."
@@ -152,7 +163,11 @@ function SignupForm() {
             {error}
           </p>
         )}
-        <TurnstileWidget ref={turnstileRef} siteKey={turnstileSiteKey} action="auth" />
+        <TurnstileWidget
+          ref={turnstileRef}
+          siteKey={turnstileSiteKey}
+          action="auth"
+        />
         <Button type="submit" disabled={pending || !email || !password}>
           {pending ? "Creating account…" : "Create account"}
         </Button>
