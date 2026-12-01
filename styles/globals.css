@@ -459,7 +459,29 @@
 }
 
 /* === KIMI K2.5 STYLE OVERRIDES === */
+/* Theme-aware: light defaults first, dark values under .dark. Never
+   hardcode a dark palette on bare selectors — light-mode visitors get
+   white text on white (unreadable). Tables / code blocks keep the dark
+   card look in both modes as a deliberate design choice. */
 .prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: #1d4ed8;
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: #e2e2e2;
+  --tw-prose-pre-bg: #0a0a0a;
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+.dark .prose {
   --tw-prose-body: #d4d4d4;
   --tw-prose-headings: #f1f1f1;
   --tw-prose-links: #60a5fa;
@@ -478,10 +500,16 @@
 }
 
 .prose :where(h1, h2, h3, h4, h5, h6) {
-  @apply font-semibold tracking-tight text-white;
+  @apply font-semibold tracking-tight text-foreground;
+}
+.dark .prose :where(h1, h2, h3, h4, h5, h6) {
+  @apply text-white;
 }
 .prose :where(p) {
-  @apply leading-relaxed text-zinc-300;
+  @apply leading-relaxed text-foreground/80;
+}
+.dark .prose :where(p) {
+  @apply text-zinc-300;
 }
 
 /* TABLES — exact Kimi dark card look */
