@@ -2735,4 +2735,100 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "composition organic abstraction folded planes 48022967",
     format: "avif",
   },
+  {
+    id: "2026-10-22-shards-architectural-abstraction-sharp-angular-74306000",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-22-shards-architectural-abstraction-sharp-angular-74306000.avif",
+    firstSeen: "2026-10-22",
+    descriptor: "shards architectural abstraction sharp angular 74306000",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-surrounding-brutalist-abstraction-tessellation-40790950",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-surrounding-brutalist-abstraction-tessellation-40790950.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "surrounding brutalist abstraction tessellation 40790950",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-lilac-cascade-kinetic-geometry-radial-structure-65766614",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-lilac-cascade-kinetic-geometry-radial-structure-65766614.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "lilac cascade kinetic geometry radial structure 65766614",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-charcoal-geometric-abstraction-flowing-contours-41029521",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-charcoal-geometric-abstraction-flowing-contours-41029521.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "charcoal geometric abstraction flowing contours 41029521",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-gentle-monochromatic-study-calligraphic-beams-26114713",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-gentle-monochromatic-study-calligraphic-beams-26114713.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "gentle monochromatic study calligraphic beams 26114713",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-obsidian-sculptural-abstraction-concentric-squares-65592182",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-obsidian-sculptural-abstraction-concentric-squares-65592182.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "obsidian sculptural abstraction concentric squares 65592182",
+    format: "avif",
+  },
+  {
+    id: "2026-10-23-acrylic-monochromatic-study-floating-discs-1871356",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-23-acrylic-monochromatic-study-floating-discs-1871356.avif",
+    firstSeen: "2026-10-23",
+    descriptor: "acrylic monochromatic study floating discs 1871356",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-black-tessellation-biomorphic-abstraction-94220285",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-black-tessellation-biomorphic-abstraction-94220285.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "black tessellation biomorphic abstraction 94220285",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-indirect-biomorphic-abstraction-folded-planes-99329568",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-indirect-biomorphic-abstraction-folded-planes-99329568.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "indirect biomorphic abstraction folded planes 99329568",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-bands-spatial-abstraction-parallel-85833099",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-bands-spatial-abstraction-parallel-85833099.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "bands spatial abstraction parallel 85833099",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-arcs-topological-abstraction-concentric-123072",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-arcs-topological-abstraction-concentric-123072.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "arcs topological abstraction concentric 123072",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-lattice-sculptural-abstraction-hexagonal-92215617",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-lattice-sculptural-abstraction-hexagonal-92215617.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "lattice sculptural abstraction hexagonal 92215617",
+    format: "avif",
+  },
 ];
