@@ -75,7 +75,7 @@ const EXAMPLE_QAS = [
   },
   {
     q: "What is your return window for sale items?",
-    a: "It quotes your returns policy verbatim for the sale-item clause instead of guessing the standard window.",
+    a: "It answers from the sale-item clause of your returns policy instead of guessing the standard window.",
   },
   {
     q: "Can you handle a 200-guest wedding?",
@@ -115,7 +115,7 @@ const FAQS: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "What happens if I reach my monthly AI reply limit?",
-    a: "Your workspace shows usage as it grows, and we email you at 80% and 100%. We never charge overages silently. At the limit you upgrade to a higher plan to keep answering; until then visitors see a clear message instead of an error, and every lead already captured stays in your inbox.",
+    a: "Your workspace shows usage as it grows — there are no overage charges, silent or otherwise. At the limit you upgrade to a higher plan to keep answering; until then visitors see a clear message instead of an error, and captured leads stay saved with their conversations.",
     group: "Usage and pricing",
   },
   {
@@ -352,7 +352,7 @@ export default function CustomBusinessChatbotPage() {
               “I don’t know” instead of a confident fabrication when your site
               has no answer
             </li>
-            <li>Handoff to you as a lead the moment they are ready to talk</li>
+            <li>Asks visitors to leave contact details when an answer needs a human — every word kept on record with the conversation</li>
           </ul>
 
           <h2 className="text-2xl font-semibold mb-4">What it sounds like</h2>
@@ -471,11 +471,12 @@ export default function CustomBusinessChatbotPage() {
 
           <h2 className="text-2xl font-semibold mb-4">No surprise bills</h2>
           <p className="mb-4">
-            Your workspace shows usage as it grows, and we email you when you
-            reach 80% and 100% of your monthly replies. We never charge overages
-            silently: at the limit you upgrade to a higher plan to keep
-            answering. Until then, visitors see a clear message instead of an
-            error, and every lead already captured stays in your inbox.
+            Your workspace shows usage as it grows, and your trial reminder
+            arrives before the first charge — cancel anytime during the trial
+            and pay nothing. There are no overage charges: at the limit you
+            upgrade to a higher plan to keep answering. Until then, visitors
+            see a clear message instead of an error, and captured leads stay
+            saved with their conversations.
           </p>
         </div>
 

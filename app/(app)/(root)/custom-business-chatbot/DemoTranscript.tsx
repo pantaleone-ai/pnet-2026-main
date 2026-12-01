@@ -33,7 +33,7 @@ const DEMO_MESSAGES: ChatMessage[] = [
   {
     role: "assistant",
     content:
-      "I could not find catering capacity for events that large in the pages I know. Leave your name and email and the owner will confirm directly — what date are you considering?",
+      "I could not find catering details for events that large in our pages. Leave your name and email and the owner will confirm availability directly.",
   },
 ];
 
