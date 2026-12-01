@@ -1,4 +1,3 @@
-import Heading from "@/components/HeadingTitle";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
 import HEAD from "@/config/seo/head";
 import { CHAT_PLANS } from "@/config/plans";
@@ -10,14 +9,18 @@ import {
   BookOpen,
   Globe,
   Link2,
+  MessageSquareIcon,
   Rocket,
   ShieldCheck,
+  ShieldCheckIcon,
   SlidersHorizontal,
   UserPlus,
+  UsersIcon,
+  ZapIcon,
 } from "lucide-react";
 import PricingSection from "./PricingSection";
 import UrlCaptureForm from "./UrlCaptureForm";
-import DemoTranscript from "./DemoTranscript";
+import HeroDemo from "./HeroDemo";
 import Link from "next/link";
 
 export const dynamic = "force-static";
@@ -46,6 +49,12 @@ const STEPS = [
 ];
 
 const STEP_ICONS = [Globe, SlidersHorizontal, Rocket];
+
+const HERO_HIGHLIGHTS = [
+  { label: "Answers from your website", icon: ZapIcon },
+  { label: "Cites its sources", icon: ShieldCheckIcon },
+  { label: "Captures qualified leads", icon: UsersIcon },
+];
 
 const DIFFERENTIATORS = [
   {
@@ -262,25 +271,49 @@ export default function CustomBusinessChatbotPage() {
       />
       <link rel="describedby" href="/llms.txt" />
       <main className="mx-auto flex flex-col">
-        <Heading
-          title="A chatbot that knows your business"
-          textStyleClassName="text-3xl font-semibold md:text-4xl"
-          gridId="grid-custom-chatbot"
-          as="h1"
-        />
-        <SeparatorHorizontal short={true} />
-
-        <div className="mx-auto grid w-full max-w-5xl items-start gap-8 px-6 py-8 md:grid-cols-2">
-          <div className="flex flex-col gap-6">
-            <p className="text-lg">
-              Turn your website into an AI assistant that answers customer
-              questions, cites its sources, and captures leads when visitors are
-              ready to talk.
+        <section
+          aria-labelledby="chatbot-hero-heading"
+          className="mx-auto grid w-full max-w-5xl items-center gap-10 px-6 py-10 md:grid-cols-2 md:py-16"
+        >
+          <div className="flex min-w-0 flex-col">
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              <MessageSquareIcon className="size-3.5" aria-hidden="true" />
+              Business AI
             </p>
-            <UrlCaptureForm id="hero-website-url" />
+            <h1
+              id="chatbot-hero-heading"
+              className="mt-4 text-4xl font-bold tracking-tight text-balance text-foreground sm:text-5xl"
+            >
+              A chatbot that
+              <br />
+              knows your business.
+            </h1>
+            <p className="mt-4 max-w-md text-lg/8 text-muted-foreground">
+              Turn your website into an AI assistant that answers customer
+              questions, cites its sources, and captures leads.
+            </p>
+            <div className="mt-6">
+              <UrlCaptureForm id="hero-website-url" />
+            </div>
+            <hr className="my-8 border-border" />
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:divide-x sm:divide-border">
+              {HERO_HIGHLIGHTS.map((h) => (
+                <li
+                  key={h.label}
+                  className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2 sm:px-4 sm:first:pl-0 sm:last:pr-0"
+                >
+                  <h.icon className="size-5 shrink-0" aria-hidden="true" />
+                  <p className="text-sm font-medium text-foreground sm:[text-wrap:balance]">
+                    {h.label}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <DemoTranscript />
-        </div>
+          <div className="min-w-0">
+            <HeroDemo />
+          </div>
+        </section>
 
         <SeparatorHorizontal short={true} />
 

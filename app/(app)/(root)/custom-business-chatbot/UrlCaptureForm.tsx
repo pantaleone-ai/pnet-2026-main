@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRightIcon, Link2Icon } from "lucide-react";
 
 import { track } from "@/lib/analytics";
 
@@ -56,21 +57,28 @@ export default function UrlCaptureForm({
         <label htmlFor={id} className="sr-only">
           Your website address
         </label>
-        <input
-          id={id}
-          type="text"
-          inputMode="url"
-          autoComplete="url"
-          placeholder="yourbusiness.com"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          className="border-input bg-background ring-offset-background placeholder:text-muted-foreground flex h-11 flex-1 rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        />
+        <div className="border-input bg-background ring-offset-background focus-within:ring-ring flex h-12 flex-1 items-center gap-2 rounded-md border px-3 py-2 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2">
+          <Link2Icon
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            id={id}
+            type="text"
+            inputMode="url"
+            autoComplete="url"
+            placeholder="https://yourbusiness.com"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
+          />
+        </div>
         <button
           type="submit"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-11 items-center justify-center rounded-md px-6 text-sm font-medium transition-colors"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-md px-6 text-sm font-medium whitespace-nowrap transition-colors"
         >
           {buttonLabel}
+          <ArrowRightIcon className="size-4" aria-hidden="true" />
         </button>
       </div>
       {error && (
