@@ -1,6 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { eq } from "drizzle-orm";
-import Link from "next/link";
 
 import {
   chatbotKnowledgeSources,
@@ -11,16 +10,16 @@ import {
 } from "@/drizzle/schema";
 import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/auth-session";
-import AssistantForm from "./AssistantForm";
-import InstallSection from "./InstallSection";
-import TestPanel from "./TestPanel";
+import { headers } from "next/headers";
+import AssistantWorkspace from "./AssistantWorkspace";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Assistant configuration: identity, behavior, appearance, knowledge
- * selection, publish state, and install (hosted URL + embed snippet +
- * install verification). Same workspace scoping as /knowledge.
+ * Assistant configuration workspace (tabbed): identity, behavior,
+ * appearance, knowledge selection, publish state, and install (hosted URL
+ * + embed snippet + install verification). Same workspace scoping as
+ * /knowledge. Preview renders the saved configuration only.
  */
 export default async function AssistantPage() {
   const session = await getSession();
@@ -38,7 +37,6 @@ export default async function AssistantPage() {
       ? configuredBase.replace(/\/$/, "")
       : null;
   if (!baseUrl) {
-    const { headers } = await import("next/headers");
     const headerList = await headers();
     const proto = headerList.get("x-forwarded-proto") ?? "https";
     const host =
@@ -112,32 +110,9 @@ export default async function AssistantPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-muted-foreground">
-          <Link href="/dashboard" className="underline underline-offset-4">
-            Dashboard
-          </Link>{" "}
-          ·{" "}
-          <Link href="/knowledge" className="underline underline-offset-4">
-            Knowledge
-          </Link>
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Configure how your assistant talks, what it knows, and when it goes
-          live.
-        </p>
-      </div>
-      <TestPanel chatbotId={bot.id} botName={bot.name} />
-      <InstallSection
-        publicId={bot.publicId}
-        baseUrl={baseUrl}
-        lastSeenAt={bot.lastSeenAt ? bot.lastSeenAt.toISOString() : null}
-        isPublished={bot.status === "published"}
-      />
-      <AssistantForm
-        chatbot={{
+    <AssistantWorkspace
+      initial={{
+        chatbot: {
           id: bot.id,
           name: bot.name,
           description: bot.description,
@@ -146,22 +121,29 @@ export default async function AssistantPage() {
           welcomeMessage: bot.welcomeMessage,
           leadCaptureMode: bot.leadCaptureMode,
           appearance,
-        }}
-        settings={{
+        },
+        settings: {
           tone: settings?.tone ?? null,
           systemInstructions: settings?.systemInstructions ?? null,
           suggestedQuestions,
           fallbackMessage: settings?.fallbackMessage ?? null,
           topK: settings?.topK ?? null,
-        }}
-        sources={allSources.map((s) => ({
+        },
+        sources: allSources.map((s) => ({
           id: s.id,
           name: s.name,
           sourceType: s.sourceType,
           status: s.status,
           linked: linkedIds.has(s.id),
-        }))}
-      />
-    </div>
+        })),
+        savedWelcome: bot.welcomeMessage,
+        savedSuggested: suggestedQuestions,
+        install: {
+          baseUrl,
+          lastSeenAt: bot.lastSeenAt ? bot.lastSeenAt.toISOString() : null,
+        },
+        updatedAt: bot.updatedAt ? bot.updatedAt.toISOString() : null,
+      }}
+    />
   );
 }
