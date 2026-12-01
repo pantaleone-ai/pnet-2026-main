@@ -12,13 +12,15 @@ import {
 import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/auth-session";
 import AssistantForm from "./AssistantForm";
+import InstallSection from "./InstallSection";
 import TestPanel from "./TestPanel";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Assistant configuration: identity, behavior, appearance, knowledge
- * selection, and publish state. Same workspace scoping as /knowledge.
+ * selection, publish state, and install (hosted URL + embed snippet +
+ * install verification). Same workspace scoping as /knowledge.
  */
 export default async function AssistantPage() {
   const session = await getSession();
@@ -26,6 +28,25 @@ export default async function AssistantPage() {
 
   const { env } = await getCloudflareContext({ async: true });
   const db = getDb((env as { CHAT_DB?: unknown }).CHAT_DB);
+  // Prefer the canonical app URL when configured; the forwarded host is
+  // only a fallback (it can be spoofed and must never be trusted alone).
+  // The snippet is display-only — the loader derives its API base from
+  // its own src, and the ping endpoint requires no auth.
+  const configuredBase = (env as { BETTER_AUTH_URL?: unknown }).BETTER_AUTH_URL;
+  let baseUrl =
+    typeof configuredBase === "string" && configuredBase.startsWith("http")
+      ? configuredBase.replace(/\/$/, "")
+      : null;
+  if (!baseUrl) {
+    const { headers } = await import("next/headers");
+    const headerList = await headers();
+    const proto = headerList.get("x-forwarded-proto") ?? "https";
+    const host =
+      headerList.get("x-forwarded-host") ??
+      headerList.get("host") ??
+      "www.pantaleone.net";
+    baseUrl = `${proto}://${host}`;
+  }
 
   const bots = await db
     .select()
@@ -69,7 +90,8 @@ export default async function AssistantPage() {
     if (parsed && typeof parsed === "object") {
       const p = parsed as Record<string, unknown>;
       if (typeof p.theme === "string") appearance.theme = p.theme;
-      if (typeof p.launcherPosition === "string") appearance.launcherPosition = p.launcherPosition;
+      if (typeof p.launcherPosition === "string")
+        appearance.launcherPosition = p.launcherPosition;
     }
   } catch {
     appearance = {};
@@ -77,9 +99,13 @@ export default async function AssistantPage() {
 
   let suggestedQuestions: string[] = [];
   try {
-    const parsed = JSON.parse(settings?.suggestedQuestionsJson ?? "[]") as unknown;
+    const parsed = JSON.parse(
+      settings?.suggestedQuestionsJson ?? "[]",
+    ) as unknown;
     if (Array.isArray(parsed)) {
-      suggestedQuestions = parsed.filter((q): q is string => typeof q === "string").slice(0, 6);
+      suggestedQuestions = parsed
+        .filter((q): q is string => typeof q === "string")
+        .slice(0, 6);
     }
   } catch {
     suggestedQuestions = [];
@@ -92,23 +118,24 @@ export default async function AssistantPage() {
           <Link href="/dashboard" className="underline underline-offset-4">
             Dashboard
           </Link>{" "}
-          · <Link href="/knowledge" className="underline underline-offset-4">Knowledge</Link>
+          ·{" "}
+          <Link href="/knowledge" className="underline underline-offset-4">
+            Knowledge
+          </Link>
         </p>
         <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Configure how your assistant talks, what it knows, and when it goes live.
+          Configure how your assistant talks, what it knows, and when it goes
+          live.
         </p>
       </div>
       <TestPanel chatbotId={bot.id} botName={bot.name} />
-      {bot.status === "published" && (
-        <p className="text-sm text-muted-foreground">
-          Live at{" "}
-          <Link href={`/c/${bot.publicId}`} className="underline underline-offset-4">
-            /c/{bot.publicId}
-          </Link>{" "}
-          · embed with <code className="text-xs">/c/{bot.publicId}?embed=1</code>
-        </p>
-      )}
+      <InstallSection
+        publicId={bot.publicId}
+        baseUrl={baseUrl}
+        lastSeenAt={bot.lastSeenAt ? bot.lastSeenAt.toISOString() : null}
+        isPublished={bot.status === "published"}
+      />
       <AssistantForm
         chatbot={{
           id: bot.id,

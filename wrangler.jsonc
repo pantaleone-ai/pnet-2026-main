@@ -85,7 +85,7 @@
 				{
 					"binding": "CHAT_DB",
 					"database_name": "pantaleone-chat-staging",
-					"database_id": "46df8b0b-3cf0-42e4-a914-022fe6fcd05f",
+					"database_id": "46df8b0c-3cf0-42e4-a914-022fe6fcd05f",
 					"migrations_dir": "drizzle/migrations"
 				}
 			],

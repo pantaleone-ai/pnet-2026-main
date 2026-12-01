@@ -83,7 +83,7 @@ export const CHAT_PLANS: ChatPlan[] = [
     monthlyPrice: 29,
     cta: "Start with Starter",
     href: "/signup",
-    stripePrices: { monthly: null, annual: null },
+    stripePrices: { monthly: "price_1Uhb1KA6IHcdPSqUbzmWoLAH", annual: "price_1Uhb1KA6IHcdPSqU6VHpVGB4" },
     limits: {
       assistants: 1,
       domains: 1,
@@ -118,7 +118,7 @@ export const CHAT_PLANS: ChatPlan[] = [
     cta: "Choose Growth",
     href: "/signup",
     highlighted: true,
-    stripePrices: { monthly: null, annual: null },
+    stripePrices: { monthly: "price_1Uhb1LA6IHcdPSqUQDLuS844", annual: "price_1Uhb1LA6IHcdPSqUoirdl2OV" },
     limits: {
       assistants: 3,
       domains: 3,
@@ -152,7 +152,7 @@ export const CHAT_PLANS: ChatPlan[] = [
     monthlyPrice: 199,
     cta: "Choose Pro",
     href: "/signup",
-    stripePrices: { monthly: null, annual: null },
+    stripePrices: { monthly: "price_1Uhb1MA6IHcdPSqUamlyjyvW", annual: "price_1Uhb1MA6IHcdPSqUSLYdsnUT" },
     limits: {
       assistants: 10,
       domains: 10,
@@ -185,7 +185,7 @@ export const CHAT_PLANS: ChatPlan[] = [
     monthlyPrice: 499,
     cta: "Choose Agency",
     href: "/contact?enterprise=true",
-    stripePrices: { monthly: null, annual: null },
+    stripePrices: { monthly: "price_1Uhb1NA6IHcdPSqUz18kjOq3", annual: "price_1Uhb1NA6IHcdPSqUP4yGZ2Hj" },
     limits: {
       assistants: 25,
       domains: 25,
