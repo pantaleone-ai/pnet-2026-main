@@ -18,6 +18,7 @@ import {
 import PricingSection from "./PricingSection";
 import UrlCaptureForm from "./UrlCaptureForm";
 import DemoTranscript from "./DemoTranscript";
+import Link from "next/link";
 
 export const dynamic = "force-static";
 
@@ -510,6 +511,46 @@ export default function CustomBusinessChatbotPage() {
                 </div>
               </section>
             ))}
+          </div>
+
+          <div className="mt-8">
+            <h3 className="text-sm font-medium text-muted-foreground mb-3">
+              Keep reading
+            </h3>
+            <ul className="space-y-2">
+              <li>
+                <Link
+                  href="/blog/introducing-business-chatbot"
+                  className="text-sm underline underline-offset-4"
+                >
+                  Introducing the Pantaleone Business Chatbot
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog/add-ai-chatbot-business-website"
+                  className="text-sm underline underline-offset-4"
+                >
+                  How to add an AI chatbot to your business website
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog/ai-chatbot-vs-live-chat"
+                  className="text-sm underline underline-offset-4"
+                >
+                  AI chatbot vs. traditional live chat
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/apps"
+                  className="text-sm underline underline-offset-4"
+                >
+                  More software built by Pantaleone
+                </Link>
+              </li>
+            </ul>
           </div>
 
           <div className="mt-8 p-6 bg-muted rounded-lg">

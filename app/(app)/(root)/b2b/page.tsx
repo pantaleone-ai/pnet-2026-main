@@ -1,5 +1,6 @@
 import Heading from "@/components/HeadingTitle";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
+import TrackedCta from "@/components/TrackedCta";
 import HEAD from "@/config/seo/head";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
@@ -106,9 +107,9 @@ export default function B2BPage() {
           <SeparatorHorizontal short={true} />
           <div className="prose dark:prose-invert mx-auto max-w-3xl">
             <p className="text-xl text-muted-foreground mb-8">
-              I audit one workflow, build the automation with you, and hand
-              over the repo and runbook. N8N and LangChain, wired to the
-              tools you already pay for.
+              I audit one workflow, build the automation with you, and hand over
+              the repo and runbook. N8N and LangChain, wired to the tools you
+              already pay for.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -144,9 +145,7 @@ export default function B2BPage() {
                   <h3 className="text-lg font-semibold mb-2">
                     {benefit.title}
                   </h3>
-                  <p className="text-muted-foreground">
-                    {benefit.description}
-                  </p>
+                  <p className="text-muted-foreground">{benefit.description}</p>
                 </div>
               ))}
             </div>
@@ -158,35 +157,27 @@ export default function B2BPage() {
         {/* How we measure */}
         <div className="py-16 px-6 bg-muted">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-semibold mb-8">
-              How we measure it
-            </h2>
+            <h2 className="text-2xl font-semibold mb-8">How we measure it</h2>
             <p className="text-muted-foreground mb-8">
-              No pre-baked percentages. We pick one baseline before the build
-              — median handling time, tickets closed per week, or hours spent
-              on manual entry — and compare four weeks after handoff.
+              No pre-baked percentages. We pick one baseline before the build —
+              median handling time, tickets closed per week, or hours spent on
+              manual entry — and compare four weeks after handoff.
             </p>
             <div className="grid gap-8 md:grid-cols-3">
               <div className="text-center">
-                <div className="text-4xl font-bold text-primary mb-2">
-                  —
-                </div>
+                <div className="text-4xl font-bold text-primary mb-2">—</div>
                 <p className="text-muted-foreground">
                   Baseline handling time, set before the build
                 </p>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-primary mb-2">
-                  —
-                </div>
+                <div className="text-4xl font-bold text-primary mb-2">—</div>
                 <p className="text-muted-foreground">
                   Runs logged per week, with error rate
                 </p>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-primary mb-2">
-                  —
-                </div>
+                <div className="text-4xl font-bold text-primary mb-2">—</div>
                 <p className="text-muted-foreground">
                   Handoff pack: repo, workflow JSON, runbook
                 </p>
@@ -200,14 +191,10 @@ export default function B2BPage() {
         {/* Services Overview */}
         <div className="py-16 px-6">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-semibold mb-8">
-              Services
-            </h2>
+            <h2 className="text-2xl font-semibold mb-8">Services</h2>
             <div className="space-y-6">
               <div className="border-l-4 border-primary pl-6">
-                <h3 className="text-lg font-semibold mb-2">
-                  Workflow audit
-                </h3>
+                <h3 className="text-lg font-semibold mb-2">Workflow audit</h3>
                 <p className="text-muted-foreground">
                   Two weeks watching one process. You get a ranked list of
                   automatable steps with time cost attached.
@@ -232,13 +219,59 @@ export default function B2BPage() {
                 </p>
               </div>
               <div className="border-l-4 border-primary pl-6">
-                <h3 className="text-lg font-semibold mb-2">
-                  Team handoff
-                </h3>
+                <h3 className="text-lg font-semibold mb-2">Team handoff</h3>
                 <p className="text-muted-foreground">
-                  Two working sessions where your team runs the system while
-                  I watch. Then the runbook is yours.
+                  Two working sessions where your team runs the system while I
+                  watch. Then the runbook is yours.
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <SeparatorHorizontal short={true} />
+
+        {/* Customer-facing or internal */}
+        <div className="py-16 px-6">
+          <div className="mx-auto max-w-4xl rounded-lg border border-border p-6">
+            <h2 className="text-xl font-semibold">
+              Customer-facing AI or internal AI?
+            </h2>
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              <div>
+                <h3 className="font-medium">For website visitors</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Use the Pantaleone Business Chatbot to answer customer
+                  questions using your public website content — no custom build
+                  required.
+                </p>
+                <div className="mt-3">
+                  <TrackedCta
+                    href="/custom-business-chatbot"
+                    ctaType="apps"
+                    ctaLabel="Business Chatbot from B2B"
+                    className="text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    Explore the Business Chatbot →
+                  </TrackedCta>
+                </div>
+              </div>
+              <div>
+                <h3 className="font-medium">For internal teams</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Explore Pantaleone custom AI and knowledge solutions for
+                  private documents, internal workflows, and business systems.
+                </p>
+                <div className="mt-3">
+                  <TrackedCta
+                    href="/contact?book=true"
+                    ctaType="contact"
+                    ctaLabel="B2B internal AI consultation"
+                    className="text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    Discuss internal AI →
+                  </TrackedCta>
+                </div>
               </div>
             </div>
           </div>
@@ -253,8 +286,8 @@ export default function B2BPage() {
               Talk through one workflow
             </h2>
             <p className="text-muted-foreground mb-8">
-              Bring the process that eats your week. We scope it in 30
-              minutes. No pitch deck. For scope and pricing, see{" "}
+              Bring the process that eats your week. We scope it in 30 minutes.
+              No pitch deck. For scope and pricing, see{" "}
               <Link href="/services" className="underline underline-offset-4">
                 services
               </Link>

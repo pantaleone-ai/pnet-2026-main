@@ -1,5 +1,6 @@
 import Heading from "@/components/HeadingTitle";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
+import TrackedCta from "@/components/TrackedCta";
 import HEAD from "@/config/seo/head";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
@@ -156,9 +157,9 @@ export default function ServicesPage() {
 
         <div className="prose dark:prose-invert mx-auto max-w-3xl px-6 py-8">
           <p className="text-lg mb-8">
-            One workflow at a time. Audit first, then build, then hand over
-            the repo and runbook. If the audit says don’t build, you keep
-            the ranked list.
+            One workflow at a time. Audit first, then build, then hand over the
+            repo and runbook. If the audit says don’t build, you keep the ranked
+            list.
           </p>
           <h2 className="text-2xl font-semibold mb-4">
             Is your workflow a good candidate?
@@ -170,8 +171,8 @@ export default function ServicesPage() {
             <li>Has a human who can confirm the correct outcome</li>
           </ul>
           <p className="mb-8">
-            Not sure? Bring it to a working session — we scope it or rule it
-            out in 30 minutes. Team context:{" "}
+            Not sure? Bring it to a working session — we scope it or rule it out
+            in 30 minutes. Team context:{" "}
             <Link href="/b2b" className="underline underline-offset-4">
               AI work for teams
             </Link>
@@ -236,6 +237,31 @@ export default function ServicesPage() {
           ))}
         </div>
 
+        <div className="mx-auto max-w-3xl px-6 pb-16">
+          <div className="rounded-lg border border-border p-6">
+            <h2 className="text-xl font-semibold">
+              Need a customer-facing assistant without a custom build?
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Not every business needs custom AI implementation. The Pantaleone
+              Business Chatbot turns your existing website content into an
+              assistant that answers customer questions and captures leads.
+              Start with your website, configure your assistant, and publish
+              when you are ready.
+            </p>
+            <div className="mt-4">
+              <TrackedCta
+                href="/custom-business-chatbot"
+                ctaType="apps"
+                ctaLabel="Business Chatbot from services"
+                className="inline-flex h-10 items-center justify-center rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
+              >
+                Explore the Business Chatbot →
+              </TrackedCta>
+            </div>
+          </div>
+        </div>
+
         <SeparatorHorizontal short={true} />
 
         <div className="prose dark:prose-invert mx-auto max-w-3xl px-6 py-8">
@@ -243,10 +269,12 @@ export default function ServicesPage() {
             What you receive (every build)
           </h2>
           <ul className="list-disc pl-6 space-y-2 mb-8">
-            <li>Scoped workflow: documented path, success measures, exclusions</li>
             <li>
-              Working automation against your APIs — N8N or LangChain, tested
-              on real data
+              Scoped workflow: documented path, success measures, exclusions
+            </li>
+            <li>
+              Working automation against your APIs — N8N or LangChain, tested on
+              real data
             </li>
             <li>Retries, logging, escalation, and a kill switch</li>
             <li>Repo, workflow JSON, credentials map, and runbook</li>
@@ -354,7 +382,8 @@ export default function ServicesPage() {
               <strong>Not sure which tier fits?</strong>
             </p>
             <p className="text-center text-muted-foreground mb-4">
-              Bring one workflow to a 30-minute call. We scope it or rule it out.
+              Bring one workflow to a 30-minute call. We scope it or rule it
+              out.
             </p>
             <div className="flex justify-center">
               <Link

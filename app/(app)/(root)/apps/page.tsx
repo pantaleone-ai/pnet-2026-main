@@ -47,19 +47,34 @@ function getSoftwareListJsonLd() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Software built by Pantaleone",
-    itemListElement: PORTFOLIO_APPS.map((app, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "SoftwareApplication",
-        name: app.name,
-        url: app.domain,
-        image: app.image.src,
-        applicationCategory: app.category,
-        operatingSystem: "Web",
-        description: app.description,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        item: {
+          "@type": "SoftwareApplication",
+          name: "Business Chatbot",
+          url: `${siteConfig.url}/custom-business-chatbot`,
+          applicationCategory: "Business AI",
+          operatingSystem: "Web",
+          description:
+            "Give your website an AI assistant that knows your business.",
+        },
       },
-    })),
+      ...PORTFOLIO_APPS.map((app, index) => ({
+        "@type": "ListItem",
+        position: index + 2,
+        item: {
+          "@type": "SoftwareApplication",
+          name: app.name,
+          url: app.domain,
+          image: app.image.src,
+          applicationCategory: app.category,
+          operatingSystem: "Web",
+          description: app.description,
+        },
+      })),
+    ],
   };
 }
 
@@ -97,6 +112,36 @@ export default async function AppsPage() {
           aria-label="Pantaleone software products"
           className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 px-4 sm:grid-cols-2"
         >
+          <li className="flex flex-col overflow-hidden rounded-lg border border-primary/40 text-left transition-colors hover:border-muted-foreground">
+            <div className="flex flex-1 flex-col p-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-lg font-semibold text-foreground">
+                  Business Chatbot
+                </h2>
+                <span className="shrink-0 text-xs tracking-wide text-muted-foreground uppercase">
+                  Business AI
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-foreground/80">
+                Give your website an AI assistant that knows your business.
+                Answer visitor questions, provide sourced responses, and capture
+                leads.
+              </p>
+              <div className="mt-4 flex flex-1 items-end justify-between gap-3">
+                <span className="text-xs text-muted-foreground">
+                  Live · pantaleone.net
+                </span>
+                <TrackedCta
+                  href="/custom-business-chatbot"
+                  ctaType="apps"
+                  ctaLabel="Business Chatbot"
+                  className="text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  Explore product →
+                </TrackedCta>
+              </div>
+            </div>
+          </li>
           {PORTFOLIO_APPS.map((app, index) => (
             <li
               key={app.id}
