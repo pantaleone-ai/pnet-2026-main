@@ -14,6 +14,7 @@ import {
   BriefcaseIcon,
   FileTextIcon,
   CalendarIcon,
+  BotIcon as ChatbotIcon,
 } from "lucide-react";
 
 const NAVIGATION_LINKS: NavigationLinkType[] = [
@@ -64,6 +65,12 @@ const NAVIGATION_LINKS: NavigationLinkType[] = [
         label: "AI Readiness Guide",
         description: truncateDescription("Checklist and worksheet", 30),
         icon: FileTextIcon,
+      },
+      {
+        href: "/custom-business-chatbot",
+        label: "Business Chatbot",
+        description: truncateDescription("Self-service AI assistant", 30),
+        icon: ChatbotIcon,
       },
       {
         href: "/contact?book=true",

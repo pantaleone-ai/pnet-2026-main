@@ -1,0 +1,63 @@
+---
+title: "Introducing the Pantaleone Business Chatbot"
+description: "Turn your website into an AI assistant that answers customer questions, cites sources, and captures leads."
+image: "/images/logo.png"
+imageAlt: "Pantaleone logo"
+created: "2026-12-01"
+lastUpdated: "2026-12-01"
+date: "2026-12-01"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Agents"
+tags:
+  - AI Agents
+  - RAG
+  - AI Automation
+pillar: "ai-agents"
+cluster: "business-chatbot"
+intent: "commercial"
+status: "published"
+seo:
+  - business website chatbot
+  - website ai assistant
+  - chatbot trained on website content
+  - ai chatbot for small business
+  - website chatbot with sources
+  - lead capture chatbot
+---
+
+## Your website already has the answers
+
+Most business websites already answer the questions visitors ask. Hours, pricing, policies, services. The information sits on public pages. Visitors still have to find it.
+
+I built the Pantaleone Business Chatbot to close that gap. You give it a website URL. It indexes your public pages into a knowledge base, then answers visitor questions from that content — with citations to the pages it used. When the content does not cover a question, it says so instead of inventing an answer.
+
+## How it works
+
+Four steps, all self-service:
+
+1. **Enter your website.** The system crawls your public pages — services, pricing, FAQs, policies — and chunks the readable text.
+2. **Configure the assistant.** Name, welcome message, tone, and the questions visitors ask most. You choose which knowledge sources each assistant may use.
+3. **Test its responses.** A test drive runs against your knowledge before anything goes public. Tests never count toward usage.
+4. **Publish and install.** You get a hosted chat page plus a small embed snippet for your own site.
+
+Setup and testing are free. Publishing requires a plan — Starter is $29/month, then $79, $199, and $499 for Growth, Pro, and Agency. AI replies are pooled monthly per workspace and reset; unused replies do not roll over.
+
+## Grounded answers, not generic AI
+
+The assistant uses retrieval-augmented generation. Each visitor question triggers a scoped search over your indexed pages, and the model answers strictly from the retrieved context. Every answer carries source references so visitors can verify where it came from.
+
+Two properties matter for business use. First, tenant isolation is enforced at query time: every vector carries your workspace ID, and retrieval filters on it — one customer's pages can never leak into another customer's answers. I verify this with automated isolation tests, not by review. Second, the empty-answer guard: when nothing relevant is retrieved, the assistant falls back to saying it could not find the answer and offers to connect the visitor with you. That fallback becomes a lead instead of a hallucination.
+
+## Leads, not just answers
+
+Not every conversation ends with an answer. Some visitors want to talk to a person.
+
+Each assistant sets its own lead-capture mode: never ask, ask when the conversation looks like buying intent, or always offer. When a visitor shares details, they are stored with the full conversation so you can follow up with context.
+
+## Try it on your own content
+
+The fastest evaluation takes ten minutes: enter your URL, review the indexed pages, and ask the test assistant the three questions your inbox sees most. If the answers cite the right pages, publish it.
+
+[Build your business chatbot](/custom-business-chatbot) — free to set up, pay only when you publish.

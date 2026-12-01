@@ -22,6 +22,13 @@ const SELECTED = [
     distinctive: "Custom app with real interface, shipped and maintained.",
     href: "/apps",
   },
+  {
+    name: "Business Chatbot",
+    type: "Live product",
+    problem: "Visitors with questions your website already answers.",
+    distinctive: "Self-service AI assistant trained on your business site.",
+    href: "/custom-business-chatbot",
+  },
 ];
 
 export default function SelectedWork() {
@@ -42,7 +49,7 @@ export default function SelectedWork() {
           inspect — labeled by what it is, not inflated into a case study.
         </p>
       </div>
-      <ul className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+      <ul className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">
         {SELECTED.map((project) => (
           <li key={project.name}>
             <Link
@@ -55,7 +62,9 @@ export default function SelectedWork() {
               <h3 className="mt-2 text-lg font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">
                 {project.name}
               </h3>
-              <p className="mt-2 text-sm text-foreground/80">{project.problem}</p>
+              <p className="mt-2 text-sm text-foreground/80">
+                {project.problem}
+              </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 {project.distinctive}
               </p>

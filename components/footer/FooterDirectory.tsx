@@ -20,6 +20,7 @@ const PANTALEONE_GROUP: DirectoryGroup = {
     { label: "AI Blueprints", href: "/ai-blueprints" },
     { label: "B2B Solutions", href: "/b2b" },
     { label: "Apps", href: "/apps" },
+    { label: "Business Chatbot", href: "/custom-business-chatbot" },
     { label: "AI Apps", href: "/shop/ai-apps" },
     { label: "AI Workflows", href: "/shop/ai-workflows" },
     { label: "Blog", href: "/blog" },
