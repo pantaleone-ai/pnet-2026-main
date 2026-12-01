@@ -28,6 +28,10 @@ This file lists live Pantaleone products, their canonical domains, and social pr
 
 ${apps}
 
+First-party SaaS on the canonical domain (not a separate product domain):
+
+- [Business Chatbot](${abs("/custom-business-chatbot")}): Self-service AI assistant trained on a business website. Cited answers, lead capture, hosted page plus embed snippet. Free to set up and test; paid plans from $29/mo.
+
 ## Canonical domains
 
 ${domains}

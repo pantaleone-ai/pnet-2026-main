@@ -112,6 +112,11 @@ export const CORE_PAGES: CorePage[] = [
     label: "AI Blueprints",
     why: "Documented AI agents and automation workflows with architecture, implementation, and code when available.",
   },
+  {
+    path: "/custom-business-chatbot",
+    label: "Business Chatbot (self-service SaaS)",
+    why: "Turn a website into an AI assistant with cited answers and lead capture. Free to set up; paid plans from $29/mo after a 3-day trial.",
+  },
 ];
 
 export const SERVICES: CorePage[] = [
