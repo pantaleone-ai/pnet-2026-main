@@ -15,8 +15,8 @@ Ensure you have the following installed:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/hiretimsf/hiretimsf.com.git
-cd hiretimsf.com
+git clone https://github.com/pantaleone-ai/pnet-2026-main.git
+cd pnet-2026-main
 ```
 
 ### 2. Install dependencies

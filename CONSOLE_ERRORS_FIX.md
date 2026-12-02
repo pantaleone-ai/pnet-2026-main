@@ -72,14 +72,14 @@ NEXT_PUBLIC_POSTHOG_UI_HOST=https://app.posthog.com
 
 ```
 Failed to load resource: the server responded with a status of 404 (Not Found)
-https://api.github.com/repos/hiretimsf/hiretimsf.com
+https://api.github.com/repos/pantaleone-ai/pnet-2026-main
 ```
 
 **Root Cause:**
 Multiple issues:
 
 1. `SOURCE_CODE_GITHUB_REPO` was defined as a full URL (`https://github.com/...`) instead of `owner/repo` format
-2. The repository `hiretimsf/hiretimsf.com` may not exist on GitHub yet
+2. The repository `pantaleone-ai/pnet-2026-main` may not exist on GitHub yet
 3. No error handling for 404 responses
 
 **Fix:**
@@ -87,8 +87,8 @@ Multiple issues:
 1. **Refactored GitHub config** in `config/seo/site.ts`:
 
    ```typescript
-   export const GITHUB_REPO_OWNER = "hiretimsf";
-   export const GITHUB_REPO_NAME = "hiretimsf.com";
+   export const GITHUB_REPO_OWNER = "pantaleone-ai";
+   export const GITHUB_REPO_NAME = "pnet-2026-main";
    export const SOURCE_CODE_GITHUB_REPO = `${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}`;
    export const SOURCE_CODE_GITHUB_URL = `https://github.com/${SOURCE_CODE_GITHUB_REPO}`;
    ```
