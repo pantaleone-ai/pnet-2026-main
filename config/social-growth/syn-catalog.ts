@@ -2831,4 +2831,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "lattice sculptural abstraction hexagonal 92215617",
     format: "avif",
   },
+  {
+    id: "2026-10-24-signs-color-field-constellation-38212216",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-signs-color-field-constellation-38212216.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "signs color field constellation 38212216",
+    format: "avif",
+  },
+  {
+    id: "2026-10-24-accent-topological-abstraction-calligraphic-beams-36391596",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-24-accent-topological-abstraction-calligraphic-beams-36391596.avif",
+    firstSeen: "2026-10-24",
+    descriptor: "accent topological abstraction calligraphic beams 36391596",
+    format: "avif",
+  },
+  {
+    id: "2026-10-25-aluminum-conceptual-minimalism-concentric-arcs-63726351",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-aluminum-conceptual-minimalism-concentric-arcs-63726351.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "aluminum conceptual minimalism concentric arcs 63726351",
+    format: "avif",
+  },
 ];
