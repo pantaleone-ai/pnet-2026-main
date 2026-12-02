@@ -3,9 +3,10 @@ import type { Source } from "@/features/chat/store";
 /**
  * Deterministic intents for high-value, low-ambiguity journeys.
  *
- * Retrieval + generation handles the long tail, but three classes of
+ * Retrieval + generation handles the long tail, but these classes of
  * question must never depend on it: greetings (no knowledge needed),
  * catalog browsing (needs complete, ordered links — not top-K excerpts),
+ * route intents (apps, blueprints, b2b, blog — direct page mapping),
  * and hiring/contact + services overviews (the corpus has no services
  * page, so RAG can only fail or hallucinate). These run before retrieval
  * and stream back in the same SSE shape as every other answer.
@@ -14,7 +15,15 @@ import type { Source } from "@/features/chat/store";
  * (verified routes or real corpus slugs). Never invent links here.
  */
 export type ChatIntent = {
-  id: "greeting" | "explore-products" | "hire" | "services";
+  id:
+    | "greeting"
+    | "explore-products"
+    | "hire"
+    | "services"
+    | "apps"
+    | "blueprints"
+    | "b2b"
+    | "blog";
   reply: string;
   sources: Source[];
 };
@@ -29,10 +38,10 @@ const GREETING_RE =
   /^(hi+|hey+|hello+|yo|sup|howdy|good\s?(morning|afternoon|evening|day))(\b|$)/;
 
 const HIRE_RE =
-  /\b(hire|hiring|freelanc|contractor|work with you|work together|get in touch|contact( you| us)?|talk to (you|someone|a human)|book( a)?( build)? call|schedule( a)? call|start (a )?project|project.{0,20}(discuss|quote|idea|proposal)|discuss.{0,20}project)\b/;
+  /\b(hire|hiring|freelanc|contractor|work with you|work together|get in touch|getting in touch|contact( you| us)?|talk to (you|someone|a human)|book( a)?( build)? call|schedule( a)? call|start (a )?project|project.{0,20}(discuss|quote|idea|proposal)|discuss.{0,20}project)\b/;
 
 const BROWSE_RE =
-  /\b(explore|browse|show|list|see|all|shop|buy|offer|sell|have|got)\b/;
+  /\b(explore|browse|show|list|see|all|shop|buy|offer|sell|have|got|downloadable)\b/;
 const CATALOG_RE =
   /\b(products?|apps?|tools?|workflows?|catalog(ue)?|shop|store|prompts?|packs?|bundles?)\b/;
 // Generic catalog nouns: a whole query made only of these (after dropping
@@ -68,13 +77,26 @@ const FILLER = new Set([
 const SERVICES_RE =
   /\bservices?\b.*\b(what|which|offer|do you do|provide|include)\b|\b(what|which)\b.*\bservices?\b|^services?\??$|what do you do/;
 
-const GREETING_REPLY = `Hey — I'm the Pantaleone assistant. I can help with:
+const APPS_RE =
+  /\b(live|shipped|built|launched)\b.*\bapps?\b|\bapps?\b.*\b(live|shipped|built|launched|show|demo|try)\b|^apps?\??$|what apps have you built/;
 
-- **Products** — AI apps, tools, and workflow packs in [the shop](${SITE}/shop)
-- **Services** — AI automation and workflow builds for your business ([what we do](${SITE}/services))
-- **Your project** — tell me what manual work hurts most and I'll point you to [contact](${SITE}/contact)
+const BLUEPRINTS_RE = /\b(ai[- ]?blueprints?|blueprints?)\b/;
 
-What's on your mind?`;
+const B2B_RE =
+  /\b(b2b|business (ai )?solutions?|enterprise|for (teams|companies|businesses))\b/;
+
+const BLOG_RE =
+  /\bblog\b|\btechnical articles?\b|\b(latest|recent)\b.*\b(posts?|articles?)\b|\b(posts?|articles?)\b.*\b(latest|recent|summar[a-z]*|about|ai|agents?|technical)\b|what have you written/;
+
+const GREETING_REPLY = `Hey Hey, Welcome to Pantaleone.net.
+
+We build practical AI products, custom software, and automation systems. I can help you explore what we do, find a product, or figure out how we can help with a project.
+
+- **[Explore our services](${SITE}/services)** — workflow audits, AI builds, and ongoing support
+- **[Browse our live AI apps](${SITE}/apps)** — try what we've shipped
+- **[AI blueprints](${SITE}/ai-blueprints)** — real agents, workflows, architecture, and implementation details
+
+What are you looking to do?`;
 
 const EXPLORE_PRODUCTS_REPLY = `Here's what's in the shop right now:
 
@@ -101,6 +123,22 @@ const SERVICES_REPLY = `We build AI systems that remove expensive manual work:
 
 Start with [the contact page](${SITE}/contact) — mention the workflow you want gone.`;
 
+const APPS_REPLY = `You can try what we've shipped on the [live apps page](${SITE}/apps) — working AI apps, not screenshots.
+
+Want something like one of them for your business? Tell me which one is closest and I'll point you to [services](${SITE}/services) or [contact](${SITE}/contact).`;
+
+const BLUEPRINTS_REPLY = `The [AI blueprints](${SITE}/ai-blueprints) are real implementations — agents, workflows, architecture, and build details.
+
+Pick one and ask me how it works, or head to [services](${SITE}/services) if you want something similar built.`;
+
+const B2B_REPLY = `For teams: workflow audits, AI builds, and ongoing support. Start at [B2B solutions](${SITE}/b2b) — it covers how engagements work.
+
+Then bring one painful workflow to [the contact page](${SITE}/contact) and we'll scope it from there.`;
+
+const BLOG_REPLY = `Technical writeups live on [the blog](${SITE}/blog) — agents, builds, and implementation notes.
+
+Ask me about a specific topic and I'll find the matching post, or browse [AI blueprints](${SITE}/ai-blueprints) for full implementations.`;
+
 export function matchIntent(message: string): ChatIntent | null {
   const q = normalize(message);
   if (!q) return null;
@@ -113,6 +151,36 @@ export function matchIntent(message: string): ChatIntent | null {
       id: "hire",
       reply: HIRE_REPLY,
       sources: [{ title: "Contact", type: "page", url: `${SITE}/contact` }],
+    };
+  }
+  if (BLUEPRINTS_RE.test(q)) {
+    return {
+      id: "blueprints",
+      reply: BLUEPRINTS_REPLY,
+      sources: [
+        { title: "AI Blueprints", type: "page", url: `${SITE}/ai-blueprints` },
+      ],
+    };
+  }
+  if (APPS_RE.test(q)) {
+    return {
+      id: "apps",
+      reply: APPS_REPLY,
+      sources: [{ title: "Apps", type: "page", url: `${SITE}/apps` }],
+    };
+  }
+  if (B2B_RE.test(q)) {
+    return {
+      id: "b2b",
+      reply: B2B_REPLY,
+      sources: [{ title: "B2B Solutions", type: "page", url: `${SITE}/b2b` }],
+    };
+  }
+  if (BLOG_RE.test(q)) {
+    return {
+      id: "blog",
+      reply: BLOG_REPLY,
+      sources: [{ title: "Blog", type: "page", url: `${SITE}/blog` }],
     };
   }
   const words = q.split(" ").filter((w) => w && !FILLER.has(w));
