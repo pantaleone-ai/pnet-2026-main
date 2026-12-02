@@ -529,14 +529,6 @@ export default function CustomBusinessChatbotPage() {
               </li>
               <li>
                 <Link
-                  href="/blog/add-ai-chatbot-business-website"
-                  className="text-sm underline underline-offset-4"
-                >
-                  How to add an AI chatbot to your business website
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/blog/ai-chatbot-vs-live-chat"
                   className="text-sm underline underline-offset-4"
                 >
