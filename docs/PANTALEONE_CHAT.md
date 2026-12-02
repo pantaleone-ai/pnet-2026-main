@@ -97,7 +97,7 @@ owner actions (see §5).
 One assistant, one backend, one conversation state, two presentations:
 
 - `features/chat/store.ts` — message/conversation types, localStorage
-  persistence (`pnet-chat:v1` + `pnet-chat:active-id`). localStorage is
+  persistence (`pnet-chat:v2` + `pnet-chat:active-id`). localStorage is
   the store of record; there is no backend conversation table yet
   (Stage 2). No sensitive data is persisted.
 - `features/chat/ChatProvider.tsx` — single state machine (messages,
@@ -124,8 +124,10 @@ One assistant, one backend, one conversation state, two presentations:
   autoscroll), `ChatComposer` (autogrow, Enter-to-send, safe-area
   padding), `ChatMarkdown` (GFM, safe links).
 - Suggestions are page-aware (`suggestionsFor(pathname)`): shop, blog,
-  services/b2b/contact, and apps pages each get their own chip set;
-  everywhere else gets the general set. No tracking, purely the pathname.
+  services/b2b/contact, and apps pages each get their own query-chip set;
+  everywhere else (including `/chat`) gets default quick links
+  (`quickLinksFor`) that navigate straight to `/services`, `/apps`,
+  and `/ai-blueprints`. No tracking, purely the pathname.
 
 ## Stage 2 status (2026-11-24)
 
@@ -194,7 +196,8 @@ leg (default OFF until the 50-question eval beats the 20/20 baseline).
 Paraphrase pairs, shop-product coverage, honest fallbacks
 (pricing/refunds), off-topic honesty, prompt-injection resistance with
 leak detection (`expectAbsent`), plus 4 permanent intent regression
-tests (greeting, explore-products, hire, services). Gates: overall ≥
+tests (greeting, explore-products, hire, services, apps, blueprints, b2b,
+blog). Gates: overall ≥
 90%, adversarial 100%.
 
 **4. Analytics loop — DONE (code) + weekly runbook.**
@@ -212,8 +215,10 @@ RAG could not be trusted for the highest-value journeys: the model's
 occasional empty completions rendered as blank bubbles, and the top chip
 ("Explore Pantaleone's products") plus the hire flow depended on
 retrieval luck. `lib/chat-intents.ts` now handles greeting,
-explore-products (deep product links), hire (contact card), and services
-overviews before retrieval, streaming the same SSE shape. Empty model
+explore-products (deep product links), hire (contact card), services
+overviews, plus route intents for apps (`/apps`), blueprints
+(`/ai-blueprints`), b2b (`/b2b`), and blog (`/blog`) before retrieval,
+streaming the same SSE shape. Empty model
 output anywhere else falls back to the standard "couldn't find it"
 message instead of silence (observed in production, logged as a warning).
 UI: removed the popup "Answers from ..." footer; assistant markdown uses
