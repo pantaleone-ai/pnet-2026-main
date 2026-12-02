@@ -32,7 +32,6 @@ Each chatbot retrieves only from its own knowledge sources, filtered by workspac
 - Apps: ${CANONICAL_ORIGIN}/apps
 - Services (custom AI builds): ${CANONICAL_ORIGIN}/services
 - B2B AI work for teams: ${CANONICAL_ORIGIN}/b2b
-- Setup guide: ${CANONICAL_ORIGIN}/blog/add-ai-chatbot-business-website
 - Chatbot vs live chat: ${CANONICAL_ORIGIN}/blog/ai-chatbot-vs-live-chat
 - Contact: ${CANONICAL_ORIGIN}/contact
 `;
