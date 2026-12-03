@@ -2855,4 +2855,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "aluminum conceptual minimalism concentric arcs 63726351",
     format: "avif",
   },
+  {
+    id: "2026-10-25-resin-material-study-spiral-glyphs-16861171",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-resin-material-study-spiral-glyphs-16861171.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "resin material study spiral glyphs 16861171",
+    format: "avif",
+  },
+  {
+    id: "2026-10-25-registers-color-field-radial-structure-86816732",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-registers-color-field-radial-structure-86816732.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "registers color field radial structure 86816732",
+    format: "avif",
+  },
+  {
+    id: "2026-10-25-organized-kinetic-geometry-staircase-cascade-55988861",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-organized-kinetic-geometry-staircase-cascade-55988861.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "organized kinetic geometry staircase cascade 55988861",
+    format: "avif",
+  },
 ];
