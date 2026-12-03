@@ -8,6 +8,8 @@ import BlogPostMetaData from "@/features/blog/components/BlogPostMetaData";
 import BlogPostNavigation from "@/features/blog/components/BlogPostNavigation";
 import BlogPostTitle from "@/features/blog/components/BlogPostTitle";
 import BlogPostAnalytics from "@/features/blog/components/BlogPostAnalytics";
+import CampaignBanner from "@/components/CampaignBanner";
+import { CHATBOT_BANNER_SLUGS } from "@/config/campaign-banners";
 import { blogSource, getBlogPosts } from "@/features/blog/data/blogSource";
 import FeaturedProductsSectionAsync from "@/features/shop/components/FeaturedProductsSectionAsync";
 import { ConsultationCTA } from "@/components/mdx/ConsultationCTA";
@@ -273,6 +275,15 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
           <div className="mx-auto w-full max-w-3xl px-6 py-8">
             <ConsultationCTA />
           </div>
+          {CHATBOT_BANNER_SLUGS.has(slug) ? (
+            <div className="mx-auto w-full max-w-5xl pb-8">
+              <CampaignBanner
+                bannerId="business-chatbot"
+                variant="compact"
+                placement={`blog-${slug}`}
+              />
+            </div>
+          ) : null}
         </div>
       </main>
       <SeparatorHorizontal short={true} />
