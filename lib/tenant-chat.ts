@@ -207,12 +207,16 @@ export async function retrieveTenantContext(args: {
   chatbotId: string;
   query: string;
   topK: number;
+  /** Skip the embedding/vector/D1 work when the client already hung up. */
+  signal?: AbortSignal;
 }): Promise<TenantContextItem[]> {
-  const { db, bindings, organizationId, chatbotId, query, topK } = args;
+  const { db, bindings, organizationId, chatbotId, query, topK, signal } = args;
+  if (signal?.aborted) return [];
   if (!bindings.AI || !bindings.VECTORIZE_SAAS) return [];
   const trimmed = query.trim().slice(0, 500);
   if (trimmed.length < 2) return [];
   const vector = await embedQuery(bindings.AI, trimmed);
+  if (signal?.aborted) return [];
   if (!vector) {
     logger.info("tenant retrieval: embedding failed", { context: "tenant-chat" });
     return [];
@@ -347,8 +351,10 @@ export async function retrieveAndGenerate(args: {
     "model" | "topK" | "tone" | "instructions" | "fallbackMessage"
   >;
   message: string;
+  /** Bail out of the streaming relay when the client is already gone. */
+  signal?: AbortSignal;
 }): Promise<GeneratedReply> {
-  const { db, bindings, bot, resolved, message } = args;
+  const { db, bindings, bot, resolved, message, signal } = args;
   const context = await retrieveTenantContext({
     db,
     bindings,
@@ -356,6 +362,7 @@ export async function retrieveAndGenerate(args: {
     chatbotId: bot.id,
     query: message,
     topK: resolved.topK,
+    signal,
   });
   if (context.length === 0) {
     return { context, text: resolved.fallbackMessage, usedFallback: true };
@@ -381,6 +388,7 @@ export async function retrieveAndGenerate(args: {
       const decoder = new TextDecoder();
       let emitted = "";
       for (;;) {
+        if (signal?.aborted) break;
         const { done, value } = await reader.read();
         if (done) break;
         for (const line of decoder.decode(value, { stream: true }).split("\n")) {

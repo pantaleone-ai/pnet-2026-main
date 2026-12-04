@@ -97,6 +97,9 @@ export async function POST(
   { params }: { params: Promise<{ publicId: string }> },
 ) {
   const { publicId } = await params;
+  // Abandoned-visitor guard (see /api/chat): never pay retrieval,
+  // generation, or D1 persistence for a client that already hung up.
+  const signal = request.signal;
   let body: unknown;
   try {
     body = await request.json();
@@ -186,12 +189,14 @@ export async function POST(
     chatbotId: resolved.bot.id,
     query: parsed.data.message,
     topK: resolved.topK,
+    signal,
   });
 
   // Empty-context guard (ported from /api/chat): never force an answer.
   if (context.length === 0) {
-    const reply = await persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, resolved.fallbackMessage, [], resolved.model);
-    void reply;
+    if (!signal.aborted) {
+      await persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, resolved.fallbackMessage, [], resolved.model);
+    }
     return streamFallback(resolved.fallbackMessage);
   }
 
@@ -218,7 +223,9 @@ export async function POST(
       ...context.map((c, i) => `${i + 1}. ${c.title}${c.url ? ` — ${c.url}` : ""}\n${c.excerpt}`),
     ];
     const full = lines.join("\n");
-    await persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, full, context, resolved.model);
+    if (!signal.aborted) {
+      await persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, full, context, resolved.model);
+    }
     const out: string[] = [];
     for (let i = 0; i < full.length; i += 120) out.push(full.slice(i, i + 120));
     return streamText(out, context);
@@ -248,7 +255,9 @@ export async function POST(
       ...context.map((c, i) => `${i + 1}. ${c.title}${c.url ? ` — ${c.url}` : ""}\n${c.excerpt}`),
     ];
     const full = lines.join("\n");
-    await persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, full, context, resolved.model);
+    if (!signal.aborted) {
+      await persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, full, context, resolved.model);
+    }
     const out: string[] = [];
     for (let i = 0; i < full.length; i += 120) out.push(full.slice(i, i + 120));
     return streamText(out, context);
@@ -264,6 +273,7 @@ export async function POST(
       controller.enqueue(sseEncode({ sources: sourcesPayload }));
       try {
         for (;;) {
+          if (signal.aborted) break;
           const { done, value } = await reader.read();
           if (done) break;
           const text = decoder.decode(value, { stream: true });
@@ -304,9 +314,11 @@ export async function POST(
           });
         }
         const toPersist = finalText;
-        runAfterResponse(
-          persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, toPersist, context, resolved.model),
-        );
+        if (!signal.aborted) {
+          runAfterResponse(
+            persistTurn(db, resolved.bot.organizationId, resolved.bot.id, parsed.data.visitorId, parsed.data.message, toPersist, context, resolved.model),
+          );
+        }
         controller.enqueue(new TextEncoder().encode(SSE_DONE));
         controller.close();
       } catch (error) {
