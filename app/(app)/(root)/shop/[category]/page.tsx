@@ -1,4 +1,5 @@
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
+import CampaignBanner from "@/components/CampaignBanner";
 import HEAD from "@/config/seo/head";
 import ShopCategoryProducts from "@/features/shop/components/ShopCategoryProducts";
 import {
@@ -24,7 +25,9 @@ function getCategoryEntry(categorySlug: string): HeadType {
     (entry: HeadType) => entry.slug === `/shop/${categorySlug}`,
   );
   if (bySlug) return bySlug;
-  return HEAD.find((entry: HeadType) => entry.page === FALLBACK_PAGE) as HeadType;
+  return HEAD.find(
+    (entry: HeadType) => entry.page === FALLBACK_PAGE,
+  ) as HeadType;
 }
 
 export async function generateMetadata({
@@ -105,6 +108,16 @@ export default async function ShopCategoryPage({
       ) : null}
       <SeparatorHorizontal short={true} />
       <ShopCategoryProducts category={categoryName} />
+      {category === "ai-apps" ? (
+        <>
+          <SeparatorHorizontal short={true} />
+          <CampaignBanner
+            bannerId="business-chatbot"
+            variant="compact"
+            placement="shop-ai-apps-after-grid"
+          />
+        </>
+      ) : null}
       <SeparatorHorizontal short={true} />
       <SeparatorHorizontal borderBottom={false} />
     </>

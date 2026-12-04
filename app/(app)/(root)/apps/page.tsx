@@ -1,4 +1,5 @@
 import HeadingTitle from "@/components/HeadingTitle";
+import CampaignBanner from "@/components/CampaignBanner";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
 import TrackedCta from "@/components/TrackedCta";
 import HEAD from "@/config/seo/head";
@@ -187,6 +188,12 @@ export default async function AppsPage() {
             </li>
           ))}
         </ul>
+        <SeparatorHorizontal short={true} />
+        <CampaignBanner
+          bannerId="business-chatbot"
+          variant="wide"
+          placement="apps-after-grid"
+        />
         <SeparatorHorizontal short={true} />
         <section
           aria-labelledby="apps-cta-heading"
