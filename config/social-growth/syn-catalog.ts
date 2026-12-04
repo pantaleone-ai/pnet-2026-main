@@ -2879,4 +2879,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "organized kinetic geometry staircase cascade 55988861",
     format: "avif",
   },
+  {
+    id: "2026-10-25-steel-minimalist-composition-constellation-signs-85071501",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-steel-minimalist-composition-constellation-signs-85071501.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "steel minimalist composition constellation signs 85071501",
+    format: "avif",
+  },
+  {
+    id: "2026-10-25-wax-monochromatic-study-single-zip-line-34372249",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-wax-monochromatic-study-single-zip-line-34372249.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "wax monochromatic study single zip line 34372249",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-ceramic-sculptural-abstraction-black-square-mass-32682224",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-ceramic-sculptural-abstraction-black-square-mass-32682224.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "ceramic sculptural abstraction black square mass 32682224",
+    format: "avif",
+  },
 ];
