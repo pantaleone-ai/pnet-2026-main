@@ -3,7 +3,6 @@ import dayjs from "dayjs";
 import { SITE_INFO } from "@/config/seo/site";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getLLMText } from "@/features/blog/lib/get-llm-text";
-import { getExperienceItems } from "@/features/experience/data/get-experience-items";
 import { getProjects } from "@/features/projects/data/projectSource";
 import { getCategories, getProductsByCategory } from "@/features/shop/data/shopSource";
 import SOCIAL_LINKS from "@/config/socialLinks";
@@ -14,7 +13,6 @@ import { AUTHORITY_POSTS, CANONICAL_ORIGIN } from "@/lib/seo/ai-discovery";
 const allCategories = getCategories();
 
 const allPosts = getBlogPosts();
-const EXPERIENCES = getExperienceItems();
 const PROJECTS = getProjects();
 
 const aboutText = `## About
@@ -36,18 +34,6 @@ ${SOCIAL_LINKS.map((item) => `- [${item.label}](${item.href})`).join("\n")}
 ### Tech Stack
 
 ${TECH_STACK.map((item) => `- [${item.title}](${item.href})`).join("\n")}\n`;
-
-const experienceText = `## Experience
-
-${EXPERIENCES.map((item) =>
-  item.positions
-    .map((position) => {
-      const skills = position.skills?.join(", ") || "N/A";
-      return `### ${position.title} | ${item.companyName}\n\nDuration: ${position.employmentPeriod}\n\nSkills: ${skills}\n\n${position.description?.trim()}`;
-    })
-    .join("\n\n"),
-).join("\n\n")}
-`;
 
 const servicesText = `## Services (canonical pricing source: ${CANONICAL_ORIGIN}/services)
 
@@ -114,7 +100,6 @@ ${products.map((product) => {
 > Matt Pantaleone builds AI agents, n8n workflows, and Next.js applications that eliminate expensive manual work.
 
 ${aboutText}
-${experienceText}
 ${servicesText}
 ${projectsText}
 ${shopText}

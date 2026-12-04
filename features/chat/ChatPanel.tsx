@@ -12,7 +12,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { useChat } from "./ChatProvider";
-import { ASSISTANT_NAME, suggestionsFor } from "./store";
+import { ASSISTANT_NAME, quickLinksFor, suggestionsFor } from "./store";
 import ChatComposer from "./ChatComposer";
 import ChatTranscript from "./ChatTranscript";
 
@@ -81,6 +81,7 @@ export default function ChatPanel({
   } = useChat();
   const pathname = usePathname();
   const suggestions = suggestionsFor(pathname);
+  const quickLinks = quickLinksFor(pathname);
   const sendHere = (text: string, via: "suggestion" | "typed" | "retry") =>
     send(text, { via });
 
@@ -142,10 +143,10 @@ export default function ChatPanel({
       {variant === "page" && isPristine && (
         <div className="shrink-0 text-left">
           <h1 className="text-2xl font-semibold tracking-tight">
-            What can we help you build?
+            What are you looking to do?
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ask about Pantaleone, our products, AI, or business automation.{" "}
+            Practical AI products, custom software, and automation systems.{" "}
             <Link href="/contact" className="underline underline-offset-4">
               Contact
             </Link>{" "}
@@ -164,20 +165,55 @@ export default function ChatPanel({
 
       <ChatTranscript messages={messages} streaming={pending} />
 
-      <div className="flex shrink-0 flex-wrap gap-2">
-        {suggestions.map((s) => (
-          <Button
-            key={s}
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={pending}
-            onClick={() => sendHere(s, "suggestion")}
-          >
-            {s}
-          </Button>
-        ))}
-      </div>
+      {isPristine && quickLinks.length > 0 && (
+        <div
+          className="flex shrink-0 flex-col gap-2"
+          aria-label="Quick links"
+        >
+          {quickLinks.map((q) => (
+            <Button
+              key={q.href}
+              type="button"
+              variant="outline"
+              asChild
+              className="h-auto items-start justify-start px-3 py-2 text-left"
+            >
+              <Link href={q.href} onClick={onNavigate}>
+                <span className="flex w-full items-center gap-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">
+                      {q.label}
+                    </span>
+                    {q.description && (
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {q.description}
+                      </span>
+                    )}
+                  </span>
+                  <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                </span>
+              </Link>
+            </Button>
+          ))}
+        </div>
+      )}
+
+      {suggestions.length > 0 && (
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {suggestions.map((s) => (
+            <Button
+              key={s}
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pending}
+              onClick={() => sendHere(s, "suggestion")}
+            >
+              {s}
+            </Button>
+          ))}
+        </div>
+      )}
 
       {error && (
         <div

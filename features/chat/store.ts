@@ -18,16 +18,31 @@ export type StoredConversation = {
 export const SITE_URL = "https://www.pantaleone.net";
 export const ASSISTANT_NAME = "Pantaleone Assistant";
 
-const STORAGE_KEY = "pnet-chat:v1";
+const STORAGE_KEY = "pnet-chat:v2";
 const ACTIVE_ID_KEY = "pnet-chat:active-id";
 const OPEN_KEY = "pnet-chat:open";
 export const MAX_STORED_CONVERSATIONS = 20;
 export const MAX_STORED_MESSAGES = 60;
 
-export const DEFAULT_SUGGESTIONS = [
-  "Explore Pantaleone's products.",
-  "How can AI automate my business?",
-  "I have an AI project to discuss.",
+export type QuickLink = { label: string; description: string; href: string };
+
+export const DEFAULT_QUICK_LINKS: QuickLink[] = [
+  {
+    label: "Explore our services",
+    description: "Workflow audits, AI builds, and ongoing support",
+    href: "/services",
+  },
+  {
+    label: "Browse our live AI apps",
+    description: "Try what we've shipped",
+    href: "/apps",
+  },
+  {
+    label: "AI blueprints",
+    description:
+      "Real agents, workflows, architecture, and implementation details",
+    href: "/ai-blueprints",
+  },
 ];
 
 const SUGGESTION_SETS: { match: RegExp; suggestions: string[] }[] = [
@@ -67,21 +82,34 @@ const SUGGESTION_SETS: { match: RegExp; suggestions: string[] }[] = [
 
 /**
  * Page-aware suggestion chips. The popup inherits the page it was opened
- * on; /chat always gets the general set. No tracking, no backend — purely
+ * on; /chat and all unmatched pages get no query chips — they show the
+ * default quick links instead. No tracking, no backend — purely
  * the current pathname.
  */
 export function suggestionsFor(pathname: string | null | undefined): string[] {
-  if (!pathname) return DEFAULT_SUGGESTIONS;
+  if (!pathname) return [];
   return (
-    SUGGESTION_SETS.find((s) => s.match.test(pathname))?.suggestions ??
-    DEFAULT_SUGGESTIONS
+    SUGGESTION_SETS.find((s) => s.match.test(pathname))?.suggestions ?? []
   );
+}
+
+/**
+ * Default quick links (straight to the page, no chat round-trip).
+ * Shown when there is no page-specific chip set — i.e. /chat and all
+ * general pages. Page-specific routes keep their query chips instead.
+ */
+export function quickLinksFor(
+  pathname: string | null | undefined,
+): QuickLink[] {
+  if (!pathname) return DEFAULT_QUICK_LINKS;
+  const hasSet = SUGGESTION_SETS.some((s) => s.match.test(pathname));
+  return hasSet ? [] : DEFAULT_QUICK_LINKS;
 }
 
 export const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "Hello. Ask about Pantaleone, our products, AI, or business automation. I answer from published site content and say so when something is not covered.",
+    "Hey Hey, Welcome to Pantaleone.net.\n\nWe build practical AI products, custom software, and automation systems. I can help you explore what we do, find a product, or figure out how we can help with a project.\n\nWhat are you looking to do?",
 };
 
 function makeId(): string {
