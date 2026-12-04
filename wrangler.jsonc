@@ -8,7 +8,7 @@
 		"global_fetch_strictly_public"
 	],
 	"limits": {
-		"cpu_ms": 30000
+		"cpu_ms": 5000
 	},
 	"assets": {
 		"directory": ".open-next/assets",

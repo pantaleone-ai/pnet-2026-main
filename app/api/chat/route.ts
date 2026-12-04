@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import {
   CHAT_MAX_MESSAGE_LENGTH,
   chatPayloadSchema,
+  trimHistoryForModel,
 } from "@/lib/validations/chat";
 import {
   MIN_LEXICAL_SCORE,
@@ -26,7 +27,12 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const RETRIEVAL_TOP_K = 5;
 // Semantic rerank pool: lexical shortlist size before embedding rerank.
 // Bounded to keep per-request embedding cost and latency predictable.
-const RERANK_POOL = 12;
+const RERANK_POOL = 8;
+// Skip the embedding rerank entirely when the lexical top hit is already
+// decisive (title + slug + description on one term scores 24; 30 means
+// multi-signal agreement). Fusion preserves lexical winners anyway, so the
+// extra embedding call buys nothing on these queries — it only burns CPU.
+const STRONG_LEXICAL_SCORE = 30;
 // Set CHAT_NO_RERANK=1 to force lexical order (debugging / eval baseline).
 const RERANK_ENABLED = process.env.CHAT_NO_RERANK !== "1";
 const EMBED_TEXT_CHARS = 500;
@@ -372,6 +378,7 @@ async function streamFromWorkersAI(
   message: string,
   history: { role: "user" | "assistant"; content: string }[],
   context: ReturnType<typeof buildContext>,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const contextBlock = context
     .map((c) => `SOURCE: ${c.title} (${c.url})\n${c.excerpt}`)
@@ -405,6 +412,9 @@ async function streamFromWorkersAI(
       let emitted = "";
       try {
         for (;;) {
+          // Client went away mid-stream: stop relaying instead of draining
+          // the model output into the void.
+          if (signal?.aborted) break;
           const { done, value } = await reader.read();
           if (done) break;
           const text = decoder.decode(value, { stream: true });
@@ -471,6 +481,7 @@ async function streamFromOpenAI(
   message: string,
   history: { role: "user" | "assistant"; content: string }[],
   context: ReturnType<typeof buildContext>,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const contextBlock = context
     .map((c) => `SOURCE: ${c.title} (${c.url})\n${c.excerpt}`)
@@ -482,6 +493,7 @@ async function streamFromOpenAI(
       "Content-Type": "application/json",
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
+    signal,
     body: JSON.stringify({
       model: OPENAI_MODEL,
       stream: true,
@@ -521,6 +533,9 @@ async function streamFromOpenAI(
       const decoder = new TextDecoder();
       try {
         for (;;) {
+          // Client went away mid-stream: stop relaying instead of draining
+          // the model output into the void.
+          if (signal?.aborted) break;
           const { done, value } = await reader.read();
           if (done) break;
           const text = decoder.decode(value, { stream: true });
@@ -659,6 +674,18 @@ export async function POST(request: Request) {
     const { message, history, via, route } = parsed.data;
     void CHAT_MAX_MESSAGE_LENGTH;
 
+    // Abandoned streams burned 5.8 s of CPU in 48h: the client is gone but
+    // generation + KV/D1 persistence kept running. Bail out early whenever
+    // the disconnect is already known, and re-check before each expensive
+    // step below.
+    const signal = request.signal;
+    const clientGone = () =>
+      NextResponse.json(
+        { error: "Client disconnected." },
+        { status: 499, headers: NO_STORE },
+      );
+    if (signal.aborted) return clientGone();
+
     const { ai, vectorize } = bindings;
 
     const requestElapsed = () => Date.now() - requestStart;
@@ -671,6 +698,9 @@ export async function POST(request: Request) {
     // is stored owner-approved for zero-result search-term mining.
     let kvMissingWarned = false;
     const schedule = (r: TurnReport & { zeroResult?: boolean }) => {
+      // No analytics for abandoned turns: the disconnect is already known,
+      // so skip the KV read-modify-write entirely.
+      if (signal.aborted) return;
       if (!kv) {
         if (!kvMissingWarned) {
           kvMissingWarned = true;
@@ -718,9 +748,18 @@ export async function POST(request: Request) {
     }
 
     const lexical = searchChatCorpus(message);
+    if (signal.aborted) return clientGone();
     let ranked = lexical;
     let embRank: Map<string, number> | null = null;
-    if (RERANK_ENABLED && ai && lexical.length > 1) {
+    // Strong lexical winners skip the embedding rerank: fusion preserves
+    // them anyway, so the extra AI call only burns CPU on decided queries.
+    const lexicalTopPre = lexical[0]?.score ?? 0;
+    if (
+      RERANK_ENABLED &&
+      ai &&
+      lexical.length > 1 &&
+      lexicalTopPre < STRONG_LEXICAL_SCORE
+    ) {
       try {
         const pool = lexical.slice(0, RERANK_POOL);
         const vectors = await embedTexts(ai, [
@@ -822,12 +861,15 @@ export async function POST(request: Request) {
     }
 
     if (ai) {
+      if (signal.aborted) return clientGone();
       try {
+        // Bounded context: only recent, truncated turns reach the model.
         const res = await streamFromWorkersAI(
           ai,
           message,
-          history ?? [],
+          trimHistoryForModel(history),
           context,
+          signal,
         );
         schedule({ path: "workers-ai", model: CHAT_MODEL });
         return res;
@@ -838,7 +880,13 @@ export async function POST(request: Request) {
       }
     }
     if (process.env.OPENAI_API_KEY) {
-      const res = await streamFromOpenAI(message, history ?? [], context);
+      if (signal.aborted) return clientGone();
+      const res = await streamFromOpenAI(
+        message,
+        trimHistoryForModel(history),
+        context,
+        signal,
+      );
       schedule({ path: "model", model: OPENAI_MODEL });
       return res;
     }
