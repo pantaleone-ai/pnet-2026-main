@@ -27,8 +27,8 @@ This guide provides essential information for AI agents working with the pantale
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui + custom components
 - **Package Manager**: npm
+- **Deployment**: Cloudflare Workers (via OpenNext + `cf-deploy.yml`)
 - **Language**: TypeScript
-- **Deployment**: Vercel
 
 ## Project Structure
 
@@ -118,12 +118,13 @@ See `.env.example` for required variables:
 
 ## Deployment
 
-### Vercel Deployment
+### Cloudflare Workers Deployment
 
-- Automatic deployment from GitHub
-- Environment variables configured in Vercel dashboard
-- Build command: `npm run build`
-- Output directory: `.next`
+- Push to `main` → `.github/workflows/cf-deploy.yml` builds and deploys to the production worker
+- Pull requests → preview upload only (unpromoted version, no traffic)
+- Manual deploys: `npm run deploy` (production) or `npm run upload` (stages a dev version without promoting traffic)
+- Local Cloudflare runtime: `npm run preview`
+- Build-time `NEXT_PUBLIC_*` config comes from repo secrets (see `cf-deploy.yml`); Worker secrets cover runtime only and never reach the client bundle
 
 ### Build Commands
 
