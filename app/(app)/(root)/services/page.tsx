@@ -1,6 +1,6 @@
 import Heading from "@/components/HeadingTitle";
-import CampaignBanner from "@/components/CampaignBanner";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
+import TrackedCta from "@/components/TrackedCta";
 import HEAD from "@/config/seo/head";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
@@ -237,12 +237,29 @@ export default function ServicesPage() {
           ))}
         </div>
 
-        <div className="mx-auto max-w-5xl px-0 pb-16">
-          <CampaignBanner
-            bannerId="business-chatbot"
-            variant="compact"
-            placement="services-after-pricing"
-          />
+        <div className="mx-auto max-w-3xl px-6 pb-16">
+          <div className="rounded-lg border border-border p-6">
+            <h2 className="text-xl font-semibold">
+              Need a customer-facing assistant without a custom build?
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Not every business needs custom AI implementation. The Pantaleone
+              Business Chatbot turns your existing website content into an
+              assistant that answers customer questions and captures leads.
+              Start with your website, configure your assistant, and publish
+              when you are ready.
+            </p>
+            <div className="mt-4">
+              <TrackedCta
+                href="/custom-business-chatbot"
+                ctaType="apps"
+                ctaLabel="Business Chatbot from services"
+                className="inline-flex h-10 items-center justify-center rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
+              >
+                Explore the Business Chatbot →
+              </TrackedCta>
+            </div>
+          </div>
         </div>
 
         <SeparatorHorizontal short={true} />
