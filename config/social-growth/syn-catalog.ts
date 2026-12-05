@@ -2903,4 +2903,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "ceramic sculptural abstraction black square mass 32682224",
     format: "avif",
   },
+  {
+    id: "2026-10-27-terrazzo-sculptural-abstraction-single-zip-line-65339733",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-terrazzo-sculptural-abstraction-single-zip-line-65339733.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "terrazzo sculptural abstraction single zip line 65339733",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-moderate-kinetic-geometry-floating-discs-36077900",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-moderate-kinetic-geometry-floating-discs-36077900.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "moderate kinetic geometry floating discs 36077900",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-marigold-biomorphic-abstraction-staircase-cascade-73706765",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-marigold-biomorphic-abstraction-staircase-cascade-73706765.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "marigold biomorphic abstraction staircase cascade 73706765",
+    format: "avif",
+  },
 ];
