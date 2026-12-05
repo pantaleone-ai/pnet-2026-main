@@ -79,7 +79,30 @@ async function loadDocs(contentDir, type) {
 
 const blog = await loadDocs("features/blog/content", "blog");
 const shop = await loadDocs("features/shop/content", "product");
-const docs = [...blog, ...shop].sort((a, b) =>
+// Static policy docs: site pages that live outside the MDX content dirs
+// (and therefore outside both search indexes) but visitors ask about —
+// surfaced by the zero-result mining loop (`npm run chat:analytics`).
+// Content is quoted from the canonical page, never invented; `url` is the
+// page the quote comes from.
+const STATIC_DOCS = [
+  {
+    type: "page",
+    slug: "refunds",
+    title: "Returns and refunds",
+    description:
+      "Refund policy for shop products and services: all sales are final.",
+    content:
+      "Returns and refunds (from the Terms on https://www.pantaleone.net/changelog): " +
+      "All sales are final. We do not accept returns, refunds, or exchanges for any " +
+      "products or services purchased through our websites. Digital products are delivered " +
+      "instantly — download links are provided electronically after payment confirmation. " +
+      "For billing problems (a failed download, a duplicate charge), ask via " +
+      "https://www.pantaleone.net/contact and include the order email or transaction id.",
+    url: "https://www.pantaleone.net/changelog",
+    aliases: ["refund", "refunds", "return", "returns", "money back", "chargeback"],
+  },
+];
+const docs = [...blog, ...shop, ...STATIC_DOCS].sort((a, b) =>
   `${a.type}/${a.slug}`.localeCompare(`${b.type}/${b.slug}`),
 );
 
@@ -103,7 +126,7 @@ if (!unchanged) {
       0,
     ) + "\n",
   );
-  console.log(`chat corpus: ${docs.length} docs (${blog.length} blog, ${shop.length} product) -> lib/chat-corpus.json`);
+  console.log(`chat corpus: ${docs.length} docs (${blog.length} blog, ${shop.length} product, ${STATIC_DOCS.length} static) -> lib/chat-corpus.json`);
 } else {
   console.log(`chat corpus: unchanged (${docs.length} docs), skip write`);
 }

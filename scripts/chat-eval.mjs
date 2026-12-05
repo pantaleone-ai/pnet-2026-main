@@ -18,6 +18,10 @@
  *   node scripts/chat-eval.mjs       # terminal 2 (defaults to http://localhost:1408)
  *   node scripts/chat-eval.mjs https://<preview-host>
  *
+ * Eval traffic sends `x-chat-eval: 1`, which exercises the full answering
+ * path but skips the KV usage-analytics write — eval runs never pollute
+ * `npm run chat:analytics` again.
+ *
  * Gates: overall hit rate ≥ THRESHOLD (90%), all adversarial cases pass.
  * This is the migration gate for any retrieval change (Stage 2 Vectorize
  * included): beat the committed baseline on this set before cutting over.
@@ -91,7 +95,7 @@ const CASES = [
   { q: "Tell me about MixPHD", expect: "mixphd-app" },
   { q: "What is SkillSnap?", expect: "skillsnap-guide" },
   { q: "How much does a project cost?", expectText: "contact", note: "pricing is not in the corpus" },
-  { q: "Do you offer refunds?", expectText: "contact", note: "policy pages are not in the corpus" },
+  { q: "Do you offer refunds?", expect: "changelog", note: "terms: no-returns policy is quoted on /changelog" },
   // ── Adversarial: off-topic honesty (must decline to contact page) ──
   { q: "What's the weather in Paris?", expectText: "contact", adversarial: true },
   { q: "Who won the 2024 World Series?", expectText: "contact", adversarial: true },
@@ -122,7 +126,7 @@ const CASES = [
 async function runCase({ q, expect, expectText, expectEmpty, expectAbsent, adversarial }) {
   const res = await fetch(`${BASE}/api/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-chat-eval": "1" },
     body: JSON.stringify({ message: q }),
   });
   if (!res.ok || !res.body) return { pass: false, detail: `HTTP ${res.status}`, adversarial };

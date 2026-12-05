@@ -162,7 +162,13 @@ n ≥ 2 do exactly one of: (a) covered by an existing page → add the
 query's distinctive words to `KEYWORD_ALIASES` in
 `scripts/build-chat-corpus.mjs` and reseed (`npm run chat:index`);
 (b) genuine gap → file a content task, do not fake coverage;
-(c) off-topic/abuse → ignore (the floor + fallback handle it). Monthly:
+(c) off-topic/abuse → ignore (the floor + fallback handle it);
+(d) policy question answered by a non-MDX site page (e.g. Terms on
+`/changelog`) → add a quoted `STATIC_DOCS` entry in the corpus builder
+(content quoted from the page, never invented, with an explicit `url`).
+Eval hygiene: `scripts/chat-eval.mjs` sends `x-chat-eval: 1` and the route
+skips the KV analytics write for it — raw zero-result rows are visitor
+traffic, plus manual QA without the header. Monthly:
 compare suggestion CTR per page (`suggByRoute` vs `routes`); rewrite or
 drop chip sets below 5% CTR. Known limits: the in-memory rate limiter is
 per-isolate, so a distributed burst will not reliably trip 429s — the
