@@ -249,7 +249,8 @@ const limiter = rateLimit({
   uniqueTokenPerInterval: 1000,
 });
 
-function toSourceUrl(item: { type: string; slug: string; category?: string }): string {
+function toSourceUrl(item: { type: string; slug: string; category?: string; url?: string }): string {
+  if (item.url) return item.url;
   if (item.type === "blog") return `${SITE_URL}/blog/${item.slug}`;
   if (item.category) return `${SITE_URL}/shop/${item.category}/${item.slug}`;
   return `${SITE_URL}/shop`;
@@ -259,7 +260,7 @@ function buildContext(results: ChatRetrievalHit[]) {
   return results.slice(0, RETRIEVAL_TOP_K).map((r) => ({
     title: r.title,
     type: r.type,
-    url: toSourceUrl({ type: r.type, slug: r.slug, category: r.category }),
+    url: toSourceUrl({ type: r.type, slug: r.slug, category: r.category, url: r.url }),
     excerpt: r.excerpt || "",
   }));
 }
@@ -659,6 +660,11 @@ export async function POST(request: Request) {
     const { message, history, via, route } = parsed.data;
     void CHAT_MAX_MESSAGE_LENGTH;
 
+    // Eval/test traffic must never pollute usage analytics: scripts/chat-eval
+    // (and any manual QA) sends `x-chat-eval: 1`, which skips the KV
+    // analytics write while exercising the full answering path.
+    const isEval = request.headers.get("x-chat-eval") === "1";
+
     const { ai, vectorize } = bindings;
 
     const requestElapsed = () => Date.now() - requestStart;
@@ -671,6 +677,7 @@ export async function POST(request: Request) {
     // is stored owner-approved for zero-result search-term mining.
     let kvMissingWarned = false;
     const schedule = (r: TurnReport & { zeroResult?: boolean }) => {
+      if (isEval) return;
       if (!kv) {
         if (!kvMissingWarned) {
           kvMissingWarned = true;

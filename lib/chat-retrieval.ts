@@ -10,6 +10,8 @@ export type ChatSourceDoc = {
   content: string;
   /** Product category slug (e.g. ai-apps) — deep-links citations to /shop/[category]/[slug]. */
   category?: string;
+  /** Explicit citation URL for static policy docs (see build-chat-corpus.mjs STATIC_DOCS). */
+  url?: string;
   /** Editorial topic aliases from the corpus builder (scored like title matches). */
   aliases?: string[];
   /**
