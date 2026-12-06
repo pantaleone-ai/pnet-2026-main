@@ -2927,4 +2927,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "marigold biomorphic abstraction staircase cascade 73706765",
     format: "avif",
   },
+  {
+    id: "2026-10-27-surface-color-field-interrupted-grid-20202132",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-surface-color-field-interrupted-grid-20202132.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "surface color field interrupted grid 20202132",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-filaments-topological-abstraction-branching-5479231",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-filaments-topological-abstraction-branching-5479231.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "filaments topological abstraction branching 5479231",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-pools-spatial-abstraction-soak-stain-76387363",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-pools-spatial-abstraction-soak-stain-76387363.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "pools spatial abstraction soak stain 76387363",
+    format: "avif",
+  },
 ];
