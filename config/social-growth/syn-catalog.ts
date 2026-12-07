@@ -2951,4 +2951,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "pools spatial abstraction soak stain 76387363",
     format: "avif",
   },
+  {
+    id: "2026-10-28-stone-minimalist-composition-nested-rectangles-9871034",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-stone-minimalist-composition-nested-rectangles-9871034.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "stone minimalist composition nested rectangles 9871034",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-glyphs-geometric-abstraction-spiral-49218624",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-glyphs-geometric-abstraction-spiral-49218624.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "glyphs geometric abstraction spiral 49218624",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-governing-organic-abstraction-nested-squares-96388260",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-governing-organic-abstraction-nested-squares-96388260.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "governing organic abstraction nested squares 96388260",
+    format: "avif",
+  },
 ];
