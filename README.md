@@ -39,7 +39,7 @@ Built with cutting-edge web technologies and AI integrations for optimal perform
 | **AI Integration**| [Model Context Protocol](https://modelcontextprotocol.io/)   | AI agent communication and tool integration     |
 | **Analytics**     | GA4 + Meta Pixel                                             | Conversion tracking & insights                    |
 | **Commerce**      | [Stripe](https://stripe.com/)                                | Payment processing for AI products              |
-| **Deployment**    | [Vercel](https://vercel.com/)                                | Edge network deployment                         |
+| **Deployment**    | [Cloudflare Workers](https://workers.cloudflare.com/) (via OpenNext) | Workers deployment, GitHub Actions CI/CD |
 
 ---
 

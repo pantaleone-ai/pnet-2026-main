@@ -2879,4 +2879,124 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "organized kinetic geometry staircase cascade 55988861",
     format: "avif",
   },
+  {
+    id: "2026-10-25-steel-minimalist-composition-constellation-signs-85071501",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-steel-minimalist-composition-constellation-signs-85071501.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "steel minimalist composition constellation signs 85071501",
+    format: "avif",
+  },
+  {
+    id: "2026-10-25-wax-monochromatic-study-single-zip-line-34372249",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-25-wax-monochromatic-study-single-zip-line-34372249.avif",
+    firstSeen: "2026-10-25",
+    descriptor: "wax monochromatic study single zip line 34372249",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-ceramic-sculptural-abstraction-black-square-mass-32682224",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-ceramic-sculptural-abstraction-black-square-mass-32682224.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "ceramic sculptural abstraction black square mass 32682224",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-terrazzo-sculptural-abstraction-single-zip-line-65339733",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-terrazzo-sculptural-abstraction-single-zip-line-65339733.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "terrazzo sculptural abstraction single zip line 65339733",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-moderate-kinetic-geometry-floating-discs-36077900",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-moderate-kinetic-geometry-floating-discs-36077900.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "moderate kinetic geometry floating discs 36077900",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-marigold-biomorphic-abstraction-staircase-cascade-73706765",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-marigold-biomorphic-abstraction-staircase-cascade-73706765.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "marigold biomorphic abstraction staircase cascade 73706765",
+    format: "avif",
+  },
+  {
+    id: "2026-10-27-surface-color-field-interrupted-grid-20202132",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-27-surface-color-field-interrupted-grid-20202132.avif",
+    firstSeen: "2026-10-27",
+    descriptor: "surface color field interrupted grid 20202132",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-filaments-topological-abstraction-branching-5479231",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-filaments-topological-abstraction-branching-5479231.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "filaments topological abstraction branching 5479231",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-pools-spatial-abstraction-soak-stain-76387363",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-pools-spatial-abstraction-soak-stain-76387363.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "pools spatial abstraction soak stain 76387363",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-stone-minimalist-composition-nested-rectangles-9871034",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-stone-minimalist-composition-nested-rectangles-9871034.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "stone minimalist composition nested rectangles 9871034",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-glyphs-geometric-abstraction-spiral-49218624",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-glyphs-geometric-abstraction-spiral-49218624.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "glyphs geometric abstraction spiral 49218624",
+    format: "avif",
+  },
+  {
+    id: "2026-10-28-governing-organic-abstraction-nested-squares-96388260",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-28-governing-organic-abstraction-nested-squares-96388260.avif",
+    firstSeen: "2026-10-28",
+    descriptor: "governing organic abstraction nested squares 96388260",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-enamel-monochromatic-study-hovering-rectangles-27067376",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-enamel-monochromatic-study-hovering-rectangles-27067376.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "enamel monochromatic study hovering rectangles 27067376",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-friction-sculptural-abstraction-vaulted-arches-35506889",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-friction-sculptural-abstraction-vaulted-arches-35506889.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "friction sculptural abstraction vaulted arches 35506889",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-interrupts-minimalist-composition-prismatic-discs-99040312",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-interrupts-minimalist-composition-prismatic-discs-99040312.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "interrupts minimalist composition prismatic discs 99040312",
+    format: "avif",
+  },
 ];
