@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useCallback } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import posthog from "posthog-js";
 
 import { isGaEnabled, isMetaPixelEnabled, setTaxonomyContext, taxonomyFromUtm } from "@/lib/analytics";
 import { metaTrack } from "@/lib/meta-pixel";
@@ -32,7 +31,7 @@ function PageTrackingInner() {
     // collected by default (opt-out via isGaEnabled Consent Mode check).
     // Layout init uses send_page_view:false so this is the only page_view.
     // Optional-chained: ad-blockers remove gtag; must never throw and
-    // must never block PostHog/Meta below.
+    // must never block Meta below.
     if (isGaEnabled()) {
       (window as any).gtag?.("event", "page_view", {
         page_path: url,
@@ -46,14 +45,6 @@ function PageTrackingInner() {
     // mirrored server-side via the CAPI relay for browser+server dedup.
     if (isMetaPixelEnabled()) {
       metaTrack("PageView", undefined, { relay: true });
-    }
-
-    // PostHog page tracking (requires consent)
-    if (posthog.has_opted_in_capturing()) {
-      posthog.capture("$pageview", {
-        $current_url: url,
-        page_title: pageTitle,
-      });
     }
   }, [pathname, searchParams]);
 

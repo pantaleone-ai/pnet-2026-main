@@ -103,7 +103,6 @@ class AnalyticsValidator {
     const requiredEnvVars = [
       'NEXT_PUBLIC_GOOGLE_ANALYTICS_ID',
       'NEXT_PUBLIC_META_PIXEL_ID',
-      'NEXT_PUBLIC_POSTHOG_KEY',
       'STRIPE_SECRET_KEY'
     ];
 

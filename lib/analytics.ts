@@ -1,9 +1,7 @@
 /**
  * Analytics Utilities
- * Centralized e-commerce and conversion tracking for Google Analytics, PostHog, and Meta Pixel
+ * Centralized e-commerce and conversion tracking for Google Analytics and Meta Pixel
  */
-
-import { posthog } from "posthog-js";
 
 import { isProdHost, metaTrack } from "@/lib/meta-pixel";
 
@@ -174,7 +172,7 @@ export function taxonomyFromUtm(search: string): TaxonomyContext {
 // (which replays on store init, covering return visitors).
 //
 // GA is opt-out: collected by default, blocked only on explicit "denied".
-// Meta/PostHog remain opt-in and must check for explicit "granted" — do not
+// Meta remains opt-in and must check for explicit "granted" — do not
 // use this helper for those vendors (see isMetaPixelEnabled below).
 export function hasMeasurementConsent(): boolean {
   if (typeof window === "undefined") return false;
@@ -186,7 +184,7 @@ export function hasMeasurementConsent(): boolean {
   }
 }
 
-/** Explicit opt-in check for marketing vendors (Meta, PostHog). GA must not use this. */
+/** Explicit opt-in check for marketing vendors (Meta). GA must not use this. */
 export function hasExplicitMeasurementConsent(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -218,15 +216,6 @@ export function setMeasurementConsent(granted: boolean): void {
     }
   } catch {
     // gtag not ready yet — defaults in layout head stay analytics-granted
-  }
-}
-
-export function isAnalyticsEnabled(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return posthog.has_opted_in_capturing();
-  } catch {
-    return false;
   }
 }
 
@@ -520,62 +509,6 @@ export const ga4 = {
   },
 };
 
-export const posthogAnalytics = {
-  productViewed: (product: ProductEvent) => {
-    if (!isAnalyticsEnabled()) return;
-    posthog.capture("product_viewed", {
-      product_id: product.id,
-      product_name: product.name,
-      category: product.category,
-      price: product.price,
-      currency: product.currency || "USD",
-      brand: product.brand || "Pantaleone Digital Services",
-    });
-  },
-
-  addToCart: (product: ProductEvent) => {
-    if (!isAnalyticsEnabled()) return;
-    posthog.capture("add_to_cart", {
-      product_id: product.id,
-      product_name: product.name,
-      category: product.category,
-      price: product.price,
-      currency: product.currency || "USD",
-      brand: product.brand || "Pantaleone Digital Services",
-      quantity: 1,
-    });
-  },
-
-  checkoutStarted: (product: ProductEvent) => {
-    if (!isAnalyticsEnabled()) return;
-    posthog.capture("checkout_started", {
-      product_id: product.id,
-      product_name: product.name,
-      category: product.category,
-      price: product.price,
-      currency: product.currency || "USD",
-      brand: product.brand || "Pantaleone Digital Services",
-      quantity: 1,
-    });
-  },
-
-  purchaseCompleted: (purchase: PurchaseEvent) => {
-    if (!isAnalyticsEnabled()) return;
-    posthog.capture("purchase_completed", {
-      transaction_id: purchase.transactionId,
-      revenue: purchase.value,
-      currency: purchase.currency,
-      tax: purchase.tax,
-      shipping: purchase.shipping,
-      products: purchase.products,
-      $set: {
-        last_purchase_date: new Date().toISOString(),
-        total_revenue: purchase.value,
-      },
-    });
-  },
-};
-
 export const metaPixel = {
   viewContent: (product: ProductEvent, eventID?: string): string | null => {
     if (!isMetaPixelEnabled()) return null;
@@ -835,31 +768,13 @@ export const metaPixel = {
 
 export const blogAnalytics = {
   postImpressions: (posts: BlogPostEvent[], listName?: string) => {
-    if (!isAnalyticsEnabled()) return;
-    posthog.capture("blog_posts_impressed", {
-      posts: posts.map((post) => ({
-        post_id: post.id,
-        title: post.title,
-        category: post.category,
-        author: post.author,
-        published_at: post.publishedAt,
-        read_time: post.readTime,
-        tags: post.tags,
-      })),
-      list_name: listName,
-      count: posts.length,
-    });
+    // Previously a vendor-only impression event; intentionally no-op (GA/Meta have no
+    // list-impression equivalent here). Kept for call-site compatibility.
+    void posts;
+    void listName;
   },
 
   postEngaged: (engagement: BlogEngagementEvent) => {
-    if (isAnalyticsEnabled()) {
-      posthog.capture("blog_post_engaged", {
-        post_id: engagement.postId,
-        scroll_depth: engagement.scrollDepth,
-        time_on_page: engagement.timeOnPage,
-        read_complete: engagement.readComplete,
-      });
-    }
     if (isGaEnabled()) {
       (window as any).gtag("event", "scroll", {
         event_category: "blog_engagement",
@@ -872,21 +787,6 @@ export const blogAnalytics = {
   },
 
   postViewed: (post: BlogPostEvent) => {
-    if (isAnalyticsEnabled()) {
-      posthog.capture("blog_post_viewed", {
-        post_id: post.id,
-        title: post.title,
-        category: post.category,
-        author: post.author,
-        published_at: post.publishedAt,
-        read_time: post.readTime,
-        tags: post.tags,
-        $set: {
-          last_blog_read: post.publishedAt,
-          blog_categories_read: post.category,
-        },
-      });
-    }
     if (isGaEnabled()) {
       (window as any).gtag("event", "view_item", {
         item_id: post.id,
@@ -907,9 +807,6 @@ export const track = {
 
   productView: (product: ProductEvent) => {
     ga4.viewItem(product);
-    if (isAnalyticsEnabled()) {
-      posthogAnalytics.productViewed(product);
-    }
     if (isMetaPixelEnabled()) {
       metaPixel.viewContent(product);
     }
@@ -917,9 +814,6 @@ export const track = {
 
   addToCart: (product: ProductEvent) => {
     ga4.addToCart(product);
-    if (isAnalyticsEnabled()) {
-      posthogAnalytics.addToCart(product);
-    }
     if (isMetaPixelEnabled()) {
       metaPixel.addToCart(product);
     }
@@ -927,9 +821,6 @@ export const track = {
 
   beginCheckout: (product: ProductEvent) => {
     ga4.beginCheckout(product);
-    if (isAnalyticsEnabled()) {
-      posthogAnalytics.checkoutStarted(product);
-    }
     if (isMetaPixelEnabled()) {
       metaPixel.initiateCheckout(product);
     }
@@ -937,9 +828,6 @@ export const track = {
 
   purchase: (purchase: PurchaseEvent) => {
     ga4.purchase(purchase);
-    if (isAnalyticsEnabled()) {
-      posthogAnalytics.purchaseCompleted(purchase);
-    }
     if (isMetaPixelEnabled()) {
       metaPixel.purchase(purchase);
     }
@@ -1012,18 +900,6 @@ export const track = {
   },
 
   searchPerformed: (search: SearchEvent) => {
-    if (isAnalyticsEnabled()) {
-      posthog.capture("search_performed", {
-        query: search.query,
-        result_count: search.resultCount,
-        filters: search.filters,
-        search_type: search.searchType,
-        $set: {
-          last_search_date: new Date().toISOString(),
-          search_queries: search.query,
-        },
-      });
-    }
     if (isMetaPixelEnabled()) {
       metaPixel.search(search.query);
     }
@@ -1036,15 +912,6 @@ export const track = {
   },
 
   searchResultClicked: (click: SearchResultClickEvent) => {
-    if (isAnalyticsEnabled()) {
-      posthog.capture("search_result_clicked", {
-        query: click.query,
-        result_position: click.resultPosition,
-        result_type: click.resultType,
-        result_id: click.resultId,
-        result_title: click.resultTitle,
-      });
-    }
     if (isGaEnabled()) {
       (window as any).gtag("event", "select_content", {
         content_type: click.resultType,
@@ -1055,13 +922,6 @@ export const track = {
   },
 
   ctaClicked: (ctaType: string, ctaLabel: string, destinationUrl?: string) => {
-    if (isAnalyticsEnabled()) {
-      posthog.capture("cta_clicked", {
-        cta_type: ctaType,
-        cta_label: ctaLabel,
-        destination_url: destinationUrl,
-      });
-    }
     if (isGaEnabled() && ctaType === "contact") {
       (window as any).gtag("event", "generate_lead", {
         cta_type: ctaType,
@@ -1098,12 +958,6 @@ export const track = {
   },
 
   outboundLinkClicked: (url: string, linkText: string) => {
-    if (isAnalyticsEnabled()) {
-      posthog.capture("outbound_link_clicked", {
-        url: url,
-        link_text: linkText,
-      });
-    }
     if (isGaEnabled()) {
       (window as any).gtag("event", "click", {
         event_category: "outbound",
@@ -1210,7 +1064,7 @@ export const serverTrack = {
 // Per-app integration point. `trackGrowthActivation` normalizes a portfolio
 // activation through the growth taxonomy (app_id, event_id, UTM, consent)
 // and fans out to the existing funnel calls above. No existing caller is
-// modified; unmapped events capture PostHog-only.
+// modified.
 import { track as normalizeGrowth } from "@/lib/growth/events";
 import type { GrowthEventName } from "@/lib/growth/events";
 
@@ -1226,13 +1080,6 @@ export const growth = {
       consented: opts?.consented ?? hasMeasurementConsent(),
       properties: opts?.properties,
     });
-    if (isAnalyticsEnabled()) {
-      posthog.capture(normalized.event, {
-        app_id: normalized.app_id,
-        event_id: normalized.event_id,
-        ...normalized.properties,
-      });
-    }
     // GA4 fan-out (taxonomy v1, additive): same normalized event + canonical
     // params. GA is opt-out via isGaEnabled; no-op when gtag is absent.
     // Existing ga4.* funnel calls are untouched.

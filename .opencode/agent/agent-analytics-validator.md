@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Validates and monitors the analytics implementation for pantaleone.net, tracking Google Analytics 4, PostHog, and Meta Pixel events.
+Validates and monitors the analytics implementation for pantaleone.net, tracking Google Analytics 4 and Meta Pixel events.
 
 ## Responsibilities
 
 ### 1. Track Missing Events
 
-- Page title tracking (GA4 + PostHog)
-- CTA button clicks (GA4 + PostHog)
-- Contact form submissions (GA4 + PostHog)
+- Page title tracking (GA4)
+- CTA button clicks (GA4)
+- Contact form submissions (GA4)
 - Scroll/engagement tracking (GA4)
 - Outbound link clicks (GA4)
 
@@ -46,9 +46,8 @@ Validates and monitors the analytics implementation for pantaleone.net, tracking
 ### 4. Validation Checks
 
 - GA4 DebugView shows events in real-time
-- PostHog shows events after consent
 - No console errors related to analytics
-- Consent banner properly gates PostHog/Meta
+- Consent banner properly gates Meta
 
 ## Configuration
 

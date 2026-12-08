@@ -22,7 +22,7 @@ export default function Error({ error, reset }: ErrorProps) {
       meta: { digest: error.digest },
     });
 
-    // Track error with PostHog
+    // Track error via analytics event
     trackEvent({
       name: "application_error",
       properties: {
@@ -31,7 +31,7 @@ export default function Error({ error, reset }: ErrorProps) {
       },
     });
 
-    // Capture exception for PostHog error tracking
+    // Capture exception for error tracking
     captureException(error, { context: "error-boundary" });
   }, [error]);
 

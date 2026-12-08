@@ -191,7 +191,7 @@ export async function POST(request: Request) {
     });
 
     // Track contact form submission in analytics (server-side GA4 MP only;
-    // client PostHog/gtag tracking happens in the browser)
+    // client gtag tracking happens in the browser)
     if (GA_MEASUREMENT_ID && GA_API_SECRET) {
       // Server-side GA4 Measurement Protocol (requires client_id)
       fetch(

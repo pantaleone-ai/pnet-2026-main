@@ -36,14 +36,11 @@ jobs:
       # Build-time public config. NEXT_PUBLIC_* is inlined by Next.js at
       # build time, so CI must provide it here — Worker secrets alone only
       # cover runtime and never reach the client bundle (that gap silently
-      # disabled GA/Meta/PostHog in prod). Missing/empty keeps the feature
+      # disabled GA/Meta in prod). Missing/empty keeps the feature
       # disabled, same as unset (see config/analytics.ts).
       NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID }}
       NEXT_PUBLIC_META_PIXEL_ID: ${{ secrets.NEXT_PUBLIC_META_PIXEL_ID }}
       NEXT_PUBLIC_META_PIXEL_ID_SYNTHETIC_PICS: ${{ secrets.NEXT_PUBLIC_META_PIXEL_ID_SYNTHETIC_PICS }}
-      NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
-      NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
-      NEXT_PUBLIC_POSTHOG_UI_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_UI_HOST }}
       NEXT_PUBLIC_BASE_URL: ${{ secrets.NEXT_PUBLIC_BASE_URL }}
       NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}

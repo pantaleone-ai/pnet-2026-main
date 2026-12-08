@@ -1,7 +1,6 @@
 "use client";
 
 import { ClientSideOptionsProvider } from "@c15t/nextjs/client";
-import { posthog } from "posthog-js";
 
 import { setMeasurementConsent } from "@/lib/analytics";
 
@@ -17,11 +16,6 @@ function syncVendorsFromPreferences(
   // read here, which previously diverged from c15t and stuck return
   // visitors at denied.
   setMeasurementConsent(granted);
-  if (granted) {
-    posthog.opt_in_capturing();
-  } else {
-    posthog.opt_out_capturing();
-  }
 }
 
 export function ConsentManagerClient({

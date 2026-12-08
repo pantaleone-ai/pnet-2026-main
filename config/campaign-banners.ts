@@ -6,7 +6,7 @@ export type CampaignBannerVariant = "compact" | "wide" | "editorial";
 
 export interface CampaignBannerConfig {
   id: CampaignBannerId;
-  /** Short name used for GA4 promotion_name / PostHog props. */
+  /** Short name used for GA4 promotion_name. */
   analyticsName: string;
   eyebrow: string;
   title: string;

@@ -8,13 +8,13 @@ import type { ReactNode } from "react";
  * CTA link with funnel-distinguishable analytics.
  *
  * Uses ONLY existing event schemas — no new tracking implementation:
- * - "contact" → track.ctaClicked("contact", …) = PostHog cta_clicked +
+ * - "contact" → track.ctaClicked("contact", …) =
  *   GA4 generate_lead + Meta Contact (the site's booking-conversion path).
  * - "projects" / "apps" / "guide" → track.ctaClicked(type, …) =
- *   PostHog cta_clicked only (no GA/Meta event, so no duplicate or
+ *   GA4-only for contact type (no duplicate or
  *   inflated conversion counts).
- * - "outbound-product" → track.outboundLinkClicked(…) = PostHog
- *   outbound_link_clicked + GA4 click. Never a purchase or lead.
+ * - "outbound-product" → track.outboundLinkClicked(…) =
+ *   GA4 click. Never a purchase or lead.
  */
 export type TrackedCtaType =
   | "contact"

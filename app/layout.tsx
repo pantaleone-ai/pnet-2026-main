@@ -225,7 +225,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         {/* Google Consent Mode v2 defaults — GA collected by default
             (analytics_storage granted). Ads remain denied until explicit
             measurement consent. PageTracker + analytics helpers re-check
-            consent before Meta/PostHog events, and GA no-ops only on
+            consent before Meta events, and GA no-ops only on
             explicit opt-out (pnet-measurement-consent === 'denied'). */}
         <script
           dangerouslySetInnerHTML={{

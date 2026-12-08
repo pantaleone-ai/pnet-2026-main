@@ -193,5 +193,5 @@ bypass). Regression net: `scripts/check-cache-headers.sh` §8.
   `<img>` — the optimizer path serves no traffic. Left at 1-month edge TTL (harmless);
   NOT firewall-blocked (blocking a framework path is a break-the-app risk for zero measured abuse).
 - **`@vercel/analytics` beacon** removed 2026-09-29 (pass 2): it fired ungated for
-  100% of visitors while GA/Meta/PostHog are consent-gated. Speed Insights was
-  already removed. GA4, Meta Pixel, and PostHog are untouched.
+  100% of visitors while GA/Meta are consent-gated. Speed Insights was
+  already removed. GA4 and Meta Pixel are untouched.

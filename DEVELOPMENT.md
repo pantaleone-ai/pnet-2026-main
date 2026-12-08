@@ -42,7 +42,7 @@ Then, update the necessary environment variables inside `.env.local`.
 
 **Optional variables:**
 - `CONTACT_EMAIL` - Email address for contact form submissions
-- `NEXT_PUBLIC_POSTHOG_KEY` - PostHog analytics key
+- `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` - Google Analytics measurement ID
 - `NEXT_PUBLIC_BASE_URL` - Base URL for the application
 
 ### 4. Run the development server

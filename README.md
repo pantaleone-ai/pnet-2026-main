@@ -37,7 +37,7 @@ Built with cutting-edge web technologies and AI integrations for optimal perform
 | **Content**       | [Fumadocs](https://fumadocs.dev/)                            | MDX-based content management                    |
 | **State**         | [Nuqs](https://nuqs.47ng.com/) & [Jotai](https://jotai.org/) | URL state & atomic state management             |
 | **AI Integration**| [Model Context Protocol](https://modelcontextprotocol.io/)   | AI agent communication and tool integration     |
-| **Analytics**     | [PostHog](https://posthog.com/)                              | Product analytics & insights                    |
+| **Analytics**     | GA4 + Meta Pixel                                             | Conversion tracking & insights                    |
 | **Commerce**      | [Stripe](https://stripe.com/)                                | Payment processing for AI products              |
 | **Deployment**    | [Vercel](https://vercel.com/)                                | Edge network deployment                         |
 
@@ -55,7 +55,7 @@ Built with cutting-edge web technologies and AI integrations for optimal perform
 - **📱 Responsive**: Fluid layouts that adapt perfectly to mobile, tablet, and desktop.
 - **🔍 SEO Ready**: JSON-LD schema, dynamic sitemap, robots.txt, and Open Graph tags.
 - **💳 Payment Integration**: Stripe-powered checkout for AI products and services.
-- **📊 Analytics**: PostHog integration for user behavior insights and conversion tracking.
+- **📊 Analytics**: GA4 + Meta Pixel conversion tracking.
 
 ---
 
@@ -93,7 +93,7 @@ Follow these steps to run the project locally.
    cp env.template .env.local
    ```
 
-   Open `.env.local` and add your API keys (e.g., Stripe, PostHog, Resend).
+   Open `.env.local` and add your API keys (e.g., Stripe, GA4, Resend).
 
 4. **Start the Development Server**
    ```bash

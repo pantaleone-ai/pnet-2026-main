@@ -1,4 +1,3 @@
-import posthog from "posthog-js";
 import { z } from "zod";
 
 import { track as normalizeGrowthEvent } from "@/lib/growth/events";
@@ -37,10 +36,22 @@ const eventSchema = z.object({
 
 export type Event = z.infer<typeof eventSchema>;
 
+function getGtag(): ((...args: Array<unknown>) => void) | undefined {
+  try {
+    const gtag = (window as unknown as { gtag?: (...args: Array<unknown>) => void }).gtag;
+    return typeof gtag === "function" ? gtag : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function trackEvent(input: Event) {
   const event = eventSchema.parse(input);
-  if (event) {
-    posthog.capture(event.name, event.properties);
+  // GA4 fan-out (best-effort; never throws into product code).
+  try {
+    getGtag()?.("event", event.name, event.properties ?? {});
+  } catch {
+    // analytics best-effort
   }
 }
 
@@ -48,21 +59,37 @@ export function captureException(
   error: Error,
   properties?: Record<string, unknown>,
 ) {
-  posthog.captureException(error, properties);
+  // Client error reporting now flows through the app logger + GA4
+  // application_error event (best-effort).
+  try {
+    getGtag()?.("event", "application_error", {
+      error_message: error.message,
+      ...properties,
+    });
+  } catch {
+    // ignore
+  }
+  if (process.env.NODE_ENV === "development") {
+    console.error("[captureException]", error, properties ?? {});
+  }
 }
 
 /**
  * Growth bridge: normalize a portfolio event through `lib/growth` (injects
- * `app_id`, `event_id`, UTM, consent) then capture to PostHog. Existing
+ * `app_id`, `event_id`, UTM, consent) then fan out to GA4.
  * `trackEvent` callers are untouched.
  */
 export function trackGrowthEvent(input: TrackInput) {
   const normalized = normalizeGrowthEvent(input);
-  posthog.capture(normalized.event, {
-    app_id: normalized.app_id,
-    event_id: normalized.event_id,
-    ...normalized.utm,
-    ...normalized.properties,
-  });
+  try {
+    getGtag()?.("event", normalized.event, {
+      app_id: normalized.app_id,
+      event_id: normalized.event_id,
+      ...normalized.utm,
+      ...normalized.properties,
+    });
+  } catch {
+    // analytics best-effort
+  }
   return normalized;
 }

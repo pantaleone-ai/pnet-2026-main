@@ -87,7 +87,7 @@ Web behavior joins on `utm_campaign = campaign_id`, `utm_content = content_id`,
 date. GA4 custom event params (additive, `lib/analytics.ts`): `app_id`,
 `campaign_id`, `content_id`, `platform_group`, `funnel_stage`. Registered as
 GA4 event-scoped custom dimensions. `growth.trackActivation` fans out to GA4
-with the same params (PostHog path unchanged). GA4 → BigQuery export
+with the same params. GA4 → BigQuery export
 (`analytics_*`) is the web side; `v_observations_canonical` is the
 media side — no new export, join documented in `docs/GROWTH_ANALYSIS.md`.
 

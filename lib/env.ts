@@ -30,11 +30,6 @@ const envSchema = z.object({
     )
     .optional(),
 
-  // Optional analytics (PostHog)
-  NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
-  NEXT_PUBLIC_POSTHOG_HOST: z.string().url().optional(),
-  NEXT_PUBLIC_POSTHOG_UI_HOST: z.string().url().optional(),
-
   // Optional analytics (Google Analytics 4 + Meta Pixel, client IDs)
   NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: z
     .string()

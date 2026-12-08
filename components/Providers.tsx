@@ -7,14 +7,12 @@ import { Provider as JotaiProvider } from "jotai";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { PostHogProvider } from "@/components/PostHogProvider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <PostHogProvider>
-      <JotaiProvider>
+    <JotaiProvider>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider
             enableSystem
@@ -39,6 +37,5 @@ export function Providers({ children }: { children: React.ReactNode }) {
           </ThemeProvider>
         </QueryClientProvider>
       </JotaiProvider>
-    </PostHogProvider>
   );
 }
