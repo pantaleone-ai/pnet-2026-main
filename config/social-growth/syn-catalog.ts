@@ -2975,4 +2975,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "governing organic abstraction nested squares 96388260",
     format: "avif",
   },
+  {
+    id: "2026-10-29-enamel-monochromatic-study-hovering-rectangles-27067376",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-enamel-monochromatic-study-hovering-rectangles-27067376.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "enamel monochromatic study hovering rectangles 27067376",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-friction-sculptural-abstraction-vaulted-arches-35506889",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-friction-sculptural-abstraction-vaulted-arches-35506889.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "friction sculptural abstraction vaulted arches 35506889",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-interrupts-minimalist-composition-prismatic-discs-99040312",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-interrupts-minimalist-composition-prismatic-discs-99040312.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "interrupts minimalist composition prismatic discs 99040312",
+    format: "avif",
+  },
 ];
