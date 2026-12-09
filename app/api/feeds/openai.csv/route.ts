@@ -5,10 +5,11 @@ import { toAbsoluteImageUrl } from "@/lib/helpers";
 // deploy time. No unstable_cache/time-based revalidation => no ISR reads.
 export const dynamic = "force-static";
 
-// OpenAI Business Hub accepts uncompressed TSV (header row + one product
-// per row) for hosted-URL ingest. Binary `.jsonl.gz` served from a route
-// handler gets mangled by the static-route pipeline (gzip magic bytes do
-// not survive), so this text-based format is the reliable one.
+// OpenAI Business Hub accepts uncompressed CSV (header row + one product
+// per row) for hosted-URL ingest, and its validator splits hosted files
+// on commas: a TSV here is misread as single-column CSV. Binary
+// `.jsonl.gz` served from a route handler also gets mangled by the
+// static-route pipeline, so RFC-4180 CSV is the reliable format.
 
 type OpenAIAvailability =
   | "in_stock"
@@ -18,9 +19,16 @@ type OpenAIAvailability =
   | "unknown";
 
 function cell(value: unknown): string {
-  return String(value ?? "")
-    .replace(/[\t\n\r\v\f\u2028\u2029]+/g, " ")
+  // Strip field/line breaks so one product is always exactly one line,
+  // then quote per RFC 4180 when the value contains a comma, quote,
+  // or (defensively) a surviving line break.
+  const text = String(value ?? "")
+    .replace(/[\t\n\r\v\f]+/g, " ")
     .trim();
+  if (/[",\n\r]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
 }
 
 function normalizeAvailability(value: unknown): OpenAIAvailability {
@@ -124,24 +132,24 @@ export async function GET() {
         cell(imageUrl),
         normalizeAvailability(product.availability),
         cell(`${priceValue} ${(product.currency || "USD").trim() || "USD"}`),
-        JSON.stringify(["US"]),
+        cell(JSON.stringify(["US"])),
         "US",
         validCondition,
         cell(product.productType).substring(0, 500),
         additionalImageUrls.length > 0
-          ? JSON.stringify(additionalImageUrls)
+          ? cell(JSON.stringify(additionalImageUrls))
           : "",
         isValidGtin(product.gtin) ? String(product.gtin).trim() : "",
         cell(product.mpn).substring(0, 200),
-      ].join("\t");
+      ].join(",");
     });
 
-    const body = [HEADERS.join("\t"), ...rows].join("\n") + "\n";
+    const body = [HEADERS.join(","), ...rows].join("\n") + "\n";
 
     return new Response(body, {
       headers: {
-        "Content-Type": "text/tab-separated-values; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="openai-products.tsv"',
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="openai-products.csv"',
         // Deploy-time static (force-static, redeploy on content change)
         // => 1yr CDN pin. Zero ISR.
         "Cache-Control":
