@@ -1,9 +1,15 @@
+import { gzipSync } from "node:zlib";
 import { getProducts } from "@/features/shop/data/shopSource";
 import { toAbsoluteImageUrl } from "@/lib/helpers";
 
 // Content changes require a redeploy, so the feed is only built at
 // deploy time. No unstable_cache/time-based revalidation => no ISR reads.
 export const dynamic = "force-static";
+
+// OpenAI Business Hub's hosted-URL ingest sniffs the file type: it accepts
+// `.jsonl.gz` (among `.parquet`, `.csv.gz`, `.tsv.gz`) but rejects an
+// extensionless/uncompressed `.jsonl` URL. Hence this route lives at
+// `/api/feeds/openai.jsonl.gz` and serves gzip bytes.
 
 type OpenAIAvailability =
   | "in_stock"
@@ -124,12 +130,16 @@ export async function GET() {
       return JSON.stringify(record);
     });
 
-    const body = lines.length > 0 ? `${lines.join("\n")}\n` : "";
+    const jsonl = lines.length > 0 ? `${lines.join("\n")}\n` : "";
+    // Fresh copy so the buffer is exact-length for Response.
+    const gzipped: ArrayBuffer = Uint8Array.from(gzipSync(jsonl))
+      .buffer as ArrayBuffer;
 
-    return new Response(body, {
+    return new Response(gzipped, {
       headers: {
-        "Content-Type": "application/jsonl; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="openai-products.jsonl"',
+        "Content-Type": "application/gzip",
+        "Content-Disposition":
+          'attachment; filename="openai-products.jsonl.gz"',
         // Deploy-time static (force-static, redeploy on content change)
         // => 1yr CDN pin. Zero ISR.
         "Cache-Control":
