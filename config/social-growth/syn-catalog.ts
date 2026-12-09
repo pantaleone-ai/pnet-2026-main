@@ -2999,4 +2999,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "interrupts minimalist composition prismatic discs 99040312",
     format: "avif",
   },
+  {
+    id: "2026-10-29-resolving-minimalist-composition-overlapping-rings-27678312",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-resolving-minimalist-composition-overlapping-rings-27678312.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "resolving minimalist composition overlapping rings 27678312",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-composition-brutalist-abstraction-nested-rectangles-84088699",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-composition-brutalist-abstraction-nested-rectangles-84088699.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "composition brutalist abstraction nested rectangles 84088699",
+    format: "avif",
+  },
+  {
+    id: "2026-10-29-metal-architectural-abstraction-single-zip-line-63910540",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-29-metal-architectural-abstraction-single-zip-line-63910540.avif",
+    firstSeen: "2026-10-29",
+    descriptor: "metal architectural abstraction single zip line 63910540",
+    format: "avif",
+  },
 ];
