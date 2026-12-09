@@ -1,4 +1,3 @@
-import { gzipSync } from "node:zlib";
 import { getProducts } from "@/features/shop/data/shopSource";
 import { toAbsoluteImageUrl } from "@/lib/helpers";
 
@@ -6,10 +5,10 @@ import { toAbsoluteImageUrl } from "@/lib/helpers";
 // deploy time. No unstable_cache/time-based revalidation => no ISR reads.
 export const dynamic = "force-static";
 
-// OpenAI Business Hub's hosted-URL ingest sniffs the file type: it accepts
-// `.jsonl.gz` (among `.parquet`, `.csv.gz`, `.tsv.gz`) but rejects an
-// extensionless/uncompressed `.jsonl` URL. Hence this route lives at
-// `/api/feeds/openai.jsonl.gz` and serves gzip bytes.
+// OpenAI Business Hub accepts uncompressed TSV (header row + one product
+// per row) for hosted-URL ingest. Binary `.jsonl.gz` served from a route
+// handler gets mangled by the static-route pipeline (gzip magic bytes do
+// not survive), so this text-based format is the reliable one.
 
 type OpenAIAvailability =
   | "in_stock"
@@ -18,11 +17,10 @@ type OpenAIAvailability =
   | "backorder"
   | "unknown";
 
-function cleanText(value: unknown, maxLength: number): string {
+function cell(value: unknown): string {
   return String(value ?? "")
-    .replace(/[\t\n\r]+/g, " ")
-    .trim()
-    .substring(0, maxLength);
+    .replace(/[\t\n\r\v\f\u2028\u2029]+/g, " ")
+    .trim();
 }
 
 function normalizeAvailability(value: unknown): OpenAIAvailability {
@@ -53,6 +51,25 @@ function isValidGtin(value: unknown): value is string {
   return (10 - (sum % 10)) % 10 === check;
 }
 
+const HEADERS = [
+  "item_id",
+  "title",
+  "description",
+  "url",
+  "brand",
+  "seller_name",
+  "image_url",
+  "availability",
+  "price",
+  "target_countries",
+  "store_country",
+  "condition",
+  "product_category",
+  "additional_image_urls",
+  "gtin",
+  "mpn",
+];
+
 export async function GET() {
   try {
     const products = getProducts();
@@ -74,7 +91,7 @@ export async function GET() {
 
     const sellerName = "Pantaleone Digital Services";
 
-    const lines = products.map((product) => {
+    const rows = products.map((product) => {
       const categorySlug =
         categoryMapping[product.category] ||
         product.category.toLowerCase().replace(/\s+/g, "-");
@@ -86,60 +103,45 @@ export async function GET() {
         .filter((imgUrl, idx, arr) => arr.indexOf(imgUrl) === idx)
         .slice(0, 10);
 
-      const brand =
-        cleanText(product.brand, 200) || sellerName;
+      const brand = cell(product.brand) || sellerName;
       const priceValue =
         typeof product.price === "number"
           ? product.price.toFixed(2)
-          : cleanText(product.price, 32);
+          : cell(product.price).substring(0, 32);
 
-      const record: Record<string, unknown> = {
-        item_id: cleanText(product.sku || `product-${product.id}`, 200),
-        title: cleanText(product.title, 5000),
-        description: cleanText(product.description, 5000),
-        url,
-        brand,
-        seller_name: sellerName,
-        image_url: imageUrl,
-        availability: normalizeAvailability(product.availability),
-        price: `${priceValue} ${(product.currency || "USD").trim() || "USD"}`,
-        target_countries: ["US"],
-        store_country: "US",
-      };
+      const condition = cell(product.condition).toLowerCase();
+      const validCondition = ["new", "refurbished", "used"].includes(condition)
+        ? condition
+        : "";
 
-      const condition = cleanText(product.condition, 32).toLowerCase();
-      if (["new", "refurbished", "used"].includes(condition)) {
-        record.condition = condition;
-      }
-
-      if (product.productType) {
-        record.product_category = cleanText(product.productType, 500);
-      }
-
-      if (additionalImageUrls.length > 0) {
-        record.additional_image_urls = additionalImageUrls;
-      }
-
-      if (isValidGtin(product.gtin)) {
-        record.gtin = String(product.gtin).trim();
-      }
-
-      const mpn = cleanText(product.mpn, 200);
-      if (mpn) record.mpn = mpn;
-
-      return JSON.stringify(record);
+      return [
+        cell(product.sku || `product-${product.id}`).substring(0, 200),
+        cell(product.title).substring(0, 5000),
+        cell(product.description).substring(0, 5000),
+        cell(url),
+        cell(brand.substring(0, 200)),
+        cell(sellerName),
+        cell(imageUrl),
+        normalizeAvailability(product.availability),
+        cell(`${priceValue} ${(product.currency || "USD").trim() || "USD"}`),
+        JSON.stringify(["US"]),
+        "US",
+        validCondition,
+        cell(product.productType).substring(0, 500),
+        additionalImageUrls.length > 0
+          ? JSON.stringify(additionalImageUrls)
+          : "",
+        isValidGtin(product.gtin) ? String(product.gtin).trim() : "",
+        cell(product.mpn).substring(0, 200),
+      ].join("\t");
     });
 
-    const jsonl = lines.length > 0 ? `${lines.join("\n")}\n` : "";
-    // Fresh copy so the buffer is exact-length for Response.
-    const gzipped: ArrayBuffer = Uint8Array.from(gzipSync(jsonl))
-      .buffer as ArrayBuffer;
+    const body = [HEADERS.join("\t"), ...rows].join("\n") + "\n";
 
-    return new Response(gzipped, {
+    return new Response(body, {
       headers: {
-        "Content-Type": "application/gzip",
-        "Content-Disposition":
-          'attachment; filename="openai-products.jsonl.gz"',
+        "Content-Type": "text/tab-separated-values; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="openai-products.tsv"',
         // Deploy-time static (force-static, redeploy on content change)
         // => 1yr CDN pin. Zero ISR.
         "Cache-Control":
