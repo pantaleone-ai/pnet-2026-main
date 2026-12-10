@@ -3023,4 +3023,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "metal architectural abstraction single zip line 63910540",
     format: "avif",
   },
+  {
+    id: "2026-10-30-geometric-kinetic-geometry-displaced-horizon-line-69378030",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-30-geometric-kinetic-geometry-displaced-horizon-line-69378030.avif",
+    firstSeen: "2026-10-30",
+    descriptor: "geometric kinetic geometry displaced horizon line 69378030",
+    format: "avif",
+  },
+  {
+    id: "2026-10-30-secondary-sculptural-abstraction-folded-planes-14279549",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-30-secondary-sculptural-abstraction-folded-planes-14279549.avif",
+    firstSeen: "2026-10-30",
+    descriptor: "secondary sculptural abstraction folded planes 14279549",
+    format: "avif",
+  },
+  {
+    id: "2026-10-30-relationship-spatial-abstraction-hovering-rectangles-1896059",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-30-relationship-spatial-abstraction-hovering-rectangles-1896059.avif",
+    firstSeen: "2026-10-30",
+    descriptor: "relationship spatial abstraction hovering rectangles 1896059",
+    format: "avif",
+  },
 ];
