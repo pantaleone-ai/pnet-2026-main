@@ -3047,4 +3047,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "relationship spatial abstraction hovering rectangles 1896059",
     format: "avif",
   },
+  {
+    id: "2026-10-30-reflective-abstract-landscape-concentric-arcs-27435014",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-30-reflective-abstract-landscape-concentric-arcs-27435014.avif",
+    firstSeen: "2026-10-30",
+    descriptor: "reflective abstract landscape concentric arcs 27435014",
+    format: "avif",
+  },
+  {
+    id: "2026-10-30-shadows-material-study-flowing-contours-50487643",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-30-shadows-material-study-flowing-contours-50487643.avif",
+    firstSeen: "2026-10-30",
+    descriptor: "shadows material study flowing contours 50487643",
+    format: "avif",
+  },
+  {
+    id: "2026-10-30-thinned-color-field-drip-lattice-64006981",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-30-thinned-color-field-drip-lattice-64006981.avif",
+    firstSeen: "2026-10-30",
+    descriptor: "thinned color field drip lattice 64006981",
+    format: "avif",
+  },
 ];
