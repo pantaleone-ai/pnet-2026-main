@@ -1,0 +1,1883 @@
+---
+title: "Building Always-On AI Agents: Architecture, Memory, and Autonomous Business Operations"
+description: "How to build always-on AI agents that monitor events, retain memory, execute business workflows, and operate safely without continuous human supervision."
+image: "/images/always-on-ai-agents.png"
+imageAlt: "Always-on AI agent architecture with events, memory, and autonomous workflows"
+created: "2026-12-08"
+date: "2026-12-08"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+tags:
+  - AI agents
+  - Always-on agents
+  - Agent architecture
+  - Agent orchestration
+  - Workflow automation
+  - Cloudflare
+  - n8n
+  - AI engineering
+category: "AI Engineering"
+pillar: "ai-engineering"
+cluster: "ai-agents"
+intent: "informational"
+status: "published"
+seo:
+  - always-on AI agents
+  - autonomous AI agents
+  - persistent AI agents
+  - AI agent architecture
+  - event-driven AI systems
+  - enterprise AI automation
+  - AI agent memory
+  - multi-agent orchestration
+---
+
+## From answering questions to operating processes
+
+Most AI agents wait for someone to tell them what to do.
+
+A person submits a prompt. The agent processes the request, calls a few tools, returns a response, and stops.
+
+That interaction model works for assistants. It is less useful for businesses that want to automate ongoing operations.
+
+Consider a sales operation. A new prospect submits a form. Someone needs to research the company, enrich the contact record, assess the opportunity, notify the appropriate salesperson, prepare an initial response, and follow up if nobody responds.
+
+The process does not begin with a conversation. It begins with an event.
+
+An always-on agent can monitor that event, determine what needs to happen, execute the appropriate workflow, retain the task's state, and return later when another action is required.
+
+This changes how we should think about AI agents.
+
+Instead of building agents that answer questions, we can build agents that operate business processes.
+
+Anthropic's article, [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents), provides a useful architectural foundation for this approach.
+
+The article identifies five primitives:
+
+1. Event inbox
+2. Timers
+3. Memory
+4. Permissions
+5. Outbox
+
+Together, these components create a system that can operate across multiple executions without requiring continuous human interaction.
+
+This article examines that architecture, explains how companies can implement it, and provides practical examples using existing automation infrastructure, APIs, databases, and LLMs.
+
+## 1. Always-on does not mean continuously running
+
+The first important distinction is that an always-on agent does not need to run continuously.
+
+It sleeps until something requires attention.
+
+An event arrives, the system starts a new execution, the agent processes the work, saves relevant state, and stops.
+
+The next event starts another execution.
+
+This is more efficient than keeping an agent running indefinitely and repeatedly asking whether anything needs attention.
+
+The difference is architectural.
+
+A conventional conversational agent:
+
+```text
+User
+  |
+  v
+Prompt
+  |
+  v
+LLM
+  |
+  v
+Tool calls
+  |
+  v
+Response
+  |
+  v
+Stop
+```
+
+An always-on agent:
+
+```text
+Business events
+      |
+      v
+  Event inbox
+      |
+      v
+  Agent worker
+      |
+      v
+  Load memory
+      |
+      v
+  Execute agent loop
+      |
+      +------> Use tools
+      |
+      +------> Update memory
+      |
+      +------> Schedule follow-up
+      |
+      +------> Request approval
+      |
+      v
+  Outbox / delivery
+      |
+      v
+  Wait for next event
+      |
+      +------> Repeat
+```
+
+The agent is persistent from the user's perspective, even though individual executions are temporary.
+
+This distinction matters for three reasons.
+
+**Cost:** The system does not consume model tokens simply because it exists.
+
+**Reliability:** Individual executions can fail and restart without losing the overall task.
+
+**Scalability:** Multiple agents can process independent work without requiring permanently running model sessions.
+
+Anthropic describes this as a series of short runs operating within a longer-lived system of sessions and durable state.
+
+The architecture is particularly useful when work happens asynchronously, across multiple applications, or over extended periods.
+
+## 2. The five primitives behind an always-on agent
+
+The most useful contribution of Anthropic's architecture is its separation of responsibilities.
+
+Rather than treating the LLM as the entire system, it introduces infrastructure around the model.
+
+Each component solves a different problem.
+
+| Primitive | Responsibility | Business application |
+|---|---|---|
+| Event inbox | Captures and queues incoming work | New leads, support tickets, orders |
+| Timers | Schedules future executions | Follow-ups, reminders, recurring reports |
+| Memory | Preserves information across runs | Customer context, task progress, preferences |
+| Permissions | Controls what the agent can do | Approvals, spending limits, access control |
+| Outbox | Delivers results and notifications | Email, Slack, CRM updates, escalations |
+
+These components should be independently managed.
+
+The LLM determines what to do within the boundaries of the system. The infrastructure determines when it runs, what information it receives, which actions it can execute, and how results are delivered.
+
+That separation is important.
+
+A model should not be responsible for remembering that an event has already been processed, preventing duplicate payments, or maintaining a reliable schedule.
+
+Those are application and infrastructure responsibilities.
+
+### 2.1 Event inbox: Give agents something to respond to
+
+Traditional agents are usually initiated by a user message.
+
+An always-on agent can be initiated by almost anything:
+
+- A webhook from a CRM.
+- A new customer support ticket.
+- A completed transaction.
+- An incoming email.
+- A database record changing.
+- A scheduled task.
+- A failed API request.
+- A monitoring alert.
+- A message from another agent.
+
+The event inbox provides a reliable entry point for this activity.
+
+Instead of allowing every application to invoke an agent directly, incoming events are written to a durable store.
+
+A worker then retrieves pending events and starts the appropriate execution.
+
+```text
+CRM webhook --------+
+                    |
+Support API --------+
+                    |
+Payment event ------+----> Event handler
+                    |            |
+Scheduled task -----+            v
+                         Durable event inbox
+                                  |
+                                  v
+                              Worker
+                                  |
+                                  v
+                             Agent run
+                                  |
+                                  v
+                           Update status
+```
+
+This architecture prevents several common problems:
+
+- Events being lost when a worker crashes.
+- Multiple executions processing the same event.
+- Webhook requests timing out while an agent works.
+- Duplicate actions caused by webhook retries.
+- Multiple events competing for the same task.
+
+The inbox should be the source of truth.
+
+The event handler should acknowledge incoming requests quickly and leave the longer-running work to background workers.
+
+A basic event record might look like this:
+
+```json
+{
+  "id": "evt_12345",
+  "tenant_id": "tenant_001",
+  "agent_id": "sales-agent",
+  "event_type": "lead.created",
+  "source": "crm",
+  "payload": {
+    "lead_id": "lead_987",
+    "email": "prospect@example.com",
+    "company": "Example Corporation"
+  },
+  "status": "pending",
+  "attempts": 0,
+  "created_at": "2026-12-08T10:00:00Z"
+}
+```
+
+A production implementation should also track:
+
+- Unique source event identifiers.
+- Idempotency keys.
+- Processing timestamps.
+- Retry eligibility.
+- Error details.
+- Tenant ownership.
+- Event priority.
+- Dead-letter status.
+
+**Implementation recommendation**
+
+Use a database-backed inbox rather than relying exclusively on an in-memory queue.
+
+For a Cloudflare-native implementation, D1 can store event records, while Workers and Cloudflare Queues can handle asynchronous processing.
+
+For an n8n implementation, webhook triggers and workflow executions can provide the initial event-processing layer. A durable database should still hold the canonical event and task state.
+
+### 2.2 Timers: Let agents initiate future work
+
+Events tell an agent something happened.
+
+Timers tell an agent when something should happen next.
+
+There are two important categories.
+
+| Timer | Purpose | Example |
+|---|---|---|
+| Follow-up | A future action associated with existing work | Follow up with a prospect in three days |
+| Schedule | A recurring business process | Generate a daily sales report |
+
+An agent might complete an initial task and determine that another action is necessary later.
+
+For example:
+
+1. A prospect submits an inquiry.
+2. The agent researches the company.
+3. It creates a CRM record.
+4. It sends an approved introductory response.
+5. It schedules a follow-up.
+6. Three days later, the timer generates a new event.
+7. The agent checks the CRM for a response.
+8. It decides whether to follow up or close the task.
+
+The agent does not need to remain active between steps.
+
+A timer table might look like this:
+
+```sql
+CREATE TABLE agent_timers (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  agent_id TEXT NOT NULL,
+  task_id TEXT,
+  timer_type TEXT NOT NULL,
+  scheduled_at TEXT NOT NULL,
+  recurrence TEXT,
+  status TEXT NOT NULL DEFAULT 'scheduled',
+  created_at TEXT NOT NULL
+);
+```
+
+A scheduler periodically checks which timers are due.
+
+```sql
+SELECT *
+FROM agent_timers
+WHERE status = 'scheduled'
+  AND scheduled_at <= ?
+ORDER BY scheduled_at ASC
+LIMIT 100;
+```
+
+When a timer becomes due, the scheduler creates an event in the inbox.
+
+The worker then processes it like any other event.
+
+This is an important design decision: timers should not independently execute the agent. They should create work for the same event-processing system.
+
+**Practical applications**
+
+- Sales follow-ups.
+- Customer onboarding reminders.
+- Subscription renewal monitoring.
+- Outstanding invoice notifications.
+- Weekly operational reports.
+- Inventory threshold checks.
+- Contract renewal reviews.
+- Scheduled competitive research.
+
+For companies using n8n, scheduled workflows can handle recurring triggers. For more complex systems, use a durable scheduler or Cloudflare Workflows to manage long-running processes and retries.
+
+### 2.3 Memory: Preserve context between executions
+
+An agent that starts every execution with no knowledge of previous work is not particularly useful.
+
+Persistent memory solves this problem.
+
+However, memory should not become a complete transcript of everything the agent has ever processed.
+
+That creates unnecessary context, increases inference costs, and makes information retrieval less reliable.
+
+Anthropic makes an important distinction:
+
+**Store information the agent cannot easily retrieve again.**
+
+If a customer's current subscription status is already available in the billing system, store a reference to the customer record rather than copying the entire billing history into agent memory.
+
+A useful memory architecture has four categories.
+
+| Memory type | Information | Loading strategy |
+|---|---|---|
+| Instructions | Operating rules and user preferences | Every run |
+| Notes | Relevant customer or organizational context | As needed |
+| Conversation history | Previous interactions and commitments | Recent or relevant messages |
+| Task progress | Current status and outstanding work | Every related task run |
+
+An example directory structure:
+
+```text
+agent-memory/
+│
+├── instructions.md
+├── index.md
+├── reported.md
+│
+├── notes/
+│   ├── customer-context.md
+│   ├── business-preferences.md
+│   └── operating-rules.md
+│
+└── progress/
+    ├── lead-987.md
+    ├── onboarding-123.md
+    └── support-456.md
+```
+
+The agent loads the essential files when a run begins.
+
+It retrieves additional information when necessary.
+
+It updates memory when meaningful information changes.
+
+For example, a sales agent might maintain:
+
+```markdown
+# Lead 987
+
+## Status
+Qualified. Awaiting prospect response.
+
+## Company
+Example Corporation
+
+## Last action
+Introductory email sent on December 8.
+
+## Outstanding work
+Check for a response on December 11.
+
+## Important context
+Prospect is evaluating workflow automation.
+Interested in reducing manual reporting.
+
+## Next action
+If no response exists, prepare a follow-up for approval.
+```
+
+This gives the next execution enough context to continue the task without reconstructing the entire history.
+
+#### Memory should have a lifecycle
+
+Memory also needs maintenance.
+
+Without it, agents accumulate outdated assumptions, duplicated information, and conflicting instructions.
+
+A practical lifecycle:
+
+```text
+Capture information
+       |
+       v
+Classify information
+       |
+       v
+Determine whether it needs persistence
+       |
+       v
+Store or reference
+       |
+       v
+Retrieve when relevant
+       |
+       v
+Update / correct / expire
+       |
+       v
+Review memory quality
+```
+
+One additional concept in Anthropic's article is particularly interesting: *dreaming*.
+
+Dreaming is a background process that reviews previous sessions and identifies information worth retaining.
+
+It can consolidate repeated observations, replace outdated memories, and identify patterns that are not apparent within a single execution.
+
+For business applications, this could be useful for:
+
+- Identifying recurring customer problems.
+- Learning common support resolutions.
+- Detecting repeated workflow exceptions.
+- Identifying changing customer preferences.
+- Improving internal operating procedures.
+
+I would implement this as a controlled memory-maintenance process, not an unrestricted process that allows an agent to rewrite its own operating instructions.
+
+Memory changes should be versioned, reviewable, and reversible.
+
+### 2.4 Permissions: Control what an agent can actually do
+
+This is arguably the most important part of the architecture.
+
+An agent that operates without continuous supervision has access to business systems and potentially sensitive information.
+
+That makes permissions a core infrastructure requirement.
+
+The system must determine whether an agent can:
+
+- Read information.
+- Create records.
+- Modify existing records.
+- Send messages.
+- Delete information.
+- Initiate payments.
+- Change account settings.
+- Access confidential data.
+- Execute external transactions.
+
+Not all actions should receive the same level of autonomy.
+
+I recommend three permission levels.
+
+| Level | Agent behavior | Example |
+|---|---|---|
+| Autonomous | Execute without approval | Classify a support ticket |
+| Conditional | Execute within predefined limits | Issue a refund below an approved threshold |
+| Human approval | Prepare the action and wait | Approve a large payment or send a sensitive contract |
+
+A practical permission policy might look like this:
+
+```json
+{
+  "agent": "finance-agent",
+  "permissions": {
+    "invoices": {
+      "read": true,
+      "create": true,
+      "update": false,
+      "delete": false
+    },
+    "payments": {
+      "read": true,
+      "initiate": false,
+      "require_approval": true
+    },
+    "notifications": {
+      "internal": true,
+      "external": false
+    }
+  },
+  "approval_rules": {
+    "payment_threshold": 0,
+    "external_messages": true,
+    "account_changes": true
+  }
+}
+```
+
+This is an illustrative policy format, not a complete authorization implementation.
+
+The actual enforcement should happen in the tool execution layer, not simply in the system prompt.
+
+The LLM should not be trusted to enforce its own access restrictions.
+
+#### Separate credentials from the agent
+
+A useful security pattern is to place credentials behind an external proxy.
+
+The agent requests an action without receiving the underlying secret.
+
+The proxy authenticates the request, checks permissions, injects the required credentials, and forwards the request.
+
+```text
+              Agent
+                |
+                | Tool request
+                v
+          Permission layer
+                |
+                v
+         Credential proxy
+                |
+                | Inject credentials
+                v
+          External API
+                |
+                v
+          Result returned
+```
+
+This reduces the risk of credentials appearing in model context, logs, or generated output.
+
+It also creates a centralized location for:
+
+- Authorization.
+- Rate limits.
+- Tenant isolation.
+- Audit logging.
+- Approval enforcement.
+- Tool-specific policies.
+
+#### Deferred tool calls
+
+Sometimes an agent needs permission before it can continue.
+
+Rather than keeping a worker running while waiting for a person, the agent should save its state and suspend the task.
+
+For example:
+
+```text
+Agent identifies required action
+             |
+             v
+     Approval required?
+        /         \
+      No           Yes
+      |             |
+      v             v
+   Execute       Save task state
+                    |
+                    v
+               Request approval
+                    |
+                    v
+               Wait for event
+                    |
+                    v
+               Resume execution
+```
+
+This is a much better pattern than requiring a human to supervise every action.
+
+The human becomes an exception handler and decision-maker rather than a permanent participant in the workflow.
+
+### 2.5 Outbox: Deliver results without overwhelming people
+
+The final primitive is the outbox.
+
+An agent can complete work without necessarily needing to send a message.
+
+That distinction matters.
+
+An always-on agent that sends notifications for every internal action quickly becomes noise.
+
+The system should distinguish between:
+
+1. Work completed with no notification required.
+2. Work completed that should be reported.
+3. Work that requires human approval.
+4. Work that failed and needs intervention.
+
+A durable outbox makes delivery reliable.
+
+```sql
+CREATE TABLE agent_outbox (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  agent_id TEXT NOT NULL,
+  task_id TEXT,
+  channel TEXT NOT NULL,
+  recipient TEXT,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+```
+
+A separate dispatcher retrieves pending messages and delivers them through the appropriate integration.
+
+Examples include:
+
+- Email.
+- Slack.
+- Microsoft Teams.
+- CRM notifications.
+- Internal dashboards.
+- Customer-facing applications.
+
+The outbox should support retries, delivery tracking, and deduplication.
+
+The goal is to make communication intentional.
+
+An agent should earn the user's attention by providing useful information at the right time.
+
+## 3. How the five components work together
+
+The five primitives are not five separate agents.
+
+They are components of one operating architecture.
+
+The event inbox and timers initiate work. The worker manages execution. Memory provides continuity. Permissions constrain actions. The outbox delivers results.
+
+```text
+                    BUSINESS SYSTEMS
+                           |
+              +------------+------------+
+              |            |            |
+             CRM         Email        Webhooks
+              |            |            |
+              +------------+------------+
+                           |
+                           v
+                    +-------------+
+                    | Event Inbox |
+                    +-------------+
+                           |
+                           v
+                    +-------------+
+                    | Agent Worker|
+                    +-------------+
+                           |
+                +----------+----------+
+                |          |          |
+                v          v          v
+             Memory    Permissions   Tools
+                |          |          |
+                +----------+----------+
+                           |
+                           v
+                     Agent Execution
+                           |
+                +----------+----------+
+                |          |          |
+                v          v          v
+             Update     Schedule    Request
+             Memory     Follow-up   Approval
+                |          |          |
+                |          v          |
+                |      Timer Store   |
+                |          |          |
+                |          v          |
+                |      Event Inbox   |
+                |                     |
+                +----------+----------+
+                           |
+                           v
+                      Outbox
+                           |
+                           v
+                      Dispatcher
+                           |
+                +----------+----------+
+                |          |          |
+                v          v          v
+              Email      Slack      CRM
+```
+
+The important architectural principle is that every execution should be recoverable.
+
+If an agent fails halfway through a task, another execution should be able to determine:
+
+- What event initiated the work.
+- What actions were completed.
+- What actions remain.
+- What information has been saved.
+- Whether approval is outstanding.
+- Whether an action should be retried.
+
+This requires durable state outside the model's context window.
+
+The model is responsible for reasoning and selecting actions. The surrounding system is responsible for execution reliability.
+
+## 4. A practical implementation architecture
+
+Companies do not need to build an entirely new AI infrastructure platform to implement this pattern.
+
+Most already have the components required.
+
+The challenge is connecting them correctly.
+
+For many SMB and mid-market applications, I would start with an event-driven architecture built around the following technologies.
+
+| Layer | Suggested technology | Responsibility |
+|---|---|---|
+| Event ingestion | Webhooks, APIs | Capture business activity |
+| Event queue | Cloudflare Queues | Durable asynchronous delivery |
+| Orchestration | Cloudflare Workers / Workflows | Execute and coordinate tasks |
+| Agent runtime | Claude, OpenAI, or other LLMs | Reasoning and tool selection |
+| Workflow integration | n8n | Connect business applications |
+| Primary database | Cloudflare D1 | Events, tasks, timers, permissions |
+| Object storage | Cloudflare R2 | Files and larger memory artifacts |
+| Retrieval | Vectorize or another vector database | Semantic memory retrieval |
+| Credentials | External secrets / credential proxy | Secure API access |
+| Observability | Structured logs and evaluation | Monitor execution quality |
+| Delivery | Email, Slack, CRM APIs | Communicate results |
+
+These are implementation choices, not mandatory dependencies.
+
+A company with an existing AWS, Azure, or Google Cloud environment can implement the same architecture using its current infrastructure.
+
+The important thing is to preserve the separation between event processing, agent reasoning, durable state, and permissions.
+
+### 4.1 The role of n8n
+
+n8n is particularly useful as the integration and workflow automation layer.
+
+It already supports:
+
+- Webhook triggers.
+- Scheduled executions.
+- API integrations.
+- Database operations.
+- Conditional branching.
+- Error handling.
+- LLM integrations.
+- Human approval workflows.
+
+Rather than replacing n8n, use it where it makes sense.
+
+For example:
+
+```text
+CRM / Email / Support / Payments
+                 |
+                 v
+             Webhooks
+                 |
+                 v
+             Event Inbox
+                 |
+                 v
+           Agent Orchestrator
+                 |
+        +--------+--------+
+        |                 |
+        v                 v
+      LLM             n8n workflows
+        |                 |
+        |          +------+------+
+        |          |      |      |
+        |         CRM    Email  ERP
+        |          |      |      |
+        +----------+------+------+
+                   |
+                   v
+              Result state
+                   |
+                   v
+             Memory / Outbox
+                   |
+                   v
+              Notification
+```
+
+The distinction between orchestration and integration is important.
+
+The agent should decide what needs to happen.
+
+n8n should execute deterministic integration workflows.
+
+For example, the agent can determine that a customer needs an onboarding sequence. An n8n workflow can then create the CRM record, provision the account, send the approved email, and update the relevant systems.
+
+Do not ask an LLM to make decisions that can be expressed as simple business rules.
+
+Use the model where reasoning, classification, interpretation, or unstructured information processing is required.
+
+### 4.2 An example event-processing implementation
+
+The following is a simplified TypeScript example showing how a webhook handler can write an event into a Cloudflare D1 inbox.
+
+```typescript
+interface AgentEvent {
+  id: string;
+  tenantId: string;
+  agentId: string;
+  eventType: string;
+  payload: unknown;
+}
+
+interface Env {
+  DB: D1Database;
+}
+
+export async function handleEvent(
+  request: Request,
+  env: Env
+): Promise<Response> {
+  const event = await request.json() as AgentEvent;
+
+  if (
+    !event.id ||
+    !event.tenantId ||
+    !event.agentId ||
+    !event.eventType
+  ) {
+    return Response.json(
+      { error: "Invalid event" },
+      { status: 400 }
+    );
+  }
+
+  const result = await env.DB.prepare(`
+    INSERT INTO agent_events (
+      id,
+      tenant_id,
+      agent_id,
+      event_type,
+      payload,
+      status,
+      created_at
+    )
+    VALUES (?, ?, ?, ?, ?, 'pending', ?)
+    ON CONFLICT(id) DO NOTHING
+  `).bind(
+    event.id,
+    event.tenantId,
+    event.agentId,
+    event.eventType,
+    JSON.stringify(event.payload),
+    new Date().toISOString()
+  ).run();
+
+  return Response.json({
+    accepted: true,
+    inserted: result.meta.changes > 0
+  });
+}
+```
+
+This illustrates the ingestion pattern, not a complete production implementation.
+
+A production handler must also authenticate the source, validate the tenant's authority to submit the event, enforce payload limits, and use source-specific idempotency identifiers.
+
+The handler should not execute the agent directly.
+
+It should record the event and allow the background processing system to take over.
+
+### 4.3 An example agent run
+
+The agent worker retrieves an event, loads the necessary context, executes the task, and persists its result.
+
+A simplified conceptual implementation:
+
+```typescript
+async function processAgentEvent(event: AgentEvent) {
+  const task = await loadOrCreateTask(event);
+
+  const memory = await loadAgentMemory({
+    tenantId: event.tenantId,
+    agentId: event.agentId,
+    taskId: task.id
+  });
+
+  const result = await runAgent({
+    event,
+    task,
+    memory,
+    tools: await getAuthorizedTools({
+      tenantId: event.tenantId,
+      agentId: event.agentId
+    })
+  });
+
+  await saveTaskProgress(task.id, result.progress);
+
+  if (result.memoryUpdates.length > 0) {
+    await updateAgentMemory(
+      event.tenantId,
+      event.agentId,
+      result.memoryUpdates
+    );
+  }
+
+  if (result.followUp) {
+    await scheduleTimer(result.followUp);
+  }
+
+  if (result.requiresApproval) {
+    await createApprovalRequest(result.approval);
+    return;
+  }
+
+  if (result.notification) {
+    await writeToOutbox(result.notification);
+  }
+
+  await markEventCompleted(event.id);
+}
+```
+
+The real implementation needs additional controls:
+
+- Worker concurrency limits.
+- Atomic event claiming.
+- Lease expiration.
+- Retry policies.
+- Maximum execution duration.
+- Tool-call validation.
+- Approval state transitions.
+- Transactional state updates.
+- Dead-letter handling.
+
+The code illustrates the responsibilities and sequence, not a complete framework.
+
+## 5. Business applications: Where always-on agents create value
+
+The most useful way to approach this architecture is to identify processes that require recurring attention.
+
+These processes often have four characteristics:
+
+1. They generate events continuously.
+2. They involve repetitive research or decision-making.
+3. They require multiple applications.
+4. They need follow-up or monitoring over time.
+
+Below are six practical applications.
+
+### 5.1 Sales development agent
+
+A sales development agent can monitor inbound leads and coordinate the initial qualification process.
+
+**Trigger:** A new prospect submits an inquiry.
+
+**Execution:**
+
+1. Retrieve the prospect's information.
+2. Research the company.
+3. Identify the likely business need.
+4. Enrich the CRM record.
+5. Classify the opportunity.
+6. Prepare a response.
+7. Notify the appropriate salesperson.
+8. Schedule a follow-up.
+
+**Persistent memory:**
+
+- Prospect information.
+- Company research.
+- Previous communications.
+- Qualification status.
+- Salesperson assignment.
+- Outstanding actions.
+
+**Human approval:**
+
+- External messaging when required by company policy.
+- Nonstandard commercial commitments.
+- Changes to opportunity ownership.
+
+The agent can continue monitoring the opportunity without a salesperson manually initiating every step.
+
+### 5.2 Customer support agent
+
+A support agent can monitor incoming tickets and coordinate resolution.
+
+**Trigger:** A new support request arrives.
+
+**Execution:**
+
+1. Retrieve the customer record.
+2. Identify the issue.
+3. Search the knowledge base.
+4. Review previous support interactions.
+5. Determine whether the issue can be resolved automatically.
+6. Execute an approved action or prepare a response.
+7. Escalate unresolved cases.
+8. Check whether the customer responds.
+
+**Persistent memory:**
+
+- Customer context.
+- Previous issues.
+- Product information.
+- Resolution history.
+- Open escalations.
+
+**Human approval:**
+
+- Account cancellation.
+- Significant refunds.
+- Security-sensitive requests.
+- Policy exceptions.
+
+The business benefit is not simply faster responses. It is reducing the manual work required to manage a support case from beginning to resolution.
+
+### 5.3 Finance and accounts receivable agent
+
+An accounts receivable agent can monitor outstanding invoices and coordinate collections.
+
+**Trigger:** An invoice becomes overdue or a payment is received.
+
+**Execution:**
+
+1. Retrieve invoice details.
+2. Check the payment system.
+3. Determine whether the invoice remains outstanding.
+4. Identify the appropriate communication policy.
+5. Prepare a reminder.
+6. Send an approved notification.
+7. Schedule another check.
+8. Escalate persistent exceptions.
+
+**Persistent memory:**
+
+- Invoice status.
+- Customer payment history.
+- Previous reminders.
+- Disputed invoices.
+- Outstanding approvals.
+
+**Human approval:**
+
+- Payment adjustments.
+- Write-offs.
+- Disputed balances.
+- Changes to customer credit terms.
+
+This is a strong candidate because much of the process is repetitive and governed by clear rules.
+
+### 5.4 Procurement and inventory agent
+
+An inventory agent can continuously monitor stock levels and purchasing requirements.
+
+**Trigger:** Inventory changes or a scheduled inventory check runs.
+
+**Execution:**
+
+1. Retrieve current inventory.
+2. Compare stock against reorder thresholds.
+3. Review historical demand.
+4. Check supplier availability.
+5. Identify purchasing requirements.
+6. Prepare purchase orders.
+7. Request approval.
+8. Monitor delivery status.
+
+**Persistent memory:**
+
+- Supplier records.
+- Historical demand.
+- Reorder preferences.
+- Lead times.
+- Open purchase orders.
+- Delivery exceptions.
+
+**Human approval:**
+
+- New suppliers.
+- Purchases above authorized limits.
+- Material changes to purchasing terms.
+
+### 5.5 Marketing and content operations agent
+
+A marketing operations agent can coordinate recurring research, content production, and distribution.
+
+**Trigger:** A scheduled research cycle, new campaign, or market event.
+
+**Execution:**
+
+1. Research relevant topics.
+2. Monitor approved information sources.
+3. Identify relevant developments.
+4. Compare findings against existing content.
+5. Prepare briefs.
+6. Draft content for review.
+7. Coordinate publishing workflows.
+8. Measure engagement and update recommendations.
+
+**Persistent memory:**
+
+- Brand instructions.
+- Editorial guidelines.
+- Previously published content.
+- Audience preferences.
+- Campaign status.
+- Content performance.
+
+**Human approval:**
+
+- External publication.
+- Brand-sensitive claims.
+- Paid advertising changes.
+- Regulatory or legal claims.
+
+This is particularly useful when content operations involve multiple people, systems, and approval stages.
+
+### 5.6 IT operations and security agent
+
+An IT operations agent can monitor system events and coordinate incident response.
+
+**Trigger:** An alert, failed deployment, unusual activity, or scheduled health check.
+
+**Execution:**
+
+1. Retrieve the alert.
+2. Collect relevant logs.
+3. Correlate related events.
+4. Identify likely causes.
+5. Assess severity.
+6. Recommend remediation.
+7. Execute predefined safe actions.
+8. Escalate incidents that exceed its permissions.
+9. Document the outcome.
+
+**Persistent memory:**
+
+- System architecture.
+- Known incidents.
+- Previous resolutions.
+- Service dependencies.
+- Operational procedures.
+
+**Human approval:**
+
+- Production changes.
+- Destructive actions.
+- Credential changes.
+- Significant infrastructure modifications.
+
+This is a useful example of an agent that can be autonomous without being unrestricted.
+
+## 6. One example in detail: An always-on customer onboarding system
+
+Consider a company that sells a subscription software product.
+
+Every new customer needs to be onboarded.
+
+The existing process involves several applications and manual handoffs.
+
+```text
+Customer purchases subscription
+             |
+             v
+       CRM updated
+             |
+             v
+      Account provisioned
+             |
+             v
+      Welcome email sent
+             |
+             v
+       Onboarding tasks
+             |
+             v
+      Customer engagement
+             |
+             v
+      Adoption monitoring
+             |
+             v
+      Follow-up / escalation
+```
+
+A conventional automation can execute this sequence once.
+
+An always-on agent can manage the entire customer lifecycle.
+
+For example:
+
+**Day 0 — Purchase**
+
+The purchase event enters the inbox.
+
+The agent checks the customer record, verifies the subscription, and coordinates account provisioning.
+
+It then schedules an onboarding follow-up.
+
+**Day 1 — Initial engagement**
+
+A timer creates a new event.
+
+The agent checks whether the customer has logged in and completed the initial setup.
+
+If the customer is active, it updates the task state.
+
+If not, it prepares an appropriate onboarding message.
+
+**Day 3 — Incomplete onboarding**
+
+Another event initiates a new run.
+
+The agent checks the customer's progress, identifies the incomplete setup step, and sends an approved resource.
+
+**Day 7 — Adoption review**
+
+The agent reviews product activity and identifies potential onboarding problems.
+
+It creates an internal notification if the customer appears to need assistance.
+
+**Day 14 — Outcome**
+
+The agent updates the customer record and summarizes the onboarding status.
+
+The process continues until the onboarding task reaches a defined terminal state.
+
+The important difference is that the agent maintains the task across time.
+
+It does not need a new prompt from an employee for every step.
+
+### Example task state
+
+```json
+{
+  "task_id": "onboarding_123",
+  "customer_id": "customer_456",
+  "status": "in_progress",
+  "current_stage": "adoption_review",
+  "completed_steps": [
+    "account_created",
+    "welcome_email_sent",
+    "initial_setup_completed"
+  ],
+  "pending_steps": [
+    "review_product_adoption"
+  ],
+  "next_action": {
+    "type": "scheduled_check",
+    "scheduled_at": "2026-12-15T10:00:00Z"
+  },
+  "requires_approval": false
+}
+```
+
+This task record is more important than retaining a long conversation transcript.
+
+It gives the system a structured representation of the work and allows future executions to continue from the correct state.
+
+## 7. Reliability: The engineering requirements that matter
+
+An always-on agent is a production system.
+
+It should be designed and tested accordingly.
+
+The five primitives provide the architecture, but several additional engineering requirements determine whether the system can operate reliably.
+
+### Idempotency
+
+A single event can arrive more than once.
+
+Webhook providers retry requests. Workers can restart. External APIs can return ambiguous responses.
+
+The system must prevent duplicate actions.
+
+For example, processing the same payment notification twice should not create two refunds.
+
+Use unique event identifiers and action-level idempotency keys.
+
+```text
+Event received
+     |
+     v
+Check event identifier
+     |
+     +---- Already processed?
+     |          |
+     |         Yes
+     |          |
+     |          v
+     |       Return existing result
+     |
+     No
+     |
+     v
+Process event
+     |
+     v
+Persist result
+```
+
+### Concurrency control
+
+Two workers should not independently modify the same task at the same time.
+
+Use task-level locks, leases, or database-backed concurrency controls.
+
+An inbox should have a clearly defined policy for events arriving while another execution is active.
+
+Possible approaches:
+
+- Queue the event for the next run.
+- Merge compatible events.
+- Interrupt and restart when the new event invalidates the current work.
+
+The correct strategy depends on the business process.
+
+### Retries and dead-letter queues
+
+Not every failure should be retried indefinitely.
+
+Transient API failures can often be retried with exponential backoff.
+
+Invalid requests, permission failures, and permanently unavailable resources require different handling.
+
+A practical retry policy:
+
+| Failure | Action |
+|---|---|
+| Temporary network failure | Retry with backoff |
+| Rate limit | Retry after the specified delay |
+| Invalid payload | Reject and log |
+| Permission denied | Stop and escalate |
+| Model timeout | Retry within limits |
+| Repeated tool failure | Move to dead-letter state |
+| Approval required | Suspend and wait |
+
+### Context management
+
+Long-running agents can accumulate large session histories.
+
+Loading the entire history into every execution is inefficient.
+
+Instead:
+
+- Load operating instructions.
+- Load a compact memory index.
+- Retrieve relevant task progress.
+- Retrieve only the necessary conversation history.
+- Save important decisions outside the context window.
+- Compact or restart sessions when appropriate.
+
+The database and object store should hold durable information.
+
+The context window should contain only what the current execution needs.
+
+### Observability
+
+Every execution should produce a traceable record.
+
+At a minimum, capture:
+
+- Event ID.
+- Tenant ID.
+- Agent ID.
+- Task ID.
+- Run ID.
+- Model and model version.
+- Tool calls.
+- Execution duration.
+- Token usage.
+- Cost.
+- Retry count.
+- Final status.
+- Approval status.
+- Error information.
+
+This allows companies to answer important operational questions.
+
+Which agents are failing?
+
+Which workflows are consuming the most resources?
+
+Which tools are unreliable?
+
+How often does a human need to intervene?
+
+Which actions are being repeated?
+
+Without this information, it is difficult to distinguish a functioning automation system from an expensive experiment.
+
+## 8. Security and governance: Autonomy needs boundaries
+
+Always-on agents introduce a different security profile from conventional chatbots.
+
+A chatbot usually responds to an explicit request.
+
+An always-on agent may initiate actions without the user being present.
+
+It may also process external information that contains malicious or deceptive instructions.
+
+The architecture should account for this.
+
+I recommend the following controls.
+
+| Control | Implementation |
+|---|---|
+| Tenant isolation | Scope every database query and tool request to an authorized tenant |
+| Credential protection | Keep secrets outside model context |
+| Tool authorization | Enforce permissions at the API or execution layer |
+| Human approvals | Require explicit authorization for high-impact actions |
+| Audit trail | Record events, tool calls, decisions, and state changes |
+| Input validation | Validate external payloads before processing |
+| Prompt injection defense | Treat retrieved content as untrusted data |
+| Rate limits | Limit execution frequency and external API usage |
+| Data retention | Define retention and deletion policies |
+| Memory governance | Version, review, and expire stored information |
+
+A particularly important distinction is between an agent's ability to recommend an action and its authority to execute that action.
+
+These should be separate capabilities.
+
+For example, an agent might identify a $10,000 payment discrepancy and recommend a resolution.
+
+That does not mean it should have permission to initiate a $10,000 payment.
+
+The system should enforce that boundary independently of the model.
+
+## 9. Build versus buy: Custom infrastructure or managed agents?
+
+Anthropic also discusses Claude Managed Agents as an alternative to building the entire runtime infrastructure.
+
+This introduces a practical decision for companies.
+
+Should they build the infrastructure themselves, or use a managed agent platform?
+
+| Consideration | Custom implementation | Managed agent platform |
+|---|---|---|
+| Infrastructure ownership | High | Lower |
+| Flexibility | High | Depends on platform |
+| Time to initial deployment | More engineering | Potentially faster |
+| Memory infrastructure | Build and maintain | Platform-provided capabilities |
+| Scheduling | Build or integrate | Platform capabilities may be available |
+| Permissions | Design and enforce | Platform-supported policies |
+| Vendor dependency | Depends on model and services | Higher platform dependency |
+| Operational responsibility | Primarily internal | Shared with provider |
+
+Anthropic's managed approach provides infrastructure for sessions, memory, permissions, and execution.
+
+It does not eliminate the need for application-specific components such as event ingestion, business integrations, follow-up timers, and delivery logic.
+
+The decision should be based on operational requirements rather than model preference.
+
+**Use managed infrastructure when:**
+
+- Speed to deployment is important.
+- The platform provides the required capabilities.
+- The company does not want to operate the agent runtime.
+- The application fits within the provider's execution model.
+
+**Build custom infrastructure when:**
+
+- The company needs control over the execution lifecycle.
+- Multiple LLM providers must be supported.
+- Agent infrastructure is part of the product.
+- Data residency or deployment requirements dictate architecture.
+- Complex business permissions are required.
+- The company needs to integrate deeply with existing systems.
+
+A hybrid approach is also reasonable.
+
+Use managed infrastructure for selected agent capabilities while retaining ownership of business data, integrations, event processing, and application logic.
+
+## 10. How I would approach implementation for a business
+
+The biggest mistake is starting with the agent.
+
+Start with the business process.
+
+Identify a process that requires recurring attention, involves multiple systems, and consumes measurable employee time.
+
+Then determine which decisions require an LLM and which can be handled through conventional automation.
+
+I would use the following implementation sequence.
+
+### Phase 1 — Identify the workflow
+
+Select one process.
+
+Document:
+
+- What initiates the process.
+- Which systems are involved.
+- What decisions are required.
+- Which actions are repetitive.
+- What information must persist.
+- Where human approval is required.
+- What constitutes successful completion.
+
+Establish a baseline for processing time, cost, error rates, and manual effort.
+
+### Phase 2 — Build the event architecture
+
+Create:
+
+- Event ingestion endpoints.
+- A durable event inbox.
+- Event deduplication.
+- A worker.
+- Task-state management.
+- Retry handling.
+
+Do this before introducing complex agent reasoning.
+
+### Phase 3 — Introduce the agent
+
+Give the agent a narrowly defined responsibility.
+
+Provide:
+
+- System instructions.
+- Relevant context.
+- Authorized tools.
+- Structured inputs.
+- Expected outputs.
+- Explicit stopping conditions.
+
+Keep the agent's responsibilities small enough to evaluate.
+
+### Phase 4 — Implement memory and timers
+
+Add persistent task state.
+
+Introduce scheduled follow-ups only where the business process requires them.
+
+Do not store information that can easily be retrieved from authoritative business systems.
+
+### Phase 5 — Add permissions and approvals
+
+Define autonomous, conditional, and approval-required actions.
+
+Enforce these permissions outside the model.
+
+Create an approval mechanism that suspends and resumes tasks through the event inbox.
+
+### Phase 6 — Add delivery and observability
+
+Implement the outbox and delivery integrations.
+
+Track execution quality, failures, costs, and human intervention.
+
+### Phase 7 — Evaluate and expand
+
+Run the system in a controlled environment.
+
+Compare its performance against the original workflow.
+
+Expand its responsibilities only after it demonstrates reliable performance.
+
+## 11. Measuring the value of always-on agents
+
+The objective is not to maximize the number of autonomous actions.
+
+It is to reduce the cost and effort associated with business operations while maintaining acceptable quality and control.
+
+I recommend tracking five categories.
+
+| Metric | What it measures |
+|---|---|
+| Automation rate | Percentage of eligible tasks completed without manual intervention |
+| Human intervention rate | Percentage of tasks requiring human action |
+| Task completion rate | Percentage of tasks reaching a successful terminal state |
+| Exception rate | Percentage of executions requiring recovery or escalation |
+| Cost per completed task | Total operating cost divided by successful completions |
+
+Additional metrics depend on the use case.
+
+For sales:
+
+- Lead response time.
+- Qualification completion.
+- Follow-up completion.
+- Opportunity handoff quality.
+
+For support:
+
+- Resolution time.
+- First-contact resolution.
+- Escalation rate.
+- Customer satisfaction.
+
+For finance:
+
+- Invoice processing time.
+- Overdue invoice resolution.
+- Reconciliation exceptions.
+- Manual intervention.
+
+For operations:
+
+- Process cycle time.
+- Exception frequency.
+- SLA compliance.
+- Cost per transaction.
+
+A useful economic calculation is:
+
+```text
+Annual value created =
+    Annual manual hours eliminated
+    × Fully loaded hourly labor cost
+
+    + Avoided operational costs
+    + Incremental contribution margin
+
+    - Agent infrastructure costs
+    - Model and API costs
+    - Ongoing maintenance costs
+```
+
+For example, take a hypothetical workflow consuming 20 employee hours each week.
+
+If automation eliminates 70% of that work, the system frees approximately 14 hours per week.
+
+At an illustrative fully loaded labor cost of $50 per hour:
+
+```text
+14 hours × $50 × 52 weeks
+
+= $36,400 annual labor capacity
+```
+
+This is an illustrative calculation, not a guaranteed financial saving.
+
+The actual business benefit depends on whether that capacity can be redirected to productive work and whether the automation maintains the required quality.
+
+## 12. Common mistakes when building always-on agents
+
+There are several ways to make this architecture unnecessarily complicated or unreliable.
+
+**Mistake 1: Treating an agent as the entire application**
+
+The LLM should not manage queues, enforce database integrity, or independently control credentials.
+
+Use conventional software for deterministic responsibilities.
+
+**Mistake 2: Keeping agents running continuously**
+
+Continuous execution is often unnecessary.
+
+Use events, durable queues, and timers.
+
+**Mistake 3: Storing everything in memory**
+
+More memory does not automatically produce better reasoning.
+
+Store relevant information and retrieve it when needed.
+
+**Mistake 4: Giving agents unrestricted access**
+
+An agent should only have the permissions necessary to complete its assigned responsibilities.
+
+Enforce authorization outside the model.
+
+**Mistake 5: Making every decision autonomous**
+
+Some actions should always require approval.
+
+Autonomy should be earned through testing and clearly defined policy.
+
+**Mistake 6: Building a multi-agent system before proving the workflow**
+
+A single well-designed agent with reliable tools is often more effective than several agents coordinating with one another.
+
+Start with one agent and introduce additional agents only when there is a clear separation of responsibilities.
+
+**Mistake 7: Ignoring operational costs**
+
+Always-on systems can generate costs through repeated model calls, unnecessary memory retrieval, excessive notifications, and poorly configured schedules.
+
+Measure cost per completed business task.
+
+**Mistake 8: Failing to define completion**
+
+An agent should know when its responsibility is finished.
+
+Every task needs explicit success criteria, terminal states, and escalation conditions.
+
+## 13. The opportunity: From AI assistants to autonomous business operations
+
+The most interesting implication of this architecture is not that agents can run in the background.
+
+It is that businesses can begin designing operations around persistent, event-driven intelligence.
+
+Consider the difference:
+
+| Traditional automation | Always-on agent system |
+|---|---|
+| Executes predefined steps | Executes tasks with contextual decisions |
+| Starts from a trigger | Responds to events and scheduled conditions |
+| Follows a fixed sequence | Can adapt within defined boundaries |
+| Often requires manual follow-up | Can schedule and manage future work |
+| Stores workflow execution state | Maintains task and operational memory |
+| Stops after execution | Continues monitoring the business process |
+| Escalates through predefined rules | Can identify and explain exceptions |
+
+Traditional automation is still essential.
+
+In fact, it should handle as much of the deterministic work as possible.
+
+The opportunity comes from combining conventional automation with LLM-based reasoning, persistent state, and controlled autonomy.
+
+This creates a more capable operating model.
+
+A company does not need an agent for every department.
+
+It needs agents where there is a recurring business process that benefits from contextual decision-making and ongoing attention.
+
+Start with one.
+
+Make it reliable.
+
+Measure the result.
+
+Then expand.
+
+## 14. Recommended architecture for companies getting started
+
+My recommendation is to avoid building an elaborate multi-agent platform as the first step.
+
+Build one reusable agent runtime that can support multiple business processes.
+
+The initial architecture should include:
+
+```text
+                  BUSINESS APPLICATIONS
+                           |
+                           v
+                    EVENT INGESTION
+                           |
+                           v
+                    DURABLE EVENT QUEUE
+                           |
+                           v
+                    AGENT ORCHESTRATOR
+                           |
+             +-------------+-------------+
+             |             |             |
+             v             v             v
+          MEMORY       LLM RUNTIME     TOOL LAYER
+             |             |             |
+             +-------------+-------------+
+                           |
+                           v
+                    PERMISSION CHECK
+                           |
+                  +--------+--------+
+                  |                 |
+                  v                 v
+               Execute          Approval
+                  |                 |
+                  v                 v
+               Persist          Wait for event
+                  |                 |
+                  +--------+--------+
+                           |
+                           v
+                        OUTBOX
+                           |
+                           v
+                    BUSINESS SYSTEMS
+```
+
+The reusable runtime should provide:
+
+- Event ingestion and deduplication.
+- Durable execution.
+- Agent and task state.
+- Persistent memory.
+- Scheduling and follow-ups.
+- Tool authorization.
+- Human approval.
+- Notifications.
+- Logging and evaluation.
+
+Business-specific agents should then be configurations and workflows built on top of this infrastructure.
+
+For example:
+
+```text
+Agent Runtime
+    |
+    +-- Sales Agent
+    |      +-- Lead qualification
+    |      +-- Company research
+    |      +-- Follow-ups
+    |
+    +-- Support Agent
+    |      +-- Ticket classification
+    |      +-- Knowledge retrieval
+    |      +-- Resolution coordination
+    |
+    +-- Finance Agent
+    |      +-- Invoice monitoring
+    |      +-- Reconciliation
+    |      +-- Payment exceptions
+    |
+    +-- Operations Agent
+           +-- Workflow monitoring
+           +-- Task coordination
+           +-- Exception management
+```
+
+This creates consistency across the organization.
+
+Agents can share infrastructure without sharing unrestricted access to each other's data or tools.
+
+The business retains control of its systems, permissions, and operating rules.
+
+## Conclusion
+
+Always-on agents represent a meaningful change in how businesses can use AI.
+
+The shift is from systems that respond to prompts to systems that manage work over time.
+
+Anthropic's five primitives provide a useful foundation: event inboxes, timers, memory, permissions, and outboxes.
+
+But the larger lesson is architectural.
+
+An effective AI agent is not just a model connected to tools.
+
+It is a model operating inside a reliable software system with persistent state, controlled permissions, event-driven execution, and measurable outcomes.
+
+For companies considering this approach, I would start with one expensive, repetitive process.
+
+Map the workflow. Identify the events. Separate deterministic automation from decisions requiring AI. Build the persistent execution layer. Add permissions and human approvals. Measure the result.
+
+The objective is straightforward:
+
+**Build systems that take responsibility for work, not just systems that answer questions about it.**
+
+---
+
+## References
+
+1. [Anthropic — Building always-on agents](https://claude.com/resources/articles/building-always-on-agents)
+2. [Anthropic — Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview)
+3. [Cloudflare — Workers](https://developers.cloudflare.com/workers/)
+4. [Cloudflare — Queues](https://developers.cloudflare.com/queues/)
+5. [Cloudflare — Workflows](https://developers.cloudflare.com/workflows/)
+6. [Cloudflare — D1](https://developers.cloudflare.com/d1/)
+7. [n8n — Documentation](https://docs.n8n.io/)
