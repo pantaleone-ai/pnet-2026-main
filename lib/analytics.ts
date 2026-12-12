@@ -194,6 +194,20 @@ export function hasExplicitMeasurementConsent(): boolean {
   }
 }
 
+/**
+ * Gate for syncing c15t's onConsentSet into the GA write-through cache.
+ * Grants always propagate. Denials propagate only once c15t has persisted
+ * a real choice — onConsentSet replays on store init with in-memory
+ * defaults (measurement:false) while persisting nothing, and propagating
+ * that default would flip GA to denied-by-default and kill all pageviews.
+ */
+export function shouldPropagateConsentDecision(
+  granted: boolean,
+  hasStoredChoice: boolean,
+): boolean {
+  return granted || hasStoredChoice;
+}
+
 export function setMeasurementConsent(granted: boolean): void {
   if (typeof window === "undefined") return;
   try {
