@@ -1,0 +1,754 @@
+---
+title: "How to Reduce Cloudflare Workers CPU Time"
+description: "A practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings."
+image: "/images/how-to-reduce-cloudflare-workers-cpu-time.webp"
+imageAlt: "Cloudflare Workers CPU time profiling and optimization diagram"
+created: "2026-12-09"
+date: "2026-12-09"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Engineering"
+tags:
+  - Cloudflare Workers
+  - Performance Engineering
+  - Next.js
+  - OpenNext
+  - CPU Optimization
+  - Edge Computing
+pillar: "ai-engineering"
+cluster: "ai-infrastructure"
+intent: "technical"
+status: "published"
+seo:
+  - Cloudflare Workers CPU optimization
+  - reduce Cloudflare Workers CPU time
+  - Next.js Cloudflare performance
+  - OpenNext optimization
+  - Cloudflare Workers caching
+---
+
+## Measure execution before changing code
+
+A Cloudflare Worker can be fast at the network level and still consume too much CPU.
+
+A request can return quickly because its database queries are fast. That does not mean the Worker spent little time executing JavaScript.
+
+The reverse is also true. A request can take seconds waiting on an external API while consuming little CPU.
+
+These are different problems. They need different fixes.
+
+Before removing a dependency or rewriting a function, answer one question:
+
+**Where is the CPU actually going?**
+
+This matters for Next.js applications on Cloudflare Workers through OpenNext. Framework code, server rendering, middleware, data fetching, serialization, dependencies, and caching all add to execution cost.
+
+The most effective optimization is often avoiding the work entirely, not making a function faster.
+
+What follows is the sequence I use to investigate and reduce Workers CPU without changing application behavior.
+
+## 1. Understand what Cloudflare measures
+
+Start with the metrics that matter.
+
+| Metric | What it measures | Why it matters |
+|---|---|---|
+| CPU time | Time spent executing code | Primary optimization target |
+| Wall time | Total elapsed request duration | Identifies latency problems |
+| Requests | Number of Worker invocations | Establishes workload |
+| CPU per request | CPU divided by requests | Measures execution efficiency |
+| CPU p50 | Median CPU consumption | Represents typical requests |
+| CPU p99 | CPU consumption at the 99th percentile | Identifies expensive outliers |
+| Subrequests | Outbound requests made by the Worker | Helps identify I/O dependencies |
+| Cache hits | Requests served from cache | Shows opportunities to avoid execution |
+
+A useful starting calculation:
+
+```text
+CPU ms per request =
+  Total CPU microseconds / Total requests / 1000
+```
+
+For example:
+
+```text
+Total CPU:       4,883 seconds
+Total requests:  32,197
+
+CPU per request:
+4,883 × 1,000 / 32,197
+
+= 151.67 ms
+```
+
+CPU per request is more useful than total CPU. Total CPU drops when traffic drops. CPU per request measures how much work the application does for each request.
+
+Always use the same request filters when comparing deployments. If the baseline measures successful requests, the comparison must do the same.
+
+### Establish a baseline before optimizing
+
+Use the Workers Analytics GraphQL API.
+
+A representative query:
+
+```graphql
+query($account: String!, $start: Time!, $end: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      workersInvocationsAdaptive(
+        filter: {
+          datetime_geq: $start
+          datetime_leq: $end
+          scriptName: "synthetic-pics-www"
+        }
+        limit: 10000
+      ) {
+        sum {
+          requests
+          cpuTimeUs
+          subrequests
+          errors
+        }
+        quantiles {
+          cpuTimeP50
+          cpuTimeP99
+        }
+        dimensions {
+          scriptVersion
+          status
+          date
+        }
+      }
+    }
+  }
+}
+```
+
+Apply the successful-request filter consistently with the baseline calculation.
+
+Record every deployment:
+
+| Version | Requests | CPU ms/request | Change |
+|---|---:|---:|---:|
+| Baseline | 32,197 | 151.7 | — |
+| Optimization 1 | Measured | Measured | Measured |
+| Optimization 2 | Measured | Measured | Measured |
+
+Do not call an optimization successful on a small sample. Allow enough traffic to accumulate. Six hours can give an early signal; 24–72 hours is better when traffic varies.
+
+Also compare route distribution. A deployment serving more expensive routes can show a higher average even when no single route regressed.
+
+## 2. Do not confuse cold starts with expensive execution
+
+One common explanation for high Worker CPU is module initialization.
+
+The theory:
+
+1. A request starts a Worker isolate.
+2. The JavaScript module is evaluated.
+3. Dependencies and module-level code initialize.
+4. The request handler executes.
+5. The isolate is later reused or goes inactive.
+
+Expensive initialization can add to startup CPU. But a low request count per Cloudflare colo does not prove every request creates a new isolate. A colo is not an isolate. Cloudflare can run many isolates in one location, and colo-level request counts do not reveal isolate reuse.
+
+Treat cold-start overhead as a hypothesis.
+
+### Profile startup
+
+Wrangler provides a startup analysis command:
+
+```bash
+npx wrangler check startup
+```
+
+It reports bundle information and a local CPU profile. Open the profile in Chrome DevTools or VS Code.
+
+Look for:
+
+- Expensive module initialization.
+- Large top-level JSON parsing.
+- Synchronous computation during imports.
+- Heavy SDK initialization.
+- Unnecessary polyfills.
+- Large dependency chains.
+
+This profile measures local execution. It finds expensive startup code, but its timing is not production CPU.
+
+### Profile actual request execution
+
+Cloudflare also supports CPU profiling of deployed Workers. A production profile shows expensive functions and their call stacks. Profiling needs an active isolate and traffic exercising the code in question.
+
+Enable source maps so the profile shows readable function names and locations.
+
+Use production profiling to answer questions such as:
+
+- Is React rendering expensive?
+- Is middleware consuming significant CPU?
+- Is JSON serialization a bottleneck?
+- Is a particular SDK doing unnecessary work?
+- Are repeated transformations consuming CPU?
+
+Do not treat tracing span duration as CPU consumption. A database span can spend most of its time waiting on I/O.
+
+Sources:
+- Cloudflare: https://developers.cloudflare.com/workers/wrangler/commands/workers/
+- Cloudflare: https://developers.cloudflare.com/workers/observability/cpu-usage/
+- Cloudflare: https://developers.cloudflare.com/workers/observability/profiling-in-production/
+
+## 3. Investigate the deployment regression first
+
+Before optimizing a production application, check whether a recent deployment introduced the regression. This is a separate problem from general optimization.
+
+For the synthetic.pics Worker, the supplied historical measurements showed:
+
+| Deployment | CPU per request |
+|---|---:|
+| December 3 | 131.9 ms |
+| December 7 | 194.1 ms |
+
+That is roughly a 47% increase ((194.1 − 131.9) / 131.9), computed from the two supplied measurements. The first step is understanding what changed.
+
+Compare:
+
+- Git commits.
+- File-level diffs.
+- Package dependencies.
+- Lockfile changes.
+- Next.js configuration.
+- OpenNext configuration.
+- Wrangler configuration.
+- Middleware.
+- Server-side dependencies.
+- Cache behavior.
+
+Also compare the route mix between versions. A higher average does not prove one function got slower.
+
+### Inspect deployment history
+
+```bash
+npx wrangler deployments list
+```
+
+Inspect the relevant Git history:
+
+```bash
+git log --oneline --decorate -20
+```
+
+Compare two known versions:
+
+```bash
+git diff <previous-commit>..<new-commit> --stat
+
+git diff <previous-commit>..<new-commit>
+```
+
+Inspect dependency changes:
+
+```bash
+git diff <previous-commit>..<new-commit> -- package.json
+```
+
+Then prepare a rollback to a known-good version if the evidence supports it. Do not roll back production automatically. Identify the exact target version, inspect the consequences, and obtain approval before running the rollback.
+
+Resolve a known regression before measuring unrelated optimizations.
+
+## 4. Audit the JavaScript bundle
+
+The Worker bundle determines which code loads and evaluates.
+
+Large dependencies are not automatically expensive at runtime. But unnecessary dependencies add startup work and can introduce initialization overhead.
+
+Generate a production-equivalent bundle and inspect its composition. For example:
+
+```bash
+npx wrangler deploy --dry-run --outdir=dist
+```
+
+Use the project's actual deployment flags and build configuration. Where available, generate a bundler metafile and analyze:
+
+- Highest-cost modules.
+- Transitive dependencies.
+- Duplicate library versions.
+- Node.js compatibility shims.
+- Server-only packages.
+- Development dependencies in production.
+- Libraries imported by few routes.
+
+Pay particular attention to:
+
+- PDF generation.
+- Markdown and MDX parsing.
+- Syntax highlighting.
+- Image processing.
+- Charting.
+- Large date libraries.
+- Cryptography.
+- Stream and Buffer implementations.
+
+### Lazy-load dependencies selectively
+
+Consider a payment SDK used only by checkout routes. If the SDK initializes at module scope, it adds initialization work to unrelated requests.
+
+A lazy accessor can defer construction:
+
+```typescript
+import Stripe from "stripe";
+
+let stripeClient: Stripe | undefined;
+
+function getStripe(env: Env): Stripe {
+  return (
+    stripeClient ??=
+      new Stripe(env.STRIPE_SECRET_KEY)
+  );
+}
+```
+
+Then:
+
+```typescript
+export async function createCheckout(
+  env: Env,
+  params: CheckoutParams
+) {
+  const stripe = getStripe(env);
+
+  return stripe.checkout.sessions.create(params);
+}
+```
+
+This helps when requests that skip Stripe avoid initializing the client. It does not help requests that use Stripe. If every request needs the dependency, lazy initialization saves little.
+
+Dynamic imports are another option:
+
+```typescript
+export async function generateReport(input: ReportInput) {
+  const { generatePDF } = await import("./pdf-generator");
+
+  return generatePDF(input);
+}
+```
+
+This can isolate route-specific code, depending on how the bundler emits the Worker bundle and chunks. Measure the output. Dynamic imports do not automatically reduce Worker startup cost.
+
+## 5. Optimize Next.js and OpenNext execution
+
+For a Next.js application, framework execution deserves its own audit. The cost can sit across middleware, Server Components, route handlers, data fetching, authentication, and serialization — not in one obvious function.
+
+### Middleware
+
+Check whether middleware runs on routes that do not need it. Public marketing pages generally do not need the same authentication processing as account pages.
+
+A matcher can restrict middleware execution:
+
+```typescript
+export const config = {
+  matcher: [
+    "/account/:path*",
+    "/dashboard/:path*",
+    "/api/private/:path*",
+  ],
+};
+```
+
+This is only an example. Preserve every existing security and routing requirement. Do not exclude routes until you have verified their middleware dependencies.
+
+### Server-side rendering
+
+Identify pages doing unnecessary server-side work:
+
+- Does the page need request-specific data?
+- Is the same data fetched multiple times?
+- Can the page generate at build time?
+- Can it use ISR?
+- Is authentication checked on a public page?
+- Are metadata functions repeating database queries?
+- Are large objects passed into Client Components?
+
+### Avoid repeated data fetching
+
+A common pattern:
+
+```typescript
+const product = await getProduct(id);
+const related = await getRelatedProducts(id);
+const metadata = await getProductMetadata(id);
+```
+
+If these functions query the same underlying data, the application repeats work. Consider a shared data-access function:
+
+```typescript
+async function getProductPageData(id: string) {
+  const product = await db.query.products.findFirst({
+    where: eq(products.id, id),
+  });
+
+  if (!product) {
+    return null;
+  }
+
+  return {
+    product,
+    related: await getRelatedProducts(product),
+  };
+}
+```
+
+Use the Next.js caching and request memoization mechanism for the installed version. Do not assume every fetch caches automatically or that all cached data shares the same invalidation requirements. Avoid repeated work without serving stale or user-specific data incorrectly.
+
+## 6. Caching can eliminate Worker execution
+
+There is a difference between caching data inside a Worker and caching a complete HTTP response before the Worker runs.
+
+| Cache | Purpose |
+|---|---|
+| Workers Cache | Returns an HTTP response without running the Worker on a hit |
+| Next.js Full Route Cache | Stores generated route output |
+| Next.js Data Cache | Stores reusable fetched data |
+| OpenNext incremental cache | Supports Next.js caching and revalidation |
+| R2 | Stores incremental cache artifacts |
+| Durable Objects | Can coordinate cache operations |
+| Browser cache | Avoids repeat requests from clients |
+
+These systems solve different problems. A working Next.js incremental cache does not mean Cloudflare serves an HTTP response without invoking the Worker.
+
+### Cloudflare Workers Cache
+
+Workers Cache sits in front of a Worker. On a hit, Cloudflare serves the cached response without running Worker code. That means no Worker CPU for the hit. This differs from running the Worker and reading cached data from R2 or another store.
+
+Enablement in Wrangler is configured as follows:
+
+```jsonc
+{
+  "name": "synthetic-pics-www",
+
+  "cache": {
+    "enabled": true
+  }
+}
+```
+
+This is an example, not a recommendation to enable blindly on production. First verify the current Wrangler version, Worker configuration, route architecture, and cache eligibility.
+
+### Set cache headers deliberately
+
+For a genuinely public and reusable response:
+
+```typescript
+return new Response(html, {
+  headers: {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control":
+      "public, max-age=300, stale-while-revalidate=3600",
+  },
+});
+```
+
+This keeps a response fresh for five minutes, with a one-hour stale-while-revalidate window. Use it only when the content is safe to share.
+
+Do not apply public caching to authenticated pages, user-specific content, account information, checkout sessions, personalized API responses, or responses containing sensitive data. Responses with `Set-Cookie` or authorization-dependent behavior need care. Cloudflare documents automatic cache bypass behavior for relevant headers.
+
+### Verify cache behavior
+
+Inspect `Cache-Control` and `CF-Cache-Status`. Measure HIT rate, MISS rate, BYPASS rate, cache key fragmentation, revalidation, invalidation, and response correctness.
+
+Do not infer cache behavior from one analytics field. Test Workers Cache and Next.js incremental caching independently.
+
+Documentation: https://developers.cloudflare.com/workers/cache/
+
+## 7. Optimize application-level computation
+
+Once the framework and caching layers are understood, look at application code:
+
+- Repeated database reads.
+- Redundant KV lookups.
+- Unnecessary Hyperdrive operations.
+- Repeated JSON parsing.
+- Large object transformations.
+- Excessive array copies.
+- Expensive regular expressions.
+- Repeated formatting.
+- Unnecessary logging.
+- Synchronous CPU-intensive work.
+
+Consider this example:
+
+```typescript
+const products = await getProducts();
+
+const result = products
+  .map((product) => ({
+    ...product,
+    normalizedName: product.name.toLowerCase(),
+  }))
+  .filter((product) => product.active)
+  .map((product) => ({
+    id: product.id,
+    name: product.normalizedName,
+  }));
+```
+
+This creates intermediate arrays and objects. A single pass reduces allocations:
+
+```typescript
+const result = [];
+
+for (const product of products) {
+  if (!product.active) continue;
+
+  result.push({
+    id: product.id,
+    name: product.name.toLowerCase(),
+  });
+}
+```
+
+This is a micro-optimization. If database queries, SSR, or unnecessary Worker execution dominate CPU, rewriting this loop changes little. Profile first. Fix the expensive operation, not the code that looks inefficient.
+
+## 8. Build route-level performance visibility
+
+A Worker-wide average hides important differences. A public product page can consume substantial CPU rendering dynamic content. An account page can be expensive from authentication and database work. These need different fixes.
+
+Start by classifying routes:
+
+| Route category | Typical optimization focus |
+|---|---|
+| Public marketing pages | Static generation and response caching |
+| Product and content pages | ISR, data caching, serialization |
+| Account pages | Database and authentication efficiency |
+| API endpoints | Query efficiency and computation |
+| Webhooks | Validation and processing overhead |
+| Media endpoints | Avoid unnecessary image transformation |
+
+### Add lightweight route telemetry
+
+Cloudflare Analytics Engine can store application-specific metrics. For example:
+
+```typescript
+const routeMetrics = {
+  route: normalizeRoute(pathname),
+  method: request.method,
+  status: String(response.status),
+  durationMs,
+};
+```
+
+A data point can be written as:
+
+```typescript
+env.PERF_METRICS.writeDataPoint({
+  blobs: [
+    routeMetrics.route,
+    routeMetrics.method,
+    routeMetrics.status,
+  ],
+  doubles: [
+    routeMetrics.durationMs,
+    1,
+  ],
+  indexes: [
+    routeMetrics.route,
+  ],
+});
+```
+
+This records application-level duration and request count. It does not record CPU time. Do not invent a `cpuMs` variable or substitute request duration for CPU consumption. Correlate route-level metrics with Cloudflare invocation-level CPU measurements where the telemetry supports it.
+
+Normalize dynamic routes:
+
+```typescript
+function normalizeRoute(pathname: string): string {
+  return pathname
+    .replace(
+      /\/products\/[^/]+/g,
+      "/products/:id"
+    )
+    .replace(
+      /\/orders\/[^/]+/g,
+      "/orders/:id"
+    );
+}
+```
+
+Use the actual route definitions rather than broad regular expressions. Do not record personal information, tokens, emails, or request bodies. Background telemetry still consumes CPU — `waitUntil()` keeps work off the response path, but the work is not free.
+
+## 9. Test one optimization at a time
+
+Implementing five optimizations and deploying them together makes results hard to interpret. If CPU drops, it is hard to know which change helped. If something breaks, it is hard to know the cause.
+
+```text
+Measure baseline
+      |
+      v
+Identify bottleneck
+      |
+      v
+Form optimization hypothesis
+      |
+      v
+Implement one change
+      |
+      v
+Run functional tests
+      |
+      v
+Build and profile
+      |
+      v
+Review code diff
+      |
+      v
+Obtain deployment approval
+      |
+      v
+Deploy one change
+      |
+      v
+Measure production CPU
+      |
+      v
+Keep, revise, or revert
+```
+
+Maintain a dedicated branch:
+
+```bash
+git switch -c perf/cpu-reduction
+```
+
+Before each change, document what is expensive, what evidence supports it, what changes, which routes are affected, what could break, and how the result is measured.
+
+After each change, run the project scripts and add integration tests where appropriate:
+
+```bash
+npm run test
+npm run build
+```
+
+Review the diff:
+
+```bash
+git diff --check
+git diff
+```
+
+Do not deploy automatically. Prepare the deployment candidate and wait for approval.
+
+## 10. Protect production while optimizing
+
+Performance work is not useful if it introduces authentication problems, stale content, broken checkout, or data leakage.
+
+Keep production separate from investigation.
+
+| Activity | Permission |
+|---|---|
+| Read repository and deployment history | Allowed |
+| Local profiling | Allowed |
+| Bundle analysis | Allowed |
+| Local code changes | After optimization-plan approval |
+| Local and staging tests | Allowed within approved environment |
+| Production rollback | Explicit approval |
+| Production deployment | Explicit approval |
+| Secret or binding changes | Explicit approval |
+| DNS and traffic changes | Explicit approval |
+| Database modifications | Explicit approval |
+
+Use one production deployment per optimization. Preserve the version ID and rollback instructions for each deployment. A successful build does not prove runtime compatibility.
+
+## 11. Prioritize optimizations by CPU savings
+
+Not every expensive function deserves immediate attention. Rank opportunities by CPU per request and request volume.
+
+For example:
+
+| Route | Requests | CPU/request | Total CPU |
+|---|---:|---:|---:|
+| Public product pages | 20,000 | 80 ms | 1,600 s |
+| Account pages | 2,000 | 300 ms | 600 s |
+| Admin pages | 100 | 500 ms | 50 s |
+
+Product pages dominate total CPU despite lower per-request cost. That is why route-level prioritization matters.
+
+```text
+Total route CPU =
+  Request count × Average CPU per request
+```
+
+Rank routes by their contribution to total CPU, then consider:
+
+1. Can the request avoid invoking the Worker?
+2. Can the response generate ahead of time?
+3. Can repeated computation cache?
+4. Can middleware be avoided?
+5. Can data fetching shrink?
+6. Can initialization defer?
+7. Can the computation itself run cheaper?
+
+This order beats starting with JavaScript micro-optimizations.
+
+## 12. Treat Smart Placement as a separate experiment
+
+Smart Placement can move Worker execution closer to upstream services. It helps when a Worker spends substantial time communicating with databases or other services. It is primarily a latency optimization. It does not automatically reduce the JavaScript CPU a request needs.
+
+Measure CPU per request, response latency p50 and p99, database latency, and geographic execution behavior separately. Do not count a wall-clock improvement as a CPU improvement. Keep Smart Placement off the primary CPU scorecard.
+
+## 13. A practical optimization roadmap
+
+For a Next.js application on Cloudflare Workers, I use this sequence:
+
+| Priority | Workstream | Objective |
+|---|---|---|
+| 1 | Deployment regression | Restore known performance |
+| 2 | CPU profiling | Identify actual bottlenecks |
+| 3 | Workers Cache | Avoid unnecessary Worker execution |
+| 4 | Next.js/OpenNext | Reduce unnecessary rendering |
+| 5 | Middleware | Avoid unnecessary request processing |
+| 6 | Bundle analysis | Identify expensive dependencies |
+| 7 | Data access | Remove redundant queries |
+| 8 | Application logic | Reduce actual computation |
+| 9 | Route telemetry | Improve ongoing visibility |
+| 10 | Smart Placement | Evaluate latency independently |
+
+Reorder when profiling points at a more important problem. Do not shrink the bundle just because it is large. Do not move every SDK into a lazy accessor. Do not convert every page to static generation. Each change should fix an observed problem.
+
+## 14. What success looks like
+
+A successful optimization program produces evidence that the application does less work.
+
+| Metric | Before | After |
+|---|---:|---:|
+| CPU per request | Measured baseline | Measured result |
+| CPU p50 | Baseline | Result |
+| CPU p99 | Baseline | Result |
+| Requests | Baseline window | Comparison window |
+| Error rate | Baseline | Result |
+| Cache hit rate | Baseline | Result |
+| Response latency | Baseline | Result |
+
+Also document which routes improved, which dependencies changed, which caching mechanisms changed, which optimizations had no measurable effect, and what remains. If the target is not reached, say so. A credible engineering report beats an arbitrary performance claim.
+
+## Conclusion
+
+Reducing Cloudflare Workers CPU is an execution problem. The first opportunity is to stop doing unnecessary work. The second is to make necessary work cheaper.
+
+For Next.js and OpenNext applications, that means treating the framework, middleware, rendering, data fetching, serialization, dependencies, and caching as one execution system.
+
+Start with a measured baseline. Investigate regressions. Profile actual CPU. Find the routes responsible for the biggest share of consumption. Then ship isolated changes and measure them independently.
+
+The objective is not code that looks faster.
+
+**It is a Worker that does less work for every request.**
+
+---
+
+## References
+
+- [Cloudflare Workers — CPU profiling](https://developers.cloudflare.com/workers/observability/cpu-usage/)
+- [Cloudflare Workers — Production profiling](https://developers.cloudflare.com/workers/observability/profiling-in-production/)
+- [Cloudflare Workers — Startup analysis](https://developers.cloudflare.com/workers/wrangler/commands/workers/)
+- [Cloudflare Workers Cache](https://developers.cloudflare.com/workers/cache/)
+- [Cloudflare Workers Cache configuration](https://developers.cloudflare.com/workers/cache/configuration/)
+- [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
