@@ -2,19 +2,40 @@
 
 import { ClientSideOptionsProvider } from "@c15t/nextjs/client";
 
-import { setMeasurementConsent } from "@/lib/analytics";
+import {
+  setMeasurementConsent,
+  shouldPropagateConsentDecision,
+} from "@/lib/analytics";
+
+/** c15t persists nothing for its init defaults — a stored entry means the
+    visitor (or a previous sync) made a real choice. Checked in both
+    localStorage and cookies, matching c15t's offline storage. */
+function hasStoredConsentChoice(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.localStorage.getItem("c15t") !== null) return true;
+  } catch {
+    // storage unavailable — fall through to the cookie check
+  }
+  try {
+    if (/(?:^|;\s*)c15t=/.test(document.cookie)) return true;
+  } catch {
+    // ignore
+  }
+  return false;
+}
 
 function syncVendorsFromPreferences(
   preferences: Record<string, boolean>,
 ): void {
   const granted = preferences.measurement === true;
-  // c15t is the source of truth. setMeasurementConsent persists a
-  // write-through cache (pnet-measurement-consent) for the layout-head
-  // Consent Mode bootstrap + hasMeasurementConsent() fast path, and pushes
-  // the gtag consent update. onConsentSet replays on store init, so
-  // return visitors are restored from the c15t store — no localStorage
-  // read here, which previously diverged from c15t and stuck return
-  // visitors at denied.
+  // GA is opt-out (collected by default, see the Consent Mode bootstrap in
+  // app/layout.tsx), while c15t defaults measurement to false. Syncing the
+  // init replay would deny every new visitor before they choose and zero
+  // out all pageviews — so denials sync only once a choice is persisted.
+  // Grants always sync (explicit accept or restored return-visitor state).
+  if (!shouldPropagateConsentDecision(granted, hasStoredConsentChoice()))
+    return;
   setMeasurementConsent(granted);
 }
 
