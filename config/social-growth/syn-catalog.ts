@@ -3071,4 +3071,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "thinned color field drip lattice 64006981",
     format: "avif",
   },
+  {
+    id: "2026-10-31-bands-kinetic-geometry-parallel-12631554",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-31-bands-kinetic-geometry-parallel-12631554.avif",
+    firstSeen: "2026-10-31",
+    descriptor: "bands kinetic geometry parallel 12631554",
+    format: "avif",
+  },
+  {
+    id: "2026-10-31-emotional-architectural-abstraction-overlapping-rings-28828111",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-31-emotional-architectural-abstraction-overlapping-rings-28828111.avif",
+    firstSeen: "2026-10-31",
+    descriptor: "emotional architectural abstraction overlapping rings 28828111",
+    format: "avif",
+  },
+  {
+    id: "2026-10-31-obsidian-monochromatic-study-branching-filaments-95090102",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-31-obsidian-monochromatic-study-branching-filaments-95090102.avif",
+    firstSeen: "2026-10-31",
+    descriptor: "obsidian monochromatic study branching filaments 95090102",
+    format: "avif",
+  },
 ];
