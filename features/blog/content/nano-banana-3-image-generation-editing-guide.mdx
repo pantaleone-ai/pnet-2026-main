@@ -1,0 +1,1347 @@
+---
+title: "Nano Banana 3: The Complete Guide to Image Generation, Editing, and Prompt Engineering"
+description: "A practical guide to Nano Banana 3: reference prompting, precise object edits, transparent assets, layers, SVG output, and production workflows."
+image: "/images/nano-banana-3-hero.jpg"
+imageAlt: "Nano Banana 3 image generation and editing concept artwork"
+created: "2026-12-12"
+date: "2026-12-12"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+tags:
+  - Nano Banana 3
+  - Google Gemini
+  - Image Generation
+  - Prompt Engineering
+  - Generative AI
+  - Creative Automation
+  - AI Engineering
+category: "AI Engineering"
+pillar: "ai-engineering"
+cluster: "image-generation"
+intent: "informational"
+status: "published"
+seo:
+  - "Nano Banana 3 prompts"
+  - "Nano Banana 3 prompting guide"
+  - "Google Nano Banana 3 examples"
+  - "AI image editing techniques"
+  - "Nano Banana 3 image generation"
+  - "Nano Banana 3 API"
+---
+
+## Image generation is becoming image production
+
+Google's Nano Banana 3 changes how we approach AI image generation.
+
+Earlier image models were primarily evaluated on their ability to generate a convincing image from a prompt. The workflow was straightforward: describe an image, generate it, and try again if something was wrong.
+
+That approach has limitations.
+
+Changing one object can alter the entire composition. Replacing a product background can change the product itself. Updating a headline can damage the typography or layout. Producing a consistent collection of images requires repeated prompting and manual correction.
+
+Nano Banana 3 addresses a different problem: control over the image after it has been created.
+
+You can isolate objects, modify individual elements, separate images into layers, generate transparent assets, control brand colors, and continue editing without rebuilding the entire composition.
+
+This is a meaningful shift.
+
+The opportunity is not simply to generate more images. It is to build repeatable creative workflows that produce usable assets with less manual work.
+
+This guide covers the prompting techniques, editing workflows, practical examples, and developer capabilities that make Nano Banana 3 useful in production.
+
+It includes direct links to Google's actual demonstrations so you can inspect the results rather than rely on descriptions alone.
+
+> **A note on the examples:** The linked visual demonstrations are published by Google. The additional prompts in this article are original working templates based on the documented capabilities. They are starting points, not claims that every prompt has been independently benchmarked.
+
+## 1. What is Nano Banana 3?
+
+Nano Banana 3 is Google's latest image generation and editing model, announced December 8, 2026.
+
+Its primary improvement is more precise control over existing visual content.
+
+The model identifies individual objects, surfaces, text, and spatial relationships within an image. This makes it possible to edit a specific component while preserving the surrounding composition.
+
+The capabilities fall into six areas.
+
+| Capability | What it does | Practical application |
+|---|---|---|
+| Object isolation | Identifies and selects individual objects | Localized editing |
+| Layer decomposition | Separates a flattened image into individual layers | Reusable design assets |
+| Transparent backgrounds | Generates or extracts isolated objects | Product photography |
+| Color and typography control | Applies exact colors and font directions | Brand consistency |
+| Multi-turn editing | Maintains composition across successive edits | Campaign production |
+| Editable SVG | Creates layered vector compositions with editable text | Design and marketing production |
+
+Google also documents native 1K and 2K generation, upscaling to 4K and 8K, and support for multiple reference images.
+
+The available features depend on the product or interface being used. Some advanced controls are available through Google Flow and the developer API rather than every Gemini interface.
+
+**Official resources:**
+- [Google DeepMind: Introducing Nano Banana 3](https://deepmind.google/models/nano-banana/nano-banana-3/)
+- [Google: Nano Banana 3 announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)
+- [Google Cloud: Nano Banana 3 developer documentation](https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3)
+
+## 2. The fundamental change: from generation to editing
+
+The most important distinction is between generating a new image and modifying an existing one.
+
+Consider a product photograph.
+
+A traditional workflow might look like this:
+
+1. Generate a product photograph.
+2. Notice that the background is too bright.
+3. Regenerate the image.
+4. Discover that the product label has changed.
+5. Try another prompt.
+6. Discover that the composition has changed.
+7. Repeat until the result is acceptable.
+
+Nano Banana 3 introduces a more controlled approach.
+
+1. Generate or upload the original image.
+2. Select the background.
+3. Change its color or material.
+4. Preserve the product.
+5. Make additional targeted adjustments.
+
+The distinction is important. The model is working with the existing visual composition rather than treating every request as a completely new generation.
+
+### Actual example: localized object editing
+
+Google demonstrates selecting an individual object, changing its material, and moving other objects within the same image.
+
+![Nano Banana 3 object selection and localized editing demonstration](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)
+
+[View Google's interactive object-editing demonstration](https://deepmind.google/models/nano-banana/nano-banana-3/)
+
+The practical prompting lesson is straightforward:
+
+**Describe the element you want changed and explicitly identify everything that should remain unchanged.**
+
+This becomes the foundation for almost every editing workflow.
+
+## 3. The Nano Banana 3 prompt framework
+
+Good image prompts are not collections of adjectives.
+
+They are creative briefs.
+
+Google's official prompting guide recommends describing the subject, action, environment, composition, visual style, lighting, and technical specifications.
+
+I would use the following structure as a reusable starting point.
+
+### The seven-part prompt
+
+| Component | What to specify |
+|---|---|
+| 1. Operation | Generate, edit, replace, isolate, extract, or decompose |
+| 2. Subject | The actual object, person, product, or scene |
+| 3. References | What each uploaded image contributes |
+| 4. Composition | Framing, positioning, perspective, and negative space |
+| 5. Visual direction | Lighting, materials, textures, colors, and style |
+| 6. Constraints | What must remain unchanged |
+| 7. Output | Aspect ratio, resolution, format, and transparency |
+
+A reusable template:
+
+```text
+OPERATION:
+[What should the model do?]
+
+SUBJECT:
+[Describe the primary subject.]
+
+REFERENCE IMAGES:
+[Explain the role of each uploaded image.]
+
+COMPOSITION:
+[Describe framing, perspective, position, and layout.]
+
+VISUAL DIRECTION:
+[Specify lighting, materials, textures, and colors.]
+
+PRESERVE:
+[List the elements that must remain unchanged.]
+
+MODIFY:
+[Describe the exact changes.]
+
+OUTPUT:
+[Aspect ratio, resolution, format, transparency.]
+
+Prioritize visual accuracy, composition,
+and the specified constraints.
+```
+
+Not every prompt needs all seven components. A simple color correction may need only a target, a color, and a preservation instruction.
+
+The objective is clarity, not prompt length.
+
+## 4. Technique one: write a photographic brief
+
+One of the most effective ways to improve generated images is to describe how the image should be photographed.
+
+Weak prompt:
+
+```text
+Create a beautiful premium product photograph
+with cinematic lighting.
+```
+
+This leaves too much room for interpretation.
+
+A better prompt:
+
+```text
+Create a commercial studio photograph of
+a matte black ceramic fragrance bottle.
+
+The bottle is centered on a dark stone surface.
+
+Use a large diffused softbox positioned
+above and to the left.
+
+Introduce a narrow rim light to separate
+the bottle from the dark background.
+
+Capture subtle ceramic texture, natural
+reflections, and realistic contact shadows.
+
+85mm product photography.
+Eye-level camera.
+Sharp focus on the bottle.
+Controlled depth of field.
+
+Minimal composition with substantial
+negative space.
+```
+
+### Why this works
+
+The second prompt defines the physical conditions of the photograph.
+
+It tells the model:
+
+- What the subject is.
+- Where it is positioned.
+- What the light is doing.
+- How the material should appear.
+- How the camera should frame the subject.
+
+These details are more useful than repeatedly adding words such as beautiful, amazing, cinematic, and ultra-realistic.
+
+### Useful photographic vocabulary
+
+| Category | Useful descriptions |
+|---|---|
+| Camera | 35mm, 50mm, 85mm, 100mm macro |
+| Lighting | Softbox, rim lighting, diffused daylight, chiaroscuro |
+| Materials | Brushed metal, matte ceramic, optical glass, textured paper |
+| Focus | Shallow depth of field, tack-sharp subject, selective focus |
+| Film | Fine grain, natural color negative, documentary photography |
+| Composition | Rule of thirds, centered composition, negative space |
+
+These are creative directions, not guarantees of actual camera or lens simulation.
+
+## 5. Technique two: assign roles to reference images
+
+Reference images are one of the most useful ways to improve consistency.
+
+The mistake is uploading several images without explaining what each one contributes.
+
+Instead, assign explicit roles.
+
+### Example: combine four references
+
+Imagine creating a product photograph using four uploaded images:
+
+- Image 1: The actual product.
+- Image 2: A photographic style reference.
+- Image 3: The environment.
+- Image 4: A material reference.
+
+Use this prompt:
+
+```text
+Create a new commercial product photograph
+using the uploaded reference images.
+
+IMAGE 1:
+The authoritative reference for product
+identity, dimensions, proportions, packaging,
+branding, and color.
+
+IMAGE 2:
+Use only as a reference for photographic
+style, lighting, and camera composition.
+
+IMAGE 3:
+Use as the background environment.
+
+IMAGE 4:
+Use as a reference for surface materials
+and textures.
+
+Place the exact product from Image 1
+into the environment from Image 3.
+
+Preserve the product's original geometry,
+packaging, label, and proportions.
+
+Do not transfer product characteristics
+from the other reference images.
+
+Create a coherent professional photograph
+with realistic lighting and shadows.
+```
+
+### Actual Google demonstration: multi-reference composition
+
+![Nano Banana 3 multi-reference room staging example](https://storage.googleapis.com/gweb-cloudblog-publish/images/01_-_Hero_multi-reference_room_staging_ErY.max-2200x2200.png)
+
+[Open the original full-size reference example](https://storage.googleapis.com/gweb-cloudblog-publish/images/01_-_Hero_multi-reference_room_staging_ErY.max-2200x2200.png)
+
+The principle is to separate visual identity from visual inspiration.
+
+One image defines what the subject is. Another defines how it should look.
+
+This is particularly important for product catalogs and recurring brand assets.
+
+## 6. Technique three: KEEP / CHANGE / PRESERVE
+
+This is my preferred general-purpose editing structure.
+
+It removes ambiguity by explicitly defining the boundaries of an edit.
+
+Example:
+
+```text
+Edit the uploaded photograph.
+
+KEEP:
+The original product, exact dimensions,
+shape, proportions, label, and packaging.
+
+CHANGE:
+Replace the background with a warm,
+minimalist architectural interior.
+
+LIGHTING:
+Introduce soft natural window light.
+Match the existing light direction.
+
+PRESERVE:
+Product geometry, label text, color,
+camera perspective, and focal position.
+
+The result should look like a genuine
+professional commercial photograph.
+
+Do not modify anything outside the
+requested changes.
+```
+
+This is particularly useful for:
+
+- Ecommerce product images.
+- Existing campaign photography.
+- Brand assets.
+- Portraits.
+- Architectural images.
+- Existing artwork.
+
+### Why preservation instructions matter
+
+A model can interpret an edit request as permission to reinterpret the entire image.
+
+A preservation clause narrows that instruction.
+
+It does not guarantee pixel-perfect preservation, so important details still need to be checked. But it provides a much better starting point.
+
+Google's own guide recommends ending edits with a clear keep clause.
+
+[Read Google's official editing prompt examples](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana)
+
+## 7. Technique four: select and edit individual objects
+
+Nano Banana 3 supports more precise object selection through the interactive editor.
+
+Instead of describing the entire image again, select the object and provide a focused instruction.
+
+### Example: changing upholstery
+
+![Nano Banana 3 localized editing example](https://storage.googleapis.com/gweb-cloudblog-publish/images/02_-_Precise_edits_prompt_sketch_and_mask_.max-2200x2200.png)
+
+[Open Google's precise editing example](https://storage.googleapis.com/gweb-cloudblog-publish/images/02_-_Precise_edits_prompt_sketch_and_mask_.max-2200x2200.png)
+
+Prompt:
+
+```text
+Modify only the selected chair.
+
+Replace its upholstery with deep burgundy
+velvet fabric.
+
+Preserve the exact chair shape, dimensions,
+legs, position, and perspective.
+
+Maintain the existing lighting and shadows.
+
+The new fabric should have realistic
+directional pile, subtle highlights,
+and natural folds.
+
+Everything outside the selected chair
+must remain unchanged.
+```
+
+### When to use each editing method
+
+| Method | Best use |
+|---|---|
+| Text prompt | Changing an object's color, material, or appearance |
+| Visual annotation | Showing where an object should move or what should change |
+| Object selection | Directly selecting the element to modify |
+| Binary mask | Restricting changes to a specific pixel region |
+
+A useful distinction: when you need strict control over the edit area, use a mask rather than relying entirely on natural-language instructions.
+
+Google recommends masking the entire object, including its shadow and reflection, with a small margin. Its developer guide also specifies matching mask dimensions and using lossless PNG masks.
+
+## 8. Technique five: control brand colors and typography
+
+Brand consistency is a common problem with generative image tools.
+
+Describing a color as dark blue, warm white, or brand red is subjective.
+
+Nano Banana 3 supports more precise HEX color instructions.
+
+For example:
+
+```text
+Change the selected background to exactly
+#09090B.
+
+Preserve all foreground elements.
+
+Maintain the existing contrast and lighting.
+
+Do not introduce gradients or additional
+colors.
+```
+
+For Pantaleone, the core palette is:
+
+| Element | Color |
+|---|---|
+| Primary background | `#09090B` |
+| Primary foreground | `#FFFFFF` |
+| Secondary elements | Neutral gray |
+
+A more complete brand prompt:
+
+```text
+Use #09090B for the primary background.
+
+Use #FFFFFF for primary typography.
+
+Use restrained neutral gray for
+secondary elements.
+
+Maintain strong contrast.
+
+Use a geometric sans-serif typographic
+style with precise alignment.
+
+No gradients.
+No decorative visual effects.
+No unnecessary graphic elements.
+```
+
+### Actual Google demonstration: exact color control
+
+![Nano Banana 3 exact brand color control](https://storage.googleapis.com/gweb-cloudblog-publish/images/08_-_Exact_brand_colors_with_HEX_bXP3CsX.max-2200x2200.png)
+
+[View the original brand color example](https://storage.googleapis.com/gweb-cloudblog-publish/images/08_-_Exact_brand_colors_with_HEX_bXP3CsX.max-2200x2200.png)
+
+### Typography
+
+For text inside images, specify:
+
+1. Exact wording.
+2. Font family or visual characteristics.
+3. Position.
+4. Alignment.
+5. Relative size.
+6. Color.
+
+Example:
+
+```text
+Create a minimalist editorial poster.
+
+BACKGROUND:
+Solid black, #09090B.
+
+HEADLINE:
+The exact text "LESS IS MORE".
+
+TYPOGRAPHY:
+Use a geometric sans-serif similar
+to Helvetica or Inter.
+
+Large white uppercase letters.
+
+Horizontally centered.
+
+LAYOUT:
+Minimalist Swiss graphic design.
+Generous negative space.
+Precise alignment.
+Strong typographic hierarchy.
+
+Use only the specified wording.
+Do not add decorative graphics.
+```
+
+For critical production copy, inspect the result. A visually convincing headline is not a substitute for verified text.
+
+### Actual Google demonstration: font matching
+
+[View Google's reference font matching example](https://storage.googleapis.com/gweb-cloudblog-publish/images/09_-_Reference_font_matching_UcqXRGD.max-1600x1600.png)
+
+## 9. Technique six: generate transparent assets
+
+Transparent image generation is particularly useful for ecommerce, marketing, and reusable design assets.
+
+Instead of generating an object inside an environment, create an isolated asset that can be placed into other compositions.
+
+### Example: isolated product photography
+
+![Nano Banana 3 transparent ecommerce product cutouts](https://storage.googleapis.com/gweb-cloudblog-publish/images/03_-_Transparent_cutouts_for_ecommerce.max-2200x2200.png)
+
+[Open Google's transparent ecommerce examples](https://storage.googleapis.com/gweb-cloudblog-publish/images/03_-_Transparent_cutouts_for_ecommerce.max-2200x2200.png)
+
+Prompt:
+
+```text
+Create a high-quality isolated product image.
+
+SUBJECT:
+A sculptural translucent glass object
+with an organic geometric form.
+
+COMPOSITION:
+Full object visible.
+Centered.
+Three-quarter perspective.
+
+MATERIAL:
+Clear optical glass with subtle
+internal refraction and edge reflections.
+
+LIGHTING:
+Professional studio lighting.
+Controlled highlights.
+
+OUTPUT:
+Transparent background.
+True alpha channel.
+PNG format.
+
+Preserve the complete object silhouette.
+
+No background.
+No floor.
+No mockup.
+```
+
+For an existing image:
+
+```text
+Extract only the primary product
+from the uploaded photograph.
+
+Preserve its original geometry,
+surface, color, and visible details.
+
+Remove the surrounding environment.
+
+Reconstruct concealed edges naturally.
+
+Maintain a clean silhouette.
+
+Export as a transparent PNG.
+```
+
+### Production considerations
+
+When generating isolated assets, specify:
+
+- Whether a shadow should be included.
+- Whether interior gaps should remain transparent.
+- Whether hidden portions should be reconstructed.
+- Whether the object needs a margin around its edges.
+
+For example, an isolated product with a soft contact shadow is different from a clean catalog cutout without shadows.
+
+Google documents full-range alpha transparency, including soft edges and shadows.
+
+For developer workflows, transparency can also be explicitly requested through the image response configuration rather than relying solely on prompt wording.
+
+## 10. Technique seven: separate images into editable layers
+
+This is one of the most important capabilities in Nano Banana 3.
+
+A finished image normally contains everything in a single flattened composition.
+
+Separating the image into layers allows individual elements to be moved, edited, resized, recolored, or reused.
+
+### Example: separate a campaign poster
+
+![Nano Banana 3 layer decomposition and advertising remix](https://storage.googleapis.com/gweb-cloudblog-publish/images/05_-_Layer_decomposition_and_ad_remix.max-2200x2200.png)
+
+[Open Google's original layer decomposition example](https://storage.googleapis.com/gweb-cloudblog-publish/images/05_-_Layer_decomposition_and_ad_remix.max-2200x2200.png)
+
+Prompt:
+
+```text
+Decompose this finished advertising
+composition into four aligned layers.
+
+LAYER 1:
+Clean background plate.
+Reconstruct the original wall and lighting.
+
+LAYER 2:
+Headline typography on a transparent layer.
+Preserve the exact wording and typography.
+
+LAYER 3:
+Main foreground product on a transparent layer.
+
+LAYER 4:
+Secondary metadata and decorative elements.
+
+Reconstruct all hidden portions of the
+background and overlapping objects.
+
+Preserve the original canvas dimensions,
+position, scale, and alignment of every layer.
+
+Do not introduce new elements.
+```
+
+The important instruction is to reconstruct the hidden background.
+
+If a product covers part of a headline, simply extracting the visible headline leaves missing letters.
+
+Ask the model to reconstruct the complete headline behind the product.
+
+### More advanced application: 2.5D parallax
+
+Layer decomposition can also support motion graphics.
+
+![Nano Banana 3 layered parallax example](https://storage.googleapis.com/gweb-cloudblog-publish/images/06_-_Layer_decomposition_3D_parallax.max-2200x2200.png)
+
+[View Google's parallax layer example](https://storage.googleapis.com/gweb-cloudblog-publish/images/06_-_Layer_decomposition_3D_parallax.max-2200x2200.png)
+
+Prompt:
+
+```text
+Decompose this landscape illustration
+into four aligned depth layers.
+
+LAYER 1:
+Background sky, mountains, and valley.
+
+LAYER 2:
+The sandstone bridge, including
+concealed sections.
+
+LAYER 3:
+The foreground traveler and cliff ledge.
+
+LAYER 4:
+Foreground pine trees and vegetation.
+
+Reconstruct hidden background areas.
+
+Preserve exact original positioning
+and scale.
+
+Export each element as a transparent PNG
+on the original canvas dimensions.
+```
+
+The result can be used in a video editor or animation workflow to create depth through parallax movement.
+
+The model creates the separated visual assets. Animation and timeline control remain separate production tasks.
+
+## 11. Technique eight: create editable SVG graphics
+
+Nano Banana 3 also supports layered SVG output on supported interfaces.
+
+This is particularly useful for posters, campaign graphics, infographics, and marketing assets that need continued editing.
+
+The distinction between a PNG and SVG is important.
+
+A PNG is a raster image.
+
+An SVG can contain editable vector elements, text, and named layers.
+
+### Example: editable campaign graphic
+
+![Nano Banana 3 layered SVG example](https://storage.googleapis.com/gweb-cloudblog-publish/images/07_-_Layered_SVG_with_editable_text.max-2200x2200.png)
+
+[View the original SVG demonstration](https://storage.googleapis.com/gweb-cloudblog-publish/images/07_-_Layered_SVG_with_editable_text.max-2200x2200.png)
+
+Prompt:
+
+```text
+Create a professional editorial campaign
+graphic as a layered SVG.
+
+FORMAT:
+16:9 landscape.
+
+BACKGROUND:
+Solid #09090B.
+
+HEADLINE:
+"LESS IS MORE"
+
+Use editable vector text.
+
+TYPOGRAPHY:
+Geometric sans-serif.
+White.
+Large headline.
+Precise alignment.
+
+MAIN VISUAL:
+One geometric sculptural object.
+
+LAYERS:
+Separate background, typography,
+and foreground artwork.
+
+TECHNICAL REQUIREMENTS:
+Preserve editable text.
+Use named groups for individual elements.
+Keep vector elements editable.
+Avoid unnecessary rasterization.
+
+Provide the SVG and a flattened
+PNG preview.
+```
+
+For SVG generation, specify the actual output mode where the interface supports it. A prompt that says SVG does not guarantee that every image-generation surface will return a valid layered SVG.
+
+### Where this becomes useful
+
+- Updating advertising headlines.
+- Localizing marketing materials.
+- Changing campaign colors.
+- Reusing graphics in presentations.
+- Producing website illustrations.
+- Creating editable diagrams.
+
+The developer documentation includes a dedicated SVG layering workflow and examples of returning an SVG alongside a PNG preview.
+
+## 12. Technique nine: maintain consistency across multiple images
+
+Generating one good image is relatively straightforward.
+
+Generating 20 images that look like they belong to the same campaign is harder.
+
+The problem is visual drift.
+
+Products change shape. Characters change appearance. Lighting changes. Backgrounds become inconsistent.
+
+Nano Banana 3 improves multi-turn and subject consistency, but a structured reference system is still important.
+
+### Example: a product photography campaign
+
+Start with an authoritative product image.
+
+Then establish the constraints:
+
+```text
+Use the uploaded photograph as the
+authoritative product reference.
+
+PRODUCT IDENTITY:
+Preserve exact packaging, silhouette,
+dimensions, label, typography, logo,
+color, and material.
+
+The product must remain identical
+throughout this image series.
+
+Create four distinct photography concepts:
+
+1. Clean white ecommerce photography.
+2. Minimalist architectural environment.
+3. Premium dark editorial photography.
+4. Natural lifestyle photography.
+
+Only the background, environment,
+lighting, and camera composition
+should change.
+
+Do not redesign or reinterpret the product.
+```
+
+Once you have an approved image, branch from it.
+
+Do not continually regenerate from the original prompt.
+
+### Example: sequential editing
+
+**Turn 1 — Generate**
+
+```text
+Create a professional commercial
+product photograph.
+
+Minimalist dark architectural studio.
+Soft directional lighting.
+Black stone surface.
+Premium editorial photography.
+```
+
+**Turn 2 — Adjust the background**
+
+```text
+Darken the background slightly.
+
+Preserve the product, lighting,
+and composition.
+```
+
+**Turn 3 — Improve separation**
+
+```text
+Increase the visual separation between
+the product and background.
+
+Introduce a subtle rim light along
+the left edge.
+
+Keep the existing composition unchanged.
+```
+
+**Turn 4 — Improve detail**
+
+```text
+Increase the detail and material definition
+on the product label and glass.
+
+Preserve all existing text and packaging.
+
+Do not change the product geometry.
+```
+
+This is a more controlled workflow than rewriting the entire prompt at every stage.
+
+Google recommends branching from an approved master image and limiting long chains of edits. Draft at 1K–2K and upscale after selecting the strongest result.
+
+## 13. Technique ten: create original abstract artwork
+
+Nano Banana 3 is also useful for artistic production.
+
+For abstract artwork, I would avoid relying on generic prompts such as:
+
+```text
+Create amazing abstract AI artwork.
+```
+
+Instead, define the composition, physical materials, visual relationships, and color system.
+
+### Example: architectural abstraction
+
+![Abstract architectural geometric sculpture reference](https://storage.googleapis.com/gweb-cloudblog-publish/images/Prompting_guide_hero__Nano_Banana_3_192010.max-2600x2600_6DwyU28.png)
+
+Prompt:
+
+```text
+Create an original contemporary abstract
+fine-art composition.
+
+FORMAT:
+Vertical 4:5 artwork.
+
+SUBJECT:
+A monumental geometric structure
+interacting with translucent organic forms.
+
+COMPOSITION:
+Asymmetrical balance.
+Large areas of negative space.
+Strong geometric tension.
+One dominant visual focal point.
+
+MATERIALS:
+Translucent mineral surfaces.
+Matte ceramic structures.
+Subtle metallic elements.
+
+COLOR:
+Restrained palette of bone white,
+graphite, warm gray, and muted ochre.
+
+LIGHTING:
+Directional gallery lighting.
+Soft atmospheric shadows.
+Subtle internal material reflections.
+
+ART DIRECTION:
+Contemporary experimental fine art.
+Architectural and restrained.
+Visually complex but compositionally clear.
+
+Create an original composition.
+
+The image must contain only the artwork.
+No frame, mockup, signature, or text.
+```
+
+### Additional directions
+
+**Material abstraction**
+
+```text
+Create a sculptural abstract composition
+built from translucent glass, flowing liquid
+forms, and polished mineral structures.
+
+Use controlled refraction and directional
+studio lighting.
+
+Restrained neutral palette.
+
+Asymmetrical composition with strong
+spatial depth.
+```
+
+**Monochromatic abstraction**
+
+```text
+Create a monochromatic abstract artwork.
+
+Use geometric forms, overlapping planes,
+subtle surface textures, and dramatic
+black-and-white contrast.
+
+Explore the relationship between
+positive and negative space.
+
+No text or decorative framing.
+```
+
+**Atmospheric surrealism**
+
+```text
+Create an abstract architectural landscape.
+
+Monumental geometric structures emerge
+from an atmospheric open environment.
+
+Unusual scale relationships.
+Long shadows.
+Muted earth tones.
+Subtle visual ambiguity.
+
+Strong compositional balance.
+```
+
+The objective is to establish an original visual language rather than simply produce another generic AI image.
+
+## 14. A practical API workflow
+
+Nano Banana 3 is not limited to the Gemini user interface.
+
+Google documents developer access through the Gemini platform and its Interactions API.
+
+The documented model identifier is:
+
+```text
+gemini-nano-banana-3
+```
+
+The developer SDK is:
+
+```bash
+pip install --upgrade google-genai
+```
+
+### Example: generate a transparent asset
+
+The following is a simplified Python example using Google's documented Interactions API.
+
+```python
+import base64
+
+from google import genai
+from google.genai import interactions
+
+MODEL_ID = "gemini-nano-banana-3"
+
+client = genai.Client(
+    enterprise=True,
+    project="YOUR_PROJECT_ID",
+    location="global",
+)
+
+prompt = """
+Create an isolated product image.
+
+Subject:
+A sculptural translucent glass object.
+
+Material:
+Optical glass with realistic refraction.
+
+Lighting:
+Professional studio lighting.
+
+Composition:
+Centered, full object visible.
+
+No background or surrounding environment.
+"""
+
+result = client.interactions.create(
+    model=MODEL_ID,
+    input=prompt,
+    response_format=[
+        interactions.ImageResponseFormat(
+            mime_type="image/png",
+            aspect_ratio="1:1",
+            image_size="2K",
+            background="transparent",
+        )
+    ],
+)
+
+if result.output_image:
+    image_data = base64.b64decode(
+        result.output_image.data
+    )
+
+    with open("product-asset.png", "wb") as f:
+        f.write(image_data)
+```
+
+This example illustrates the documented developer workflow. API access, authentication, and project configuration must be established separately.
+
+### Important API capabilities
+
+| Parameter or feature | Purpose |
+|---|---|
+| `image_size` | Specify generation or upscaling size |
+| `aspect_ratio` | Control image dimensions |
+| `background` | Request transparent or opaque output |
+| `thinking_level` | Control processing depth |
+| `reference_type="mask"` | Supply an editing mask |
+| `task="svg_layering"` | Request layered SVG output |
+
+The model supports multi-turn interactions, reference images, image editing, and different output formats.
+
+For strict region-based editing, the developer guide specifies binary masks:
+
+- White pixels identify the region to edit.
+- Black pixels identify the region to preserve.
+- The mask must be a lossless PNG.
+- Its dimensions must match the base image.
+
+Google also recommends keeping base images at 2K or below for binary mask edits, then upscaling if necessary.
+
+**Developer resources:**
+
+- [Nano Banana 3 model documentation](https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3)
+- [Developer's guide to Nano Banana 3](https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3)
+- [Google Gen AI SDK](https://github.com/googleapis/python-genai)
+
+## 15. Common prompting mistakes
+
+More words do not necessarily produce better results.
+
+The most useful prompts are specific, consistent, and constrained.
+
+| Mistake | Better approach |
+|---|---|
+| Using generic aesthetic terms | Describe materials, lighting, and composition |
+| Uploading references without context | Assign each reference an explicit role |
+| Asking to change an entire image | Isolate the target element |
+| Using contradictory lighting instructions | Define one coherent lighting setup |
+| Repeatedly regenerating from scratch | Refine an approved master |
+| Omitting preservation instructions | Specify what must remain unchanged |
+| Requesting transparency without using the output control | Select the dedicated transparent output option |
+| Asking for an SVG without enabling the supported SVG mode | Configure the actual output mode |
+| Assuming product labels are always correct | Verify packaging and typography |
+| Upscaling before the composition is approved | Upscale after selecting the final image |
+
+### A note on negative prompts
+
+I prefer positive instructions as the primary approach.
+
+For example:
+
+Instead of:
+
+```text
+No clutter, no objects, no distractions.
+```
+
+Use:
+
+```text
+An uncluttered studio environment
+with a single centered product and
+generous negative space.
+```
+
+Use explicit exclusions where they matter:
+
+```text
+No additional logos.
+No watermarks.
+No extra text.
+```
+
+The difference is that the positive instruction establishes the desired result, while the exclusions address specific failure modes.
+
+## 16. Build a reusable prompt library
+
+Individual prompts are useful. A repeatable prompt system is more valuable.
+
+I would organize a library around the actual production tasks rather than collect thousands of unrelated examples.
+
+| Category | Reusable prompt modules |
+|---|---|
+| Art direction | Abstract, editorial, architectural, experimental |
+| Photography | Product, portrait, lifestyle, architecture |
+| Editing | Replace, remove, recolor, retouch |
+| Composition | Reframe, extend, reposition, layer |
+| Typography | Posters, packaging, advertising |
+| Assets | Transparent PNG, isolated objects, SVG |
+| Consistency | Product identity, character identity, campaigns |
+| Production | Square, portrait, landscape, wide formats |
+
+Each prompt should contain three parts.
+
+**Base prompt**
+
+The reusable creative instructions.
+
+**Variables**
+
+Product, color, background, composition, and aspect ratio.
+
+**Quality checks**
+
+What needs to be verified before the output is accepted.
+
+For example, a product photography prompt should include checks for:
+
+- Correct product geometry.
+- Accurate packaging.
+- Legible label text.
+- Correct proportions.
+- Realistic shadows.
+- No unintended objects.
+- Correct image dimensions.
+
+This turns image generation into a repeatable process.
+
+## 17. Recommended workflows for real projects
+
+The capabilities become more valuable when applied to complete production workflows.
+
+### Ecommerce product photography
+
+A practical sequence:
+
+```text
+Original product photograph
+        |
+        v
+Establish product identity
+        |
+        v
+Generate primary studio image
+        |
+        v
+Create lifestyle variants
+        |
+        v
+Extract transparent product asset
+        |
+        v
+Create alternate compositions
+        |
+        v
+Verify product and label accuracy
+        |
+        v
+Publish approved assets
+```
+
+The important constraint is product fidelity.
+
+Do not allow the model to redesign packaging or invent product details.
+
+### Artwork production
+
+```text
+Art direction
+      |
+      v
+Generate original artwork
+      |
+      v
+Explore visual variations
+      |
+      v
+Select approved composition
+      |
+      v
+Create alternate crops
+      |
+      v
+Produce mockups
+      |
+      v
+Prepare final print assets
+```
+
+The emphasis here is originality, composition, material quality, and consistency.
+
+### Marketing and editorial graphics
+
+```text
+Creative brief
+      |
+      v
+Generate visual concept
+      |
+      v
+Apply brand colors and typography
+      |
+      v
+Separate into layers
+      |
+      v
+Create format variations
+      |
+      v
+Verify text and branding
+      |
+      v
+Publish
+```
+
+This is where layer decomposition and editable SVG become particularly useful.
+
+## 18. Quality control: what should be checked?
+
+A convincing image is not necessarily a finished image.
+
+Every workflow should have an acceptance checklist.
+
+| Check | What to verify |
+|---|---|
+| Subject | Correct identity and appearance |
+| Geometry | No unexpected distortions |
+| Text | Exact wording and spelling |
+| Branding | Correct logo, colors, and proportions |
+| Lighting | Consistent light direction and shadows |
+| Transparency | Actual alpha channel, not a simulated checkerboard |
+| Layers | Correct alignment and reconstructed background |
+| SVG | Valid structure and editable elements |
+| Resolution | Appropriate final dimensions |
+| Licensing | Appropriate rights and permissions for intended use |
+
+Google states that generated and edited images carry SynthID watermarks and C2PA Content Credentials. These provenance mechanisms do not replace visual inspection or rights clearance.
+
+For ecommerce and commercial use, I would never automatically publish an image simply because generation succeeded.
+
+A human approval step remains important.
+
+## 19. The resources worth bookmarking
+
+These are the primary resources I would use to keep learning and testing.
+
+| Resource | Why it matters |
+|---|---|
+| [Nano Banana 3 — Google DeepMind](https://deepmind.google/models/nano-banana/nano-banana-3/) | Product capabilities and interactive demonstrations |
+| [Ultimate Nano Banana 3 Prompting Guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana) | Official prompting techniques and actual visual examples |
+| [Developer's Guide](https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3) | API, masks, transparency, references, and SVG |
+| [Model Documentation](https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3) | Technical specifications |
+| [Gemini Image Generation Help](https://support.google.com/gemini/answer/14286560) | User-interface instructions |
+| [Google Flow](https://flow.google/) | Interactive creative editing |
+| [Google AI Studio](https://aistudio.google.com/) | Developer experimentation |
+
+### Direct links to Google's visual examples
+
+These are particularly useful when learning how each capability works.
+
+1. [Multi-reference image composition](https://storage.googleapis.com/gweb-cloudblog-publish/images/01_-_Hero_multi-reference_room_staging_ErY.max-2200x2200.png)
+2. [Precise object editing](https://storage.googleapis.com/gweb-cloudblog-publish/images/02_-_Precise_edits_prompt_sketch_and_mask_.max-2200x2200.png)
+3. [Transparent ecommerce assets](https://storage.googleapis.com/gweb-cloudblog-publish/images/03_-_Transparent_cutouts_for_ecommerce.max-2200x2200.png)
+4. [Transparent stickers](https://storage.googleapis.com/gweb-cloudblog-publish/images/04_-_Transparent_stickers_VSoxL5o.max-2200x2200.png)
+5. [Layer decomposition](https://storage.googleapis.com/gweb-cloudblog-publish/images/05_-_Layer_decomposition_and_ad_remix.max-2200x2200.png)
+6. [Parallax layers](https://storage.googleapis.com/gweb-cloudblog-publish/images/06_-_Layer_decomposition_3D_parallax.max-2200x2200.png)
+7. [Editable SVG graphics](https://storage.googleapis.com/gweb-cloudblog-publish/images/07_-_Layered_SVG_with_editable_text.max-2200x2200.png)
+8. [Exact HEX color control](https://storage.googleapis.com/gweb-cloudblog-publish/images/08_-_Exact_brand_colors_with_HEX_bXP3CsX.max-2200x2200.png)
+9. [Reference font matching](https://storage.googleapis.com/gweb-cloudblog-publish/images/09_-_Reference_font_matching_UcqXRGD.max-1600x1600.png)
+10. [Multilingual localization](https://storage.googleapis.com/gweb-cloudblog-publish/images/10_-_Multilingual_localization_F3Z4u31.max-2200x2200.png)
+11. [Multi-turn editing consistency](https://storage.googleapis.com/gweb-cloudblog-publish/images/11_-_Multi-turn_design_session_consistency.max-2200x2200_40SSNN8.png)
+
+These images are hosted on Google's storage infrastructure and linked directly to the original published demonstrations.
+
+## 20. Final recommendations
+
+Nano Banana 3 is worth learning because it changes the economics of visual production.
+
+The biggest opportunity is not generating another image. It is reducing the work required to turn an image into a finished, reusable asset.
+
+I would prioritize these techniques:
+
+1. **Reference image roles.** Establish consistent subjects, products, and visual direction.
+2. **KEEP / CHANGE / PRESERVE.** Control edits without unnecessarily changing the composition.
+3. **Object isolation.** Make localized changes instead of repeatedly regenerating entire images.
+4. **Layer decomposition.** Turn flattened images into reusable design components.
+5. **Transparent assets.** Produce isolated products, objects, and graphics.
+6. **Exact color and typography control.** Maintain brand consistency.
+7. **Multi-turn editing.** Refine approved images rather than starting over.
+8. **SVG output.** Create editable visual assets where the workflow supports it.
+
+The next step is to build a small prompt library around the actual work being produced.
+
+For ecommerce, that means product identity and photography consistency.
+
+For design, it means composition, layers, and editable assets.
+
+For marketing, it means brand control, repeatable campaign formats, and localization.
+
+For developers, it means integrating image generation and editing into existing production workflows.
+
+The model is only one part of the system. The quality of the reference material, creative direction, editing process, and final validation determine whether the output is useful.
+
+**Generate the image. Control the details. Keep what works. Change only what needs to change.**
+
+That is the workflow worth building.
+
+---
+
+**Related resources**
+
+- [Google DeepMind — Nano Banana 3](https://deepmind.google/models/nano-banana/nano-banana-3/)
+- [Google Cloud — Prompting Guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana)
+- [Google Cloud — Developer's Guide](https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3)
+- [Gemini API — Model Documentation](https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3)
