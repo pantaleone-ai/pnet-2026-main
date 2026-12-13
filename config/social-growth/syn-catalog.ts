@@ -3095,4 +3095,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "obsidian monochromatic study branching filaments 95090102",
     format: "avif",
   },
+  {
+    id: "2026-10-31-travertine-surreal-minimalism-stacked-slabs-65474678",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-31-travertine-surreal-minimalism-stacked-slabs-65474678.avif",
+    firstSeen: "2026-10-31",
+    descriptor: "travertine surreal minimalism stacked slabs 65474678",
+    format: "avif",
+  },
+  {
+    id: "2026-10-31-shards-material-study-sharp-angular-13445512",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-31-shards-material-study-sharp-angular-13445512.avif",
+    firstSeen: "2026-10-31",
+    descriptor: "shards material study sharp angular 13445512",
+    format: "avif",
+  },
+  {
+    id: "2026-10-31-signs-color-field-constellation-48995273",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-10-31-signs-color-field-constellation-48995273.avif",
+    firstSeen: "2026-10-31",
+    descriptor: "signs color field constellation 48995273",
+    format: "avif",
+  },
 ];
