@@ -16,6 +16,11 @@ complicate Stage 1. Canonical domain everywhere for the parent brand:
 | Domain `pantaleone.net` / `chat.pantaleone.net` mixed usage | Codebase canonical is `https://www.pantaleone.net` (middleware apex → www 301, `config/site.ts`, CSP, JSON-LD, contact CAPI). All new copy and URLs use `www`. |
 | "Install template registry components" | shadcn/ui + Radix + Tailwind v4 + Lucide are already installed. The chat UI reuses them directly. |
 
+*Note (2026-12-13): the "Reality" column above is the repo at planning
+time (Nov 2026). Since then `wrangler.jsonc` has gained `AI`,
+`VECTORIZE`, `VECTORIZE_SAAS`, and chat-platform bindings — see Stage 2
+status below.*
+
 ## 2. Revised scope decision
 
 Building multi-tenant SaaS (D1 schema, Vectorize indexes, Queues,
@@ -131,19 +136,23 @@ One assistant, one backend, one conversation state, two presentations:
 
 ## Stage 2 status (2026-11-24)
 
-**Vectorize: provisioned, seeded, evaluated — stays OFF.**
-Index `pnet-chat-index` (1024 dims, cosine, 46 docs) is live and queryable.
-The eval series decided its status: pure-cosine rerank 17/20, unweighted
-3-way fusion 17/20, lexical+RRF 19/20 — the index leg demoted
-previously-passing cases, so it stays opt-in (`CHAT_VECTORIZE=1`).
-Shipped instead: **weighted RRF (2× lexical) + relevance floor with
-semantic rescue**, which scored **50/50 on the live preview with zero
-adversarial failures**. Query terms are punctuation-stripped; body-text
-matching requires 4+ char terms ("sea" no longer matches "research");
-editorial topic aliases (`KEYWORD_ALIASES` in the corpus builder,
-surfaced by the mining loop) rescue slug-only topic matches. Next
-experiments if quality regresses: chunked doc vectors, per-query index
-fallback (leg already consults only on weak lexical top-1).
+**Vectorize: provisioned, seeded, evaluated — ON by default (2026-12-13).**
+Index `pnet-chat-index` (1024 dims, cosine) is live and queryable.
+The Nov eval series (pure-cosine rerank 17/20, unweighted 3-way fusion
+17/20, lexical+RRF 19/20 — the index leg demoted previously-passing
+cases) first kept it opt-in (`CHAT_VECTORIZE=1`). The per-query fallback
+has since shipped as the default: the index leg runs only on a weak
+lexical top-1 (`WEAK_LEXICAL_TOP_SCORE = 10`, i.e. no title-level match);
+strong lexical matches skip the extra embedding+index latency entirely.
+Kill switch: `CHAT_VECTORIZE=0`. Shipped alongside: **weighted RRF
+(2× lexical) + relevance floor with semantic rescue**, which scored
+**50/50 on the live preview with zero adversarial failures**. Query terms
+are punctuation-stripped; body-text matching requires 4+ char terms
+("sea" no longer matches "research"); editorial topic aliases
+(`KEYWORD_ALIASES` in the corpus builder, surfaced by the mining loop)
+rescue slug-only topic matches. Doc count was 46 at the Nov eval —
+re-count on the next reseed (blog + shop content has grown since).
+Remaining experiment if quality regresses: chunked doc vectors.
 
 **Usage analytics: live.** Every turn writes a structured record to the
 `CHAT_ANALYTICS` KV namespace (90-day TTL): per-day aggregates
@@ -195,8 +204,8 @@ mode here when changed. Currently: **compact**.
 The Vectorize leg runs only when the lexical top-1 score is weak
 (`WEAK_LEXICAL_TOP_SCORE = 10`, i.e. no title-level match) AND the
 master switch allows it. Strong lexical matches skip the extra
-embedding+index latency entirely. Switch: `CHAT_VECTORIZE=1` enables the
-leg (default OFF until the 50-question eval beats the 20/20 baseline).
+embedding+index latency entirely. Switch: the leg is ON by default;
+`CHAT_VECTORIZE=0` disables it (kill switch).
 
 **3. Eval: 20 → 54 questions — DONE (50/50 gate, now 54 with intents).**
 Paraphrase pairs, shop-product coverage, honest fallbacks
