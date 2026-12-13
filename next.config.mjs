@@ -286,7 +286,7 @@ const config = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob: https://i.ebayimg.com https://ebayimg.com https://www.facebook.com",
               "font-src 'self' data:",
-              "connect-src 'self' https://vercel.live https://www.googletagmanager.com https://*.google-analytics.com https://*.googleadservices.com https://*.doubleclick.net https://cdn.syndication.twimg.com https://api.github.com https://www.facebook.com https://graph.facebook.com https://*.an.facebook.com https://challenges.cloudflare.com",
+              "connect-src 'self' https://vercel.live https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.googleadservices.com https://*.doubleclick.net https://cdn.syndication.twimg.com https://api.github.com https://www.facebook.com https://graph.facebook.com https://*.an.facebook.com https://challenges.cloudflare.com",
               "frame-src 'self' https://www.youtube.com https://platform.twitter.com https://challenges.cloudflare.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
