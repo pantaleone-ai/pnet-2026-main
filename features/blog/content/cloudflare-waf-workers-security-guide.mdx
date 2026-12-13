@@ -1,0 +1,1559 @@
+---
+title: "Stop Malicious Traffic at the Edge: A Practical Cloudflare WAF and Workers Security Guide"
+description: "Block scanners at the Cloudflare edge before they reach your Worker. WAF rules, safe canary deploys, rate limiting, and verification for Next.js on Workers."
+image: "/images/cloudflare-waf-workers-security-guide.png"
+imageAlt: "Cloudflare WAF blocking malicious scanner traffic at the network edge"
+created: "2026-12-13"
+date: "2026-12-13"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Engineering"
+tags:
+  - Cloudflare
+  - Cloudflare Workers
+  - Next.js
+  - OpenNext
+  - WAF
+  - Web Security
+  - Edge Computing
+  - Performance
+  - Infrastructure Security
+pillar: "ai-engineering"
+cluster: "ai-infrastructure"
+intent: "technical"
+status: "published"
+seo:
+  - Cloudflare WAF custom rules
+  - block WordPress scans Cloudflare
+  - Cloudflare Workers security
+  - Next.js WAF configuration
+  - OpenNext Cloudflare security
+  - edge request filtering
+  - Cloudflare rate limiting API
+  - workers.dev security
+---
+
+## Reject junk traffic before it reaches your Worker
+
+Every production application on the public internet receives traffic that has nothing to do with its actual functionality.
+
+Bots scan for WordPress installations. Vulnerability scanners search for exposed environment files. Automated tools probe administrative endpoints, Git repositories, configuration files, and known software vulnerabilities.
+
+They do this whether you run WordPress or not.
+
+A modern application built with Next.js, deployed through OpenNext, and hosted on Cloudflare Workers is not immune. The technology is different, but the public internet continues to scan your domains for the same vulnerabilities.
+
+The problem is not simply that these requests generate 404 responses.
+
+The problem is that requests that should have been rejected immediately can travel through your application's request lifecycle. They can invoke routing logic, execute middleware, trigger rendering, produce errors, and consume resources that should be reserved for legitimate traffic.
+
+We recently examined seven days of production traffic across multiple Cloudflare zones.
+
+The analysis identified:
+
+| Metric | Observed |
+|---|---:|
+| WordPress / PHP path requests | 122,341 |
+| Blocked at the edge | 110,941 |
+| Reached the application | 11,400 |
+| Gateway timeouts on those paths | 908 |
+| Analysis period | 7 days |
+
+Approximately 90.7% of the identified requests were blocked at the edge. The remaining 9.3% were not.
+
+That represents approximately 1,629 requests per day reaching applications that had no reason to process them.
+
+These were not customer requests. They were automated probes looking for software and vulnerabilities that did not belong to the application architecture.
+
+There is a straightforward architectural solution:
+
+**Reject traffic as early as possible. Do not make your application process requests that have no legitimate reason to reach it.**
+
+This article explains the scanning patterns, their impact on Cloudflare Workers, how to implement a consistent security policy, how to safely deploy WAF changes across production environments, and how to verify that the protections work.
+
+## 1. Understand what is actually hitting your application
+
+Automated scanners do not necessarily know what technology your application uses.
+
+They work through lists of common paths, known vulnerabilities, and software-specific attack patterns.
+
+They send requests to thousands or millions of domains and look for responses that indicate a potentially vulnerable installation.
+
+A request for `/wp-login.php` does not mean someone has identified a WordPress installation.
+
+It usually means a scanner is checking whether one exists.
+
+The same applies to requests for `.env`, `.git/config`, and other commonly targeted files.
+
+### WordPress and PHP discovery
+
+Common paths include:
+
+```text
+/wp-login.php
+/xmlrpc.php
+/wp-admin/
+/wp-content/
+/wp-includes/
+/index.php
+/info.php
+```
+
+These requests look for WordPress installations, PHP execution environments, administrative interfaces, and outdated plugins.
+
+If you are running a Next.js application, most of these paths have no legitimate purpose.
+
+There are exceptions. Some applications intentionally expose PHP-based integrations or legacy endpoints. Security rules should reflect the actual application architecture.
+
+### Known plugin vulnerabilities
+
+Scanners also test paths associated with specific vulnerable plugins.
+
+For example:
+
+```text
+/wp-content/plugins/example-plugin/file-manager.php
+```
+
+The objective is to identify installations that may contain a known file-management vulnerability.
+
+An exposed file-management endpoint can potentially allow unauthorized uploads or remote code execution, depending on the vulnerability and deployment configuration.
+
+You do not need to run WordPress to receive these requests.
+
+The scanner is testing the domain, not asking permission to inspect your technology stack.
+
+### Environment variable discovery
+
+These requests deserve particular attention:
+
+```text
+/.env
+/.env.production
+/.env.local
+/.env.backup
+/.env.save
+/app/etc/env.php
+```
+
+Environment files sometimes contain credentials for:
+
+- Databases
+- Payment providers
+- Authentication services
+- AI model providers
+- Cloud storage
+- Internal APIs
+- Application signing secrets
+
+Consider a typical environment file:
+
+```dotenv
+DATABASE_URL=postgres://user:password@database.internal:5432/app
+STRIPE_SECRET_KEY=sk_live_xxxxx
+OPENAI_API_KEY=sk-proj-xxxxx
+AUTH_SECRET=xxxxx
+R2_ACCESS_KEY_ID=xxxxx
+```
+
+If these credentials become publicly accessible, the consequences can extend well beyond the original application.
+
+An exposed database credential can provide access to customer records. An exposed payment credential can create financial risk. An exposed AI provider key can result in unauthorized usage.
+
+Never assume these files are inaccessible simply because your application does not intentionally serve them.
+
+Prevent them from being served, and if exposure is suspected, investigate access logs and rotate the affected credentials.
+
+### Git repository discovery
+
+Common probes include:
+
+```text
+/.git/config
+/.git/HEAD
+/.git/index
+```
+
+An exposed Git directory can allow an attacker to reconstruct source code and inspect historical commits.
+
+This is particularly dangerous because developers sometimes remove secrets from their current code without removing them from repository history.
+
+A production application should never serve its source repository as public content.
+
+### Framework and infrastructure discovery
+
+Other common probes include:
+
+```text
+/cve2026xxxxx
+/_profiler/phpinfo.php
+/aws_secret_config.php
+/wp-config.php
+/wp-config.txt
+```
+
+Some scanners use vulnerability identifiers directly in their request paths.
+
+Others search for common configuration filenames and debugging endpoints.
+
+These requests are useful signals. They indicate what automated tools are testing, but they do not prove that a particular vulnerability exists.
+
+## 2. Why a 404 is not sufficient protection
+
+A common assumption is that an invalid URL is harmless.
+
+A request arrives, the application does not recognize the route, and it returns a 404.
+
+That is the expected user-facing result. It is not necessarily the most efficient way to handle the request.
+
+Consider a typical Next.js application deployed through OpenNext on Cloudflare Workers.
+
+A request may pass through several stages:
+
+1. Cloudflare receives the HTTP request.
+2. Security rules evaluate the request.
+3. The request is routed to the Worker.
+4. The Worker invokes the application handler.
+5. Next.js processes routing and application logic.
+6. Middleware, route handling, or rendering executes as applicable.
+7. The application generates a response.
+
+An invalid request that reaches the application can still execute application code.
+
+It may trigger route matching, normalization, error handling, and other processing before the application determines that the requested resource does not exist.
+
+The objective should be to eliminate unnecessary processing before the Worker receives the request.
+
+### Edge rejection versus application rejection
+
+Consider two requests.
+
+**Request A: blocked by Cloudflare**
+
+```text
+Browser or bot
+      |
+      v
+Cloudflare WAF
+      |
+      v
+BLOCK
+      |
+      X
+Worker never receives the request
+```
+
+**Request B: rejected by Next.js**
+
+```text
+Browser or bot
+      |
+      v
+Cloudflare
+      |
+      v
+Cloudflare Worker
+      |
+      v
+OpenNext handler
+      |
+      v
+Next.js routing
+      |
+      v
+404 response
+```
+
+Both can return unsuccessful HTTP responses.
+
+Only the first prevents the request from reaching the application.
+
+This distinction matters when trying to reduce unnecessary Worker executions and application-level processing.
+
+### A production example
+
+In the traffic analysis, a request to an unmatched React Server Components-related path reached the Next.js rendering path and produced a 500 response.
+
+The reported execution consumed approximately 20 ms of CPU time.
+
+This is a useful example of why unmatched requests should not automatically be treated as harmless.
+
+The request was not a legitimate application operation, yet it exercised rendering infrastructure and generated an application error.
+
+It does not establish that every invalid request costs 20 ms. It establishes that at least one invalid request reached a code path that consumed measurable CPU and failed.
+
+That is enough reason to investigate and prevent unnecessary execution.
+
+### Understanding 308 redirects
+
+The analysis also identified a large number of HTTP 308 responses.
+
+A 308 is a permanent redirect. In a Next.js application configured with:
+
+```javascript
+// next.config.js
+
+const nextConfig = {
+  trailingSlash: true,
+};
+
+module.exports = nextConfig;
+```
+
+Next.js redirects URLs without a trailing slash to their slash-terminated counterparts.
+
+For example:
+
+```text
+/wp-login.php
+      |
+      v
+308 Permanent Redirect
+      |
+      v
+/wp-login.php/
+```
+
+This is normal framework behavior.
+
+However, it is not ideal when applied to requests that should never reach the application.
+
+A client that follows the redirect may generate another request. The scanner may therefore exercise the application more than once for a path that should have been rejected immediately.
+
+A 308 can also reveal URL-handling behavior, although it does not uniquely identify a particular framework.
+
+The solution is not to remove trailing-slash support.
+
+The solution is to reject known invalid request categories before they reach Next.js.
+
+Importantly, use Worker logs and Cloudflare security events to establish where a redirect originated. An HTTP status alone does not identify the component that generated it.
+
+## 3. Design the security architecture around the request lifecycle
+
+I recommend separating protection into four responsibilities.
+
+| Layer | Responsibility | Location |
+|---|---|---|
+| 1. Edge filtering | Reject known malicious request patterns | Cloudflare WAF |
+| 2. Application guard | Protect alternative Worker entry points | Worker entrypoint |
+| 3. Rate limiting | Control abuse against legitimate endpoints | Cloudflare rate limiting |
+| 4. Monitoring | Verify behavior and identify new patterns | Cloudflare Analytics and logs |
+
+These layers are complementary.
+
+They should not be treated as interchangeable.
+
+### Layer 1: Cloudflare WAF custom rules
+
+This should be the primary control for domains running applications that have no PHP or WordPress functionality.
+
+Cloudflare evaluates custom security rules before later security phases, including rate limiting and managed WAF rules.
+
+A terminating Block action stops further rule evaluation for that request.
+
+That is exactly where we want to reject known unwanted paths.
+
+Cloudflare documentation:
+
+https://developers.cloudflare.com/waf/custom-rules/
+
+### Layer 2: Worker-level protection
+
+Cloudflare WAF rules apply to traffic entering through the relevant Cloudflare zone.
+
+A separate `workers.dev` hostname is a different ingress path.
+
+The zone's custom rules do not automatically govern the separate Cloudflare-managed `workers.dev` zone.
+
+Cloudflare does apply Browser Integrity Check to requests arriving through workers.dev, including preview and version URLs. That is useful protection, but it is not equivalent to your own domain's complete custom WAF policy.
+
+For production applications, Cloudflare recommends using a custom domain or Worker route rather than relying on workers.dev.
+
+If direct Worker access is unnecessary, disable it.
+
+If it is required, ensure that essential application-level protections run before the application handler.
+
+Documentation:
+
+https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
+
+### Layer 3: Rate limiting
+
+Blocking WordPress and PHP probes solves one category of traffic.
+
+It does nothing about someone repeatedly invoking your actual application endpoints.
+
+Consider:
+
+```text
+/api/auth/login
+/api/contact
+/api/search
+/api/generate
+/api/checkout
+/api/upload
+```
+
+These endpoints can have real operational costs.
+
+An abusive client might repeatedly invoke an AI generation endpoint, submit authentication attempts, or trigger expensive database operations.
+
+That requires a different control.
+
+### Layer 4: Monitoring
+
+Security rules should be measured.
+
+Do not assume that a rule is working simply because it appears in the dashboard.
+
+You need to distinguish traffic blocked by Cloudflare from traffic that reaches your Worker and is rejected by the application.
+
+## 4. Implement the WAF rules
+
+The first implementation objective is to block WordPress and PHP paths that have no legitimate purpose in your application.
+
+### Rule 1: Block PHP and WordPress paths
+
+For an application that does not serve PHP:
+
+```text
+(
+  lower(http.request.uri.path) contains ".php"
+)
+or
+(
+  lower(http.request.uri.path) contains "/wp-"
+)
+```
+
+This is deliberately simple.
+
+It covers:
+
+```text
+/wp-login.php
+/WP-LOGIN.PHP
+/xmlrpc.php
+/wp-admin/
+/wp-content/
+/wp-includes/
+/index.php
+/info.php
+```
+
+The `lower()` function normalizes capitalization before comparison.
+
+Without it, a case-sensitive comparison could miss a variation such as:
+
+```text
+/WP-LOGIN.PHP
+```
+
+Cloudflare expression documentation:
+
+https://developers.cloudflare.com/ruleset-engine/rules-language/functions/
+
+**Configuration:**
+
+| Setting | Value |
+|---|---|
+| Rule name | Block WordPress and PHP paths |
+| Expression | PHP / WordPress expression above |
+| Action | Block |
+| Enabled | Yes |
+| Position | First, subject to existing rule review |
+
+This rule should only be deployed after confirming that the application does not legitimately serve PHP resources.
+
+Do not blindly apply it to legacy applications or domains that intentionally support PHP.
+
+### Rule 2: Protect sensitive files
+
+The PHP rule does not catch every sensitive-file probe.
+
+For example:
+
+```text
+/.env
+/.git/config
+```
+
+Neither contains `.php` or `/wp-`.
+
+These require separate protection.
+
+A starting expression:
+
+```text
+(
+  lower(http.request.uri.path) eq "/.env"
+)
+or
+(
+  lower(http.request.uri.path) contains "/.env."
+)
+or
+(
+  lower(http.request.uri.path) eq "/.git"
+)
+or
+(
+  lower(http.request.uri.path) starts_with "/.git/"
+)
+or
+(
+  lower(http.request.uri.path) eq "/wp-config.txt"
+)
+or
+(
+  lower(http.request.uri.path) contains "/wp-config."
+)
+```
+
+This is not an exhaustive denylist.
+
+Additional paths may be relevant depending on your deployment architecture:
+
+```text
+/.aws/
+/.aws/
+/config/secrets/
+/backup/
+/backups/
+```
+
+Be careful with generic directory names. Some applications legitimately serve public resources under paths containing words such as `config` or `backup`.
+
+Test your actual application routes before blocking them.
+
+**Important distinction:** The PHP/WordPress expression and the sensitive-file expression are separate policies. Do not expect the first rule to block `/.env` or `/.git/config`.
+
+### Custom-rule limits matter
+
+Cloudflare's current Free plan allows five custom WAF rules per zone.
+
+This is an important constraint when applying a common security baseline across multiple production environments.
+
+The limit applies to the rules in the custom firewall phase, including rules in zone-level custom rulesets.
+
+Before creating another rule, inspect the existing configuration.
+
+Do not assume that a zone has an available rule slot.
+
+Documentation:
+
+https://developers.cloudflare.com/waf/custom-rules/
+
+## 5. Safely deploy security changes across production zones
+
+This is where the implementation process matters as much as the rule itself.
+
+A WAF change can affect production traffic immediately.
+
+The correct approach is to read the existing configuration, establish a baseline, deploy to one canary environment, verify the result, and only then continue.
+
+Do not make simultaneous changes across every production zone.
+
+### Phase 0: Read-only preflight
+
+The first phase should make no changes.
+
+Its purpose is to establish the actual state of every target zone.
+
+For each zone, retrieve the existing custom rules entrypoint:
+
+```http
+GET /zones/{zone_id}/rulesets/phases/http_request_firewall_custom/entrypoint
+```
+
+Record:
+
+- Ruleset ID.
+- Ruleset version.
+- Number of existing rules.
+- Rule IDs.
+- Rule descriptions.
+- Expressions.
+- Actions.
+- Enabled status.
+- Action parameters.
+- Exact rule ordering.
+
+Save the complete response as a rollback artifact.
+
+Do not proceed if the ruleset cannot be read, the response is malformed, or the configuration is missing.
+
+The principle is simple:
+
+**Never change production configuration based on assumptions about its current state.**
+
+### Check whether protection already exists
+
+For each zone, inspect whether the target expression or an equivalent rule already exists.
+
+For example:
+
+```text
+(lower(http.request.uri.path) contains ".php")
+or
+(lower(http.request.uri.path) contains "/wp-")
+```
+
+An equivalent rule may use different expression syntax.
+
+Classify each zone:
+
+| Status | Meaning | Action |
+|---|---|---|
+| Already covered | Equivalent rule is enabled | No change |
+| Disabled | Equivalent rule exists but is disabled | Investigate |
+| Needs deployment | No equivalent protection exists | Prepare deployment |
+| Needs consolidation | Rule limit is reached | Review existing rules |
+| Blocked | Configuration cannot be verified | Stop |
+
+If a zone is already covered but requests continue reaching the application, investigate the actual cause.
+
+Possibilities include:
+
+- The expression does not match all request variants.
+- A different hostname is being accessed.
+- A URL rewrite changes the path before WAF evaluation.
+- The request is entering through another route.
+- The observed response was generated by a different component.
+
+Do not add duplicate rules without understanding the leak.
+
+### Measure the previous seven days
+
+Before deployment, establish a baseline.
+
+Cloudflare's GraphQL Analytics API can group HTTP requests by path and response status.
+
+The relevant dataset is:
+
+```text
+httpRequestsAdaptiveGroups
+```
+
+Useful dimensions include:
+
+```text
+clientRequestPath
+edgeResponseStatus
+```
+
+An illustrative query structure:
+
+```graphql
+query($zone: String!) {
+  viewer {
+    zones(filter: { zoneTag: $zone }) {
+      requests: httpRequestsAdaptiveGroups(
+        limit: 500
+        filter: {
+          datetime_geq: "START_TIME"
+          datetime_leq: "END_TIME"
+          clientRequestPath_like: "%.php"
+        }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions {
+          clientRequestPath
+          edgeResponseStatus
+        }
+      }
+    }
+  }
+}
+```
+
+Run a corresponding query for WordPress paths.
+
+For a complete report, include:
+
+- Total matching requests.
+- Edge-blocked requests.
+- Other response statuses.
+- Worker invocations.
+- Application errors.
+- Gateway timeouts.
+
+Do not simply classify every response other than 403 as a leaked request.
+
+A 403 may originate from Cloudflare or the application. A 404 may be an application response. A 308 may be a redirect generated by a different layer.
+
+Use Security Events, rule identifiers, and Worker logs to determine where the request was handled.
+
+Also, avoid double-counting requests that match both the PHP and WordPress query patterns.
+
+The purpose is to establish an accurate baseline, not just produce a large blocked-request number.
+
+### Check existing rule ordering and skip behavior
+
+The proposed block rule should be positioned before existing rules that could allow the request to bypass the intended protection.
+
+Inspect every existing rule, including:
+
+```json
+{
+  "action": "skip",
+  "action_parameters": {
+    "ruleset": "current"
+  }
+}
+```
+
+This is an illustrative example of a skip configuration.
+
+Cloudflare supports skipping the remaining rules in the current custom ruleset.
+
+A skip rule can therefore prevent a later block rule in that same ruleset from executing.
+
+Other skip configurations can bypass specific security phases or products.
+
+Do not treat all skip actions as equivalent.
+
+Also inspect IP Access Rules and other security features that operate outside the Ruleset Engine.
+
+Cloudflare does not provide an Allow action for modern WAF custom rules. The relevant mechanism is Skip, with explicitly selected scope.
+
+Documentation:
+
+https://developers.cloudflare.com/waf/custom-rules/skip/
+
+https://developers.cloudflare.com/waf/troubleshooting/phase-interactions/
+
+### Check rule capacity
+
+For a Free-plan deployment, verify the five-rule custom WAF limit.
+
+If a zone already has five rules, do not create a sixth.
+
+There are two possible approaches.
+
+**Option A: Consolidate existing rules**
+
+Combine rules only when their conditions and actions can be preserved without changing behavior.
+
+For example, two rules that block mutually compatible path categories may sometimes be combined using `or`.
+
+However, rules with different actions, skip parameters, or execution requirements cannot automatically be merged.
+
+**Option B: Use a different supported API operation**
+
+Cloudflare provides an API operation for adding a single rule to an existing ruleset:
+
+```http
+POST /zones/{zone_id}/rulesets/{ruleset_id}/rules
+```
+
+A rule can then be moved to the beginning using the individual-rule update endpoint:
+
+```http
+PATCH /zones/{zone_id}/rulesets/{ruleset_id}/rules/{rule_id}
+```
+
+With the position parameter:
+
+```json
+{
+  "position": {
+    "before": ""
+  }
+}
+```
+
+Cloudflare documents an empty `before` value as placing the rule first.
+
+This is generally safer than replacing the entire rules array.
+
+If using `PUT`, remember that it replaces the complete rules list.
+
+You must retrieve the current ruleset and include every existing rule you intend to preserve.
+
+Never submit a partial rules array.
+
+Documentation:
+
+- https://developers.cloudflare.com/ruleset-engine/rulesets-api/add-rule/
+- https://developers.cloudflare.com/ruleset-engine/rulesets-api/update-rule/
+- https://developers.cloudflare.com/ruleset-engine/rulesets-api/update/
+
+## 6. Deploy with a canary release
+
+Once the read-only checks are complete, deploy the rule to one production zone.
+
+Do not deploy across all zones simultaneously.
+
+### Step 1: Capture the complete before-state
+
+Save the full ruleset response.
+
+For example:
+
+```json
+{
+  "ruleset_id": "REDACTED",
+  "version": "12",
+  "rules": [
+    {
+      "id": "EXISTING_RULE_ID",
+      "action": "skip",
+      "enabled": true,
+      "expression": "EXISTING_EXPRESSION"
+    }
+  ]
+}
+```
+
+This is illustrative, not a complete Cloudflare API response.
+
+The actual rollback artifact should contain the complete original response and every rule field, including action parameters and ordering.
+
+Store it securely.
+
+### Step 2: Add the new rule
+
+The rule definition:
+
+```json
+{
+  "action": "block",
+  "description": "Block WordPress and PHP paths",
+  "enabled": true,
+  "expression": "(lower(http.request.uri.path) contains \".php\") or (lower(http.request.uri.path) contains \"/wp-\")"
+}
+```
+
+Cloudflare assigns the rule ID.
+
+Do not invent or reuse a rule ID.
+
+If using the POST and PATCH approach, add the rule and then move it to the first position.
+
+If using PUT, include the entire existing rules array unchanged, with the new rule inserted in the intended position.
+
+### Step 3: Read the configuration back
+
+After deployment, retrieve the ruleset again.
+
+Verify:
+
+- The new rule exists.
+- The action is `block`.
+- The rule is enabled.
+- The expression matches the intended policy.
+- The rule is positioned correctly.
+- Every previous rule still exists.
+- Existing rules retain their original behavior and relative order.
+- The rule count is correct.
+
+Never report a successful deployment based only on an API write response.
+
+Read back the configuration and verify the resulting state.
+
+### Step 4: Run smoke tests
+
+Use a generic production hostname:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  https://example.com/wp-login.php
+
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  https://example.com/WP-LOGIN.PHP
+
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  https://example.com/index.php
+```
+
+Expected response:
+
+```text
+403
+```
+
+The second request verifies case-insensitive matching.
+
+Now test a legitimate route:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  https://example.com/
+```
+
+Expected response:
+
+```text
+200
+```
+
+A redirect may also be valid depending on the canonical hostname configuration.
+
+Do not use `/.env` as a success test for the PHP/WordPress rule. That path requires the separate sensitive-file protection described earlier.
+
+If the sensitive-file rule is deployed, test it independently:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  https://example.com/.env
+
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  https://example.com/.git/config
+```
+
+The intended result is an edge-generated block response.
+
+### Step 5: Observe the canary
+
+After smoke testing, monitor the canary environment.
+
+I recommend:
+
+- One hour as an initial technical validation.
+- Twenty-four hours before broad rollout when operationally practical.
+
+Check:
+
+- Blocked PHP/WordPress requests.
+- Remaining 308 responses.
+- Worker invocations.
+- Application 5xx responses.
+- Legitimate page availability.
+- Existing API functionality.
+- Unexpected 403 responses.
+
+A successful canary is not simply an increase in blocked traffic.
+
+It means the intended traffic was blocked and legitimate traffic continued to work.
+
+## 7. Roll out to the remaining zones
+
+Once the canary has been verified, continue one production zone at a time.
+
+For every zone:
+
+1. Retrieve the current ruleset.
+2. Save the complete before-state.
+3. Verify the target expression is absent.
+4. Confirm rule capacity.
+5. Check existing skip rules and actions.
+6. Add the new rule.
+7. Read the ruleset back.
+8. Confirm existing rules remain intact.
+9. Run malicious-path smoke tests.
+10. Run legitimate-route smoke tests.
+11. Verify the results before proceeding.
+
+Do not batch all deployments into a single API operation.
+
+A problem in one zone should not affect the others.
+
+### Manage existing rules carefully
+
+Some zones may already have the desired protection and require no changes.
+
+Others may have a full rule allocation.
+
+Consolidation can be useful, but it should be a separate, explicitly tested operation.
+
+For example, two existing block rules may be combined if their expressions can be represented as a single logical expression without changing the behavior.
+
+However, identical expressions do not automatically mean two rules are interchangeable.
+
+Their actions, parameters, exceptions, and position may differ.
+
+A skip rule that bypasses one security phase is not necessarily equivalent to a skip rule that bypasses several.
+
+The correct procedure is:
+
+- Capture the original configuration.
+- Understand both rules.
+- Prove the new expression is behaviorally equivalent.
+- Test the merged expression.
+- Apply the change.
+- Read back the configuration.
+- Verify the original behavior is preserved.
+
+Do not consolidate production rules just to make the configuration look cleaner.
+
+## 8. Use IP Access Rules for validated scanner infrastructure
+
+WAF path filtering and IP-based blocking solve different problems.
+
+A WAF rule identifies unwanted request characteristics.
+
+An IP Access Rule identifies traffic by source IP, IP range, ASN, or country where supported.
+
+If repeated malicious activity originates from a small number of confirmed sources, IP blocking can provide another layer of protection.
+
+Cloudflare supports IP Access Rules at the account level, allowing a rule to apply to all websites in the account.
+
+These rules are separate from custom WAF rules and do not consume the five-rule custom WAF allocation.
+
+The documented account limit is 50,000 IP Access Rules.
+
+However, Cloudflare recommends using custom rules instead of IP Access Rules for IP-based or geographic filtering where practical.
+
+Documentation:
+
+https://developers.cloudflare.com/waf/tools/ip-access-rules/
+
+### When to block an IP
+
+A source IP should not be blocked simply because it made one suspicious request.
+
+Before blocking, establish:
+
+- The source was responsible for repeated unwanted activity.
+- The activity was not legitimate integration traffic.
+- The IP or network has been observed consistently.
+- The address is not a shared service used by legitimate customers.
+- The proposed block will not interfere with other production services.
+
+For account-wide rules, this review is particularly important.
+
+A block that protects one application could unintentionally affect another.
+
+### Prefer specific IPs over broad network blocks
+
+If an individual IP is confirmed malicious, blocking that IP is generally more precise than blocking an entire network.
+
+A network range may contain many unrelated systems.
+
+Use CIDR ranges only when there is sufficient evidence that the relevant range is dedicated to the malicious activity.
+
+### Do not block an entire ASN without approval
+
+An Autonomous System Number identifies a network operator and can cover a substantial amount of infrastructure.
+
+Cloud providers, hosting providers, and telecommunications networks often host unrelated services.
+
+Blocking an entire ASN because one scanner originated from that network can block legitimate customers and integrations.
+
+Treat ASN-level blocking as a separate security decision requiring additional evidence and approval.
+
+### Maintain an IP blocklist as operational data
+
+If you maintain a scanner IP list, track:
+
+| Field | Purpose |
+|---|---|
+| IP or CIDR | Exact source being blocked |
+| First observed | Initial detection |
+| Last observed | Most recent activity |
+| Evidence | Relevant requests or security events |
+| Confidence | Why the source is considered malicious |
+| Scope | Single zone or all websites |
+| Expiration | When the block should be reviewed |
+| Owner | Who approved the decision |
+
+Do not publish live infrastructure indicators or internal blocklists in public documentation.
+
+Treat them as operational security data.
+
+Review the list periodically. Scanner infrastructure changes, IP addresses are reassigned, and old indicators become unreliable.
+
+## 9. Protect legitimate API endpoints
+
+Blocking WordPress and PHP probes solves one category of unwanted traffic.
+
+It does not protect your actual application endpoints.
+
+Consider:
+
+```text
+/api/auth/login
+/api/contact
+/api/search
+/api/generate
+/api/checkout
+/api/upload
+```
+
+These endpoints can have real operational costs.
+
+A sensible rate-limiting strategy should distinguish between them.
+
+| Endpoint | Main risk | Recommended control |
+|---|---|---|
+| Authentication | Credential stuffing | Authentication-specific throttling |
+| Contact forms | Spam | Rate limiting and validation |
+| Search | Excessive queries | Throttling and caching |
+| AI generation | Model usage costs | User quotas and concurrency limits |
+| Uploads | Storage abuse | File-size limits and authentication |
+| Checkout | Workflow abuse | Authentication and server-side validation |
+
+A starting rate limit of 20 requests per 10 seconds per IP might be appropriate for a particular endpoint, but it is not a universal production threshold.
+
+A single IP can represent an entire office, university, mobile carrier, or corporate network.
+
+Measure legitimate traffic first.
+
+For AI applications, the distinction is especially important.
+
+A request that costs very little in Worker CPU may trigger an external model invocation that costs substantially more.
+
+Cloudflare rate limiting is one layer. Application-level quotas and authenticated usage controls should enforce the actual business limits.
+
+Documentation:
+
+https://developers.cloudflare.com/waf/rate-limiting-rules/
+
+https://developers.cloudflare.com/waf/rate-limiting-rules/best-practices/
+
+## 10. Build a reusable Worker security guard
+
+Cloudflare WAF should be the primary control.
+
+However, applications may have multiple entry points, including custom domains, workers.dev hostnames, previews, and deployment URLs.
+
+Where direct Worker access is required, consider an application-level guard.
+
+The following is an illustrative TypeScript implementation:
+
+```typescript
+import openNextHandler from "../.open-next/worker.js";
+
+const BLOCKED_PREFIXES = [
+  "/.git",
+  "/wp-",
+  "/wp/",
+];
+
+function shouldBlock(pathname: string): boolean {
+  const path = pathname.toLowerCase();
+
+  return (
+    path.includes(".php") ||
+    path === "/.env" ||
+    path.startsWith("/.env.") ||
+    BLOCKED_PREFIXES.some((prefix) =>
+      path === prefix || path.startsWith(prefix)
+    )
+  );
+}
+
+export default {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx: ExecutionContext
+  ) {
+    const url = new URL(request.url);
+
+    if (shouldBlock(url.pathname)) {
+      return new Response("Not Found", {
+        status: 404,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      });
+    }
+
+    return openNextHandler.fetch(request, env, ctx);
+  },
+};
+```
+
+This is a reference implementation, not a drop-in replacement for every OpenNext deployment.
+
+Before implementing it:
+
+- Confirm the actual OpenNext entrypoint.
+- Verify the installed OpenNext version.
+- Preserve existing environment bindings.
+- Preserve scheduled and queue handlers if present.
+- Preserve the existing Worker export structure.
+- Test production and preview builds.
+- Confirm the wrapper is executed before the application handler.
+
+Do not edit generated OpenNext artifacts directly.
+
+A generated Worker should remain generated by the build process.
+
+The important architectural principle is that the guard runs before the application handler.
+
+If the application is only reachable through a properly configured custom domain, the WAF may already provide the required path protection. Avoid duplicating unnecessary code.
+
+## 11. Verify the results with actual production data
+
+A security implementation is incomplete until it has been tested.
+
+The first objective is to verify that unwanted requests are rejected before they invoke the application.
+
+### Test the WAF
+
+Representative requests:
+
+```bash
+curl -I https://example.com/wp-login.php
+
+curl -I https://example.com/xmlrpc.php
+
+curl -I https://example.com/index.php
+
+curl -I https://example.com/WP-LOGIN.PHP
+```
+
+Expected:
+
+```text
+HTTP/2 403
+```
+
+The exact response depends on the Cloudflare configuration.
+
+A blocked request should not receive an application-generated redirect or reach the Next.js rendering path.
+
+Test sensitive files separately:
+
+```bash
+curl -I https://example.com/.env
+
+curl -I https://example.com/.git/config
+```
+
+### Test legitimate application routes
+
+```bash
+curl -I https://example.com/
+
+curl -I https://example.com/about/
+
+curl -I https://example.com/robots.txt
+
+curl -I https://example.com/sitemap.xml
+
+curl -I https://example.com/api/health
+```
+
+Replace these with actual routes from your application.
+
+A security rule that blocks malicious traffic but breaks your application is not a successful implementation.
+
+### Test direct Worker access
+
+If workers.dev remains enabled:
+
+```bash
+curl -I \
+  https://your-worker.your-account.workers.dev/wp-login.php
+```
+
+If a Worker guard is implemented, the expected application response is:
+
+```text
+HTTP/2 404
+```
+
+If the workers.dev route is disabled, verify that the hostname no longer serves the application.
+
+Also review preview and deployment URLs.
+
+### Verify Worker logs
+
+After deployment, inspect Worker logs and application errors.
+
+You want to confirm that the same malicious paths are no longer appearing as Next.js application requests.
+
+A Cloudflare WAF block and a Worker-generated 404 are different events.
+
+Keep those distinctions visible in monitoring.
+
+## 12. Rollback is part of the deployment
+
+Every production security change should have an explicit rollback procedure.
+
+Do not treat rollback as something to figure out after a deployment fails.
+
+Before changing a ruleset, save the complete original configuration.
+
+For any zone, rollback should restore the exact original rules array.
+
+If using the Rulesets API:
+
+```http
+PUT /zones/{zone_id}/rulesets/phases/http_request_firewall_custom/entrypoint
+```
+
+The body must contain the original complete rules array.
+
+This is another reason to preserve the full before-state.
+
+### Rollback triggers
+
+Immediately investigate and roll back when:
+
+- An existing rule disappears.
+- The resulting rule count is incorrect.
+- The production homepage unexpectedly returns 403.
+- Legitimate application routes become blocked.
+- Legitimate traffic experiences new 5xx errors attributable to the change.
+- The new rule does not behave as expected.
+- The deployed configuration differs from the approved configuration.
+
+After rollback:
+
+1. Read the ruleset again.
+2. Confirm the original rules are restored.
+3. Verify the rule count and order.
+4. Test the production homepage.
+5. Test affected application routes.
+6. Confirm that the application is healthy.
+
+Never report rollback as complete until the restored state has been read back.
+
+## 13. Measure the operational impact
+
+The original seven-day analysis provides a useful baseline.
+
+The most important outcome is not simply an increase in blocked requests.
+
+It is a reduction in unwanted requests that reach the application.
+
+### Metrics to track
+
+| Metric | What it tells you |
+|---|---|
+| WAF blocked requests | How much unwanted traffic is rejected |
+| Worker invocations | Whether fewer requests reach the Worker |
+| Application 404s on known attack paths | Whether invalid requests still reach Next.js |
+| 500 errors | Whether unexpected application failures are decreasing |
+| 504 responses | Whether gateway timeouts are decreasing |
+| Worker CPU time | Whether application processing is decreasing |
+| API requests by endpoint | Where abusive traffic is concentrated |
+| Cache hit ratio | Whether normal caching behavior is improving |
+| Verified crawler traffic | Whether genuine search-engine traffic remains healthy |
+
+One important distinction: WAF-blocked requests and Worker invocations are not interchangeable metrics.
+
+Cloudflare security analytics can show traffic that never reached your Worker.
+
+Your Worker observability should show application executions.
+
+Measure them separately.
+
+### Final verification report
+
+After deployment, compare the original seven-day baseline with the post-deployment results.
+
+A useful report:
+
+| Metric | Before | After |
+|---|---:|---:|
+| Requests to PHP/WordPress paths | Baseline | Measured |
+| Edge-blocked requests | Baseline | Measured |
+| Requests reaching Worker | Baseline | Measured |
+| 308 responses on targeted paths | Baseline | Measured |
+| 504 responses on targeted paths | Baseline | Measured |
+| 5xx on legitimate routes | Baseline | Measured |
+| Worker CPU consumption | Baseline | Measured |
+
+The desired outcome:
+
+- Known PHP/WordPress probes are blocked at the edge.
+- 308 responses on those paths fall to zero.
+- 504 responses on those paths fall to zero.
+- Worker invocations from those requests decrease.
+- Legitimate application routes remain functional.
+- No new application errors are introduced.
+
+A zero count should be verified against the same request population and observation period, not inferred from a single smoke test.
+
+### Understand the actual cost
+
+Cloudflare Workers Free currently includes:
+
+- 100,000 incoming requests per day.
+- 10 ms CPU time per invocation.
+- 128 MB memory.
+
+Paid Workers have a different pricing model, with included monthly request and CPU allowances.
+
+A request blocked at Cloudflare's edge should not invoke the Worker.
+
+That is the operational advantage.
+
+Do not assume that every blocked request translates directly into an equivalent financial saving. The value depends on the plan, execution behavior, and what the request would otherwise have triggered.
+
+The benefits are broader than billing:
+
+- Less unnecessary application processing.
+- Fewer invalid requests in application logs.
+- Less exposure to vulnerable code paths.
+- Cleaner operational metrics.
+- More predictable capacity.
+- Better visibility into legitimate customer traffic.
+
+Documentation:
+
+https://developers.cloudflare.com/workers/platform/pricing/
+
+https://developers.cloudflare.com/workers/platform/limits/
+
+## 14. Do not confuse scanners with search engines
+
+Automated traffic sometimes pretends to be a legitimate crawler.
+
+A request containing:
+
+```text
+User-Agent: Googlebot
+```
+
+does not prove that it originated from Google.
+
+User-Agent headers are easy to spoof.
+
+If you want to distinguish genuine Googlebot traffic, verify the source using Google's published crawler verification procedures.
+
+Documentation:
+
+https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot
+
+Do not block traffic solely because it looks automated.
+
+Search crawlers, uptime monitors, integrations, API clients, and AI-related crawlers can all generate legitimate automated requests.
+
+Use verified bot signals where available.
+
+Also, do not assume scanner activity directly consumes your Google crawl budget. The primary concerns are infrastructure load, analytics quality, and application exposure.
+
+## 15. Turn the security policy into repeatable infrastructure
+
+The final step is to stop treating security configuration as a collection of manual dashboard changes.
+
+A consistent security baseline should be managed like application infrastructure.
+
+I recommend maintaining a version-controlled configuration containing:
+
+- Approved WAF expressions.
+- Rule descriptions and intended actions.
+- Application-specific exceptions.
+- Existing rule dependencies.
+- Expected rule ordering.
+- Worker-level guard configuration, where required.
+- Rate-limiting policies.
+- IP-blocking procedures.
+- Smoke tests.
+- Rollback artifacts.
+- Deployment verification results.
+
+For larger deployments, Cloudflare's API and Terraform provide ways to manage configuration programmatically.
+
+A reusable configuration might look like this:
+
+```text
+security/
+├── policies/
+│   ├── php-wordpress.json
+│   ├── sensitive-files.json
+│   ├── api-rate-limits.json
+│   └── ip-blocking-policy.md
+│
+├── workers/
+│   └── request-guard.ts
+│
+├── scripts/
+│   ├── inspect-rulesets.ts
+│   ├── deploy-rule.ts
+│   ├── verify-deployment.ts
+│   └── rollback.ts
+│
+├── tests/
+│   ├── blocked-paths.ts
+│   ├── legitimate-routes.ts
+│   └── ruleset-integrity.ts
+│
+└── README.md
+```
+
+This is a suggested repository structure, not a requirement to introduce another tool or deployment dependency.
+
+The objective is consistency.
+
+When a new application is deployed, it should inherit the appropriate security baseline rather than starting with an empty WAF configuration.
+
+### Automate the verification process
+
+A deployment script should:
+
+1. Retrieve the existing ruleset.
+2. Save the before-state.
+3. Validate rule capacity.
+4. Check for an existing equivalent rule.
+5. Verify required permissions.
+6. Add or update the rule.
+7. Read back the resulting ruleset.
+8. Compare the existing rules against the before-state.
+9. Run smoke tests.
+10. Produce a deployment report.
+
+For production, I would also require an explicit approval gate between the read-only preflight and the first write operation.
+
+Automation should make the process safer, not remove the opportunity to catch an incorrect assumption.
+
+## 16. Final recommendations
+
+The original traffic analysis identified a real operational problem: too many requests targeting nonexistent PHP and WordPress resources were reaching applications that had no reason to process them.
+
+The solution is not complicated, but it needs to be implemented correctly.
+
+My recommendations:
+
+1. **Make edge filtering the default.** Reject known malicious request patterns before they reach the Worker.
+2. **Separate security policies by application architecture.** Do not assume every domain has identical legitimate routes.
+3. **Protect sensitive files explicitly.** Blocking PHP does not protect `.env` or `.git`.
+4. **Inspect existing WAF configuration first.** Never overwrite production rulesets based on assumed state.
+5. **Respect Cloudflare's rule limits.** Consolidate only when behavioral equivalence has been established.
+6. **Use a canary deployment.** Deploy to one environment, verify, and proceed incrementally.
+7. **Protect direct Worker access.** Disable unnecessary public entry points and use application guards where appropriate.
+8. **Use IP blocking selectively.** Validate individual sources and avoid broad ASN blocks.
+9. **Rate-limit expensive endpoints.** Pay particular attention to authentication, uploads, AI generation, and other costly operations.
+10. **Make rollback immediate and testable.** Preserve the complete before-state and verify every restoration.
+11. **Automate the baseline.** Keep security configuration version-controlled and repeatable.
+12. **Measure the results.** Track edge blocks separately from Worker invocations and application errors.
+
+The larger principle is straightforward:
+
+**Every request that reaches your application should have a reason to be there.**
+
+Do not spend application resources discovering that a request was never legitimate in the first place.
+
+Move that decision to the edge.
+
+## References and technical documentation
+
+### Cloudflare WAF and Rulesets
+
+- [Cloudflare Custom Rules](https://developers.cloudflare.com/waf/custom-rules/)
+- [Rules Language Functions](https://developers.cloudflare.com/ruleset-engine/rules-language/functions/)
+- [Security Features Interoperability](https://developers.cloudflare.com/waf/feature-interoperability/)
+- [Custom Rules Skip Action](https://developers.cloudflare.com/waf/custom-rules/skip/)
+- [Ruleset API: Add a Rule](https://developers.cloudflare.com/ruleset-engine/rulesets-api/add-rule/)
+- [Ruleset API: Update a Rule](https://developers.cloudflare.com/ruleset-engine/rulesets-api/update-rule/)
+- [Ruleset API: Update a Ruleset](https://developers.cloudflare.com/ruleset-engine/rulesets-api/update/)
+
+### Cloudflare Workers
+
+- [Workers Routing](https://developers.cloudflare.com/workers/configuration/routing/)
+- [workers.dev Configuration](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+- [Workers Limits](https://developers.cloudflare.com/workers/platform/limits/)
+- [Workers Pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+
+### Rate Limiting and IP Security
+
+- [Rate Limiting Rules](https://developers.cloudflare.com/waf/rate-limiting-rules/)
+- [Rate Limiting Best Practices](https://developers.cloudflare.com/waf/rate-limiting-rules/best-practices/)
+- [IP Access Rules](https://developers.cloudflare.com/waf/tools/ip-access-rules/)
+
+### Next.js and Search
+
+- [Next.js trailingSlash Configuration](https://nextjs.org/docs/app/api-reference/config/next-config-js/trailingSlash)
+- [Googlebot Verification](https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot)
+
+*Technical note: Cloudflare product limits and behavior can change. Verify current plan entitlements and API behavior before applying production changes. Traffic measurements in this article are from an anonymized production analysis. No application names, account identifiers, domains, or internal network indicators are included.*
