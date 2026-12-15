@@ -3119,4 +3119,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "signs color field constellation 48995273",
     format: "avif",
   },
+  {
+    id: "2026-11-02-lattice-architectural-abstraction-hexagonal-62583249",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-02-lattice-architectural-abstraction-hexagonal-62583249.avif",
+    firstSeen: "2026-11-02",
+    descriptor: "lattice architectural abstraction hexagonal 62583249",
+    format: "avif",
+  },
+  {
+    id: "2026-11-02-cellular-kinetic-geometry-forms-28481486",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-02-cellular-kinetic-geometry-forms-28481486.avif",
+    firstSeen: "2026-11-02",
+    descriptor: "cellular kinetic geometry forms 28481486",
+    format: "avif",
+  },
+  {
+    id: "2026-11-02-mass-kinetic-geometry-black-square-95526261",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-02-mass-kinetic-geometry-black-square-95526261.avif",
+    firstSeen: "2026-11-02",
+    descriptor: "mass kinetic geometry black square 95526261",
+    format: "avif",
+  },
 ];
