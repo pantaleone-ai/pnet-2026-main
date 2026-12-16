@@ -3167,4 +3167,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "sparingly surreal minimalism fragmented circles 89859778",
     format: "avif",
   },
+  {
+    id: "2026-11-03-cropped-material-study-spiral-glyphs-19439281",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-03-cropped-material-study-spiral-glyphs-19439281.avif",
+    firstSeen: "2026-11-03",
+    descriptor: "cropped material study spiral glyphs 19439281",
+    format: "avif",
+  },
+  {
+    id: "2026-11-03-membrane-atmospheric-abstraction-overlapping-rings-82308741",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-03-membrane-atmospheric-abstraction-overlapping-rings-82308741.avif",
+    firstSeen: "2026-11-03",
+    descriptor: "membrane atmospheric abstraction overlapping rings 82308741",
+    format: "avif",
+  },
+  {
+    id: "2026-11-03-ceramic-spatial-abstraction-asymmetric-planes-96122822",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-03-ceramic-spatial-abstraction-asymmetric-planes-96122822.avif",
+    firstSeen: "2026-11-03",
+    descriptor: "ceramic spatial abstraction asymmetric planes 96122822",
+    format: "avif",
+  },
 ];
