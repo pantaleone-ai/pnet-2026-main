@@ -3143,4 +3143,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "mass kinetic geometry black square 95526261",
     format: "avif",
   },
+  {
+    id: "2026-11-02-acrylic-geometric-abstraction-concentric-squares-22361177",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-02-acrylic-geometric-abstraction-concentric-squares-22361177.avif",
+    firstSeen: "2026-11-02",
+    descriptor: "acrylic geometric abstraction concentric squares 22361177",
+    format: "avif",
+  },
+  {
+    id: "2026-11-02-organized-organic-abstraction-branching-filaments-39660300",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-02-organized-organic-abstraction-branching-filaments-39660300.avif",
+    firstSeen: "2026-11-02",
+    descriptor: "organized organic abstraction branching filaments 39660300",
+    format: "avif",
+  },
+  {
+    id: "2026-11-02-sparingly-surreal-minimalism-fragmented-circles-89859778",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-02-sparingly-surreal-minimalism-fragmented-circles-89859778.avif",
+    firstSeen: "2026-11-02",
+    descriptor: "sparingly surreal minimalism fragmented circles 89859778",
+    format: "avif",
+  },
 ];
