@@ -3191,4 +3191,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "ceramic spatial abstraction asymmetric planes 96122822",
     format: "avif",
   },
+  {
+    id: "2026-11-03-surface-brutalist-abstraction-parallel-bands-92185208",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-03-surface-brutalist-abstraction-parallel-bands-92185208.avif",
+    firstSeen: "2026-11-03",
+    descriptor: "surface brutalist abstraction parallel bands 92185208",
+    format: "avif",
+  },
+  {
+    id: "2026-11-03-quads-surreal-minimalism-offset-34611462",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-03-quads-surreal-minimalism-offset-34611462.avif",
+    firstSeen: "2026-11-03",
+    descriptor: "quads surreal minimalism offset 34611462",
+    format: "avif",
+  },
+  {
+    id: "2026-11-03-cutting-sculptural-abstraction-prismatic-discs-65095500",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-03-cutting-sculptural-abstraction-prismatic-discs-65095500.avif",
+    firstSeen: "2026-11-03",
+    descriptor: "cutting sculptural abstraction prismatic discs 65095500",
+    format: "avif",
+  },
 ];
