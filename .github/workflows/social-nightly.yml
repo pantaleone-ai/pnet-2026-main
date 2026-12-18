@@ -31,6 +31,7 @@ permissions:
   issues: write
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   nightly:
@@ -75,7 +76,12 @@ jobs:
             git config user.email "mdptrading@gmail.com"
             git add config/social-growth/syn-catalog.ts
             git commit -m "chore(social): nightly catalog sync $(date -u +%F)" || echo "catalog commit skipped (nothing to commit)"
-            git push origin HEAD:main || echo "catalog push skipped (will retry next run)"
+            if git push origin HEAD:main; then
+              # GITHUB_TOKEN pushes do not trigger push workflows.
+              gh workflow run cf-deploy.yml --ref main -f promote=true || echo "deploy dispatch skipped"
+            else
+              echo "catalog push skipped (will retry next run)"
+            fi
           fi
       - name: Respin — fresh spin on rested catalog art + recipes (1/site)
         env:

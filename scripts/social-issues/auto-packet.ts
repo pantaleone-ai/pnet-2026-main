@@ -71,6 +71,20 @@ async function urlLive(url: string): Promise<boolean> {
   }
 }
 
+function dispatchDeploy(): void {
+  // GITHUB_TOKEN pushes/merges do not trigger the push event, so dispatch
+  // cf-deploy explicitly before polling the live card URLs.
+  sh("gh", [
+    "workflow",
+    "run",
+    "cf-deploy.yml",
+    "--ref",
+    "main",
+    "-f",
+    "promote=true",
+  ]);
+}
+
 async function main(): Promise<void> {
   const issueArg = arg("--issue");
   const dryRun = process.argv.includes("--dry-run");
@@ -574,6 +588,16 @@ async function main(): Promise<void> {
         `Auto-packet stopped: packet merge did not verify (PR ${prUrl}). Inspect the evidence comment and re-add \`publish:approved\`.`,
       );
     }
+  }
+
+  try {
+    dispatchDeploy();
+    console.log("deploy-dispatched");
+  } catch (e) {
+    fail(
+      issueArg,
+      `Auto-packet stopped: cf-deploy dispatch failed (${e instanceof Error ? e.message.split("\n")[0] : String(e)}). Packet landed; run cf-deploy manually and re-add \`publish:approved\`.`,
+    );
   }
 
   // Images must be publicly reachable before the publish step runs.
