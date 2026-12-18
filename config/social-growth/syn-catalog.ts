@@ -3215,4 +3215,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "cutting sculptural abstraction prismatic discs 65095500",
     format: "avif",
   },
+  {
+    id: "2026-11-04-crystal-cascade-biomorphic-abstraction-cellular-forms-23006907",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-04-crystal-cascade-biomorphic-abstraction-cellular-forms-23006907.avif",
+    firstSeen: "2026-11-04",
+    descriptor: "crystal cascade biomorphic abstraction cellular forms 23006907",
+    format: "avif",
+  },
+  {
+    id: "2026-11-04-resin-monochromatic-study-staircase-cascade-64644541",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-04-resin-monochromatic-study-staircase-cascade-64644541.avif",
+    firstSeen: "2026-11-04",
+    descriptor: "resin monochromatic study staircase cascade 64644541",
+    format: "avif",
+  },
+  {
+    id: "2026-11-04-copper-cascade-geometric-abstraction-nested-rectangles-65751934",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-04-copper-cascade-geometric-abstraction-nested-rectangles-65751934.avif",
+    firstSeen: "2026-11-04",
+    descriptor: "copper cascade geometric abstraction nested rectangles 65751934",
+    format: "avif",
+  },
 ];
