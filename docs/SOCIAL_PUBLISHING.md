@@ -49,6 +49,9 @@ drives it to live, no manual steps:
   opens + merges the packet PR, flips to `status:packet-ready`, verifies image
   URLs, then re-adds `publish:approved` so publishing fires. Nothing publishes
   inside auto-packet; every stop path removes the trigger label (no loops).
+  Because `GITHUB_TOKEN` pushes do not trigger `push` workflows, auto-packet
+  and the nightly catalog commit explicitly dispatch `cf-deploy.yml` (promote)
+  before polling the live card URLs.
 - Unprocessable approvals (closed, already published, non-IG/FB channels,
   unnamed/missing art) get an explanatory comment and the label removed.
 
