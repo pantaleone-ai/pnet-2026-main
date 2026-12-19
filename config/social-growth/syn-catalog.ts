@@ -3239,4 +3239,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "copper cascade geometric abstraction nested rectangles 65751934",
     format: "avif",
   },
+  {
+    id: "2026-11-04-separates-light-and-shadow-study-hexagonal-lattice-40884184",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-04-separates-light-and-shadow-study-hexagonal-lattice-40884184.avif",
+    firstSeen: "2026-11-04",
+    descriptor: "separates light and shadow study hexagonal lattice 40884184",
+    format: "avif",
+  },
+  {
+    id: "2026-11-04-pools-monochromatic-study-soak-stain-37283564",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-04-pools-monochromatic-study-soak-stain-37283564.avif",
+    firstSeen: "2026-11-04",
+    descriptor: "pools monochromatic study soak stain 37283564",
+    format: "avif",
+  },
+  {
+    id: "2026-11-04-friction-geometric-abstraction-vaulted-arches-49125013",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-04-friction-geometric-abstraction-vaulted-arches-49125013.avif",
+    firstSeen: "2026-11-04",
+    descriptor: "friction geometric abstraction vaulted arches 49125013",
+    format: "avif",
+  },
 ];
