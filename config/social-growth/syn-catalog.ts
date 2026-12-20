@@ -3263,4 +3263,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "friction geometric abstraction vaulted arches 49125013",
     format: "avif",
   },
+  {
+    id: "2026-11-05-distinct-spatial-abstraction-drip-lattice-37541179",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-05-distinct-spatial-abstraction-drip-lattice-37541179.avif",
+    firstSeen: "2026-11-05",
+    descriptor: "distinct spatial abstraction drip lattice 37541179",
+    format: "avif",
+  },
+  {
+    id: "2026-11-05-restrained-kinetic-geometry-single-zip-line-83394012",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-05-restrained-kinetic-geometry-single-zip-line-83394012.avif",
+    firstSeen: "2026-11-05",
+    descriptor: "restrained kinetic geometry single zip line 83394012",
+    format: "avif",
+  },
+  {
+    id: "2026-11-05-dusty-rose-facade-conceptual-minimalism-grid-2002129",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-05-dusty-rose-facade-conceptual-minimalism-grid-2002129.avif",
+    firstSeen: "2026-11-05",
+    descriptor: "dusty rose facade conceptual minimalism grid 2002129",
+    format: "avif",
+  },
 ];
