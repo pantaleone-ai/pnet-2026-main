@@ -1,0 +1,396 @@
+---
+title: "Building an Agentic Music Production System with Ableton Live"
+description: "How we built a local-first AI music production system around Ableton Live, using OpenCode, MCP, audio analysis, specialist agents, creative experimentation, and evidence-based production workflows."
+image: "https://img.pantaleone.net/blog-images/agentic-music-production-hero-banner.jpg"
+imageAlt: "Agentic music production system built around Ableton Live"
+created: "2026-12-20"
+date: "2026-12-20"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Engineering"
+tags:
+  - Agentic AI
+  - Music Production
+  - Ableton Live
+  - OpenCode
+  - MCP
+  - Audio Engineering
+  - DSP
+  - AI Agents
+  - Automation
+pillar: "ai-engineering"
+cluster: "ai-infrastructure"
+intent: "technical"
+status: "published"
+seo:
+  - agentic music production
+  - Ableton Live MCP
+  - AI music production system
+  - Ableton Live AI agent
+  - local audio analysis
+  - audio production workflow
+  - specialist AI agents
+  - evidence-based mixing
+---
+
+## Production is a sequence of decisions
+
+Most AI music tools start with a prompt and end with an audio file. That workflow skips most of what production involves.
+
+Professional music production is a chain of interconnected decisions: composition, sound design, arrangement, mixing, mastering, listening, evaluation, and revision.
+
+Each decision affects the next. A bass sound changes how the kick should be mixed. An arrangement changes the energy requirements of the mix. A mastering decision can expose problems that were less obvious earlier.
+
+We built an agentic production environment around Ableton Live and OpenCode that can participate in this process. It combines direct DAW control, knowledge of the installed plugins, local audio analysis, specialist agents, structured production state, and controlled creative experimentation.
+
+It runs locally by design. Audio, MIDI, projects, and plugins stay on the machine. The system uses an MCP bridge to communicate with Ableton Live and gives OpenCode a set of production tools and workflows.
+
+The goal is a capable technical collaborator for the producer: one that can execute, evaluate, experiment, and improve work without losing sight of the creative objective.
+
+## Controlling a DAW is not enough
+
+The initial version focused on controlling Ableton Live through an MCP server.
+
+An agent could inspect a session, create tracks and clips, add MIDI notes, load instruments and effects, inspect device parameters, and make changes to the project.
+
+That solved an important problem: giving an AI agent a structured interface to a professional DAW.
+
+But controlling a DAW is not the same as producing music.
+
+An agent can create a MIDI clip, load a synthesizer, and configure an effects chain. It can follow instructions and verify that the expected devices exist. It still needs to understand whether the result is musically useful.
+
+A production system needs more than tools. It needs context, measurement, judgment, memory, and a way to learn from the results of its decisions.
+
+We expanded the architecture around those requirements. The system now has five connected capabilities:
+
+1. **Ableton control:** A local MCP bridge for session, track, clip, MIDI, device, and plugin operations.
+2. **Production knowledge:** A producer skill, technical references, plugin inventory, and sound-design guidance.
+3. **Audio intelligence:** Local analysis of rendered audio, musical estimates, reference comparisons, and evaluation profiles.
+4. **Production direction:** Persistent production state, specialist agents, checkpoints, and approval-gated decisions.
+5. **Creative experimentation:** Structured musical variations, evaluation criteria, and a knowledge store for production techniques.
+
+These components work together rather than operating as separate AI utilities.
+
+## The architecture
+
+The system uses OpenCode as the agent runtime, Ableton Live as the production environment, and a local Python-based intelligence layer for audio and production analysis.
+
+```mermaid
+flowchart TD
+    U["Producer / Creative Brief"] --> O["OpenCode"]
+    O --> S["Producer Skill and Workflows"]
+    S --> D["Production Director"]
+    D --> A["Specialist Agents"]
+    D --> M["Production State and Knowledge"]
+    D --> MCP["Ableton MCP Bridge"]
+    MCP --> L["Ableton Live"]
+    L --> R["Rendered Audio"]
+    R --> E["Local Audio Intelligence"]
+    E --> D
+    D --> X["Evaluate, Refine, Approve"]
+    X --> MCP
+```
+
+The production director coordinates the workflow while the other components keep distinct responsibilities. The audio engine measures and analyzes. The production system tracks objectives and decisions. The specialist agents handle specific disciplines. The MCP bridge executes supported operations in Ableton.
+
+This separation makes the system easier to test and extend. It also prevents the agent from treating every production problem as a generic prompt-engineering exercise.
+
+### 1. Ableton Live as the production environment
+
+Ableton remains the actual production environment. We are not trying to recreate its interface or build another DAW.
+
+The MCP bridge exposes 48 tools through one local OpenCode connection. It supports session inspection, transport, tracks, clips, MIDI notes, instruments, effects, plugin discovery, parameter inspection, and other operations exposed through Live's Object Model.
+
+The bridge supports two Live versions:
+
+- Live 12.1.5 as the stable baseline.
+- Live 13 Beta through a separate local connection.
+
+Each instance has an explicit target. If both versions are available and no target has been selected, the bridge refuses to guess. This avoids making changes to the wrong project.
+
+The bridge also follows a read-before-write approach:
+
+- Inspect the current session.
+- Identify the intended tracks and devices.
+- Make a specific change.
+- Read the resulting state.
+- Report what changed.
+
+An agent should not claim that an operation succeeded because an MCP request returned. It reads the session back and reports the resulting state.
+
+There are still boundaries. Saving and exporting Live Sets, creating certain routing structures, and some plugin and automation operations require manual interaction with Live. The system identifies those steps rather than pretending they are automated.
+
+### 2. Giving the agent a producer's knowledge
+
+A general-purpose model does not automatically understand a particular production environment. It needs to know which plugins are installed, which versions should be used, how they behave, and which combinations make sense for a particular task.
+
+The producer skill provides that context. It includes:
+
+- A machine-readable inventory of installed AU, VST3, and VST plugins.
+- Plugin role mappings and version-selection rules.
+- Signal-chain recommendations.
+- Sound-design and mixing references.
+- Official documentation indexes.
+- Live 13 compatibility notes.
+- Production-specific workflows.
+
+The plugin inventory is particularly useful. Instead of recommending a plugin that may not exist on the system, the agent selects from the installed plugins. It can distinguish current versions from legacy duplicates and identify the preferred plugin format.
+
+The skill also contains production rules. For example, a bass design brief should not automatically produce an initialized saw wave with a static filter and a conventional effects chain. The system encourages movement, velocity variation, modulation, contrasting layers, and deliberate sound-design choices.
+
+The point is variation, not novelty for its own sake. The skill exists to avoid producing the same predictable result every time.
+
+## Adding audio intelligence
+
+Audio intelligence was the biggest architectural change. Previously, the system could inspect the Ableton session but had limited ability to evaluate the actual audio.
+
+The new `audio-engine/` component provides a local analysis layer. It operates on audio files and produces structured results that can be used by the production workflows.
+
+The engine uses established audio-processing libraries, including NumPy, SciPy, SoundFile, pyloudnorm, and librosa.
+
+### Technical analysis
+
+The analysis engine measures characteristics such as:
+
+| Area      | Measurements                                                          |
+| --------- | --------------------------------------------------------------------- |
+| Loudness  | Integrated, momentary and short-term LUFS; loudness range             |
+| Peaks     | Sample peak and an explicitly labelled oversampled true-peak estimate |
+| Dynamics  | RMS and crest factor                                                  |
+| Integrity | Clipping, silence and internal gaps                                   |
+| Spectrum  | Spectral bands, centroid and flatness                                 |
+| Stereo    | Correlation, width and mono fold-down loss                            |
+| Low end   | Correlation below 120 Hz                                              |
+
+These measurements provide objective information about a mix. They can identify problems that deserve attention, but they do not automatically determine whether a production sounds good.
+
+A high crest factor is not inherently better than a low one. A wide stereo image is not always desirable. A particular loudness value does not make a track commercially ready.
+
+Measurements need context.
+
+### Musical analysis
+
+The engine also produces musical estimates:
+
+- BPM.
+- Key.
+- Onset rate.
+- Harmonic-to-percussive ratio.
+- Low-confidence energy sections.
+
+Each estimate includes its method and confidence. Audio analysis is probabilistic. A key estimate is not a final musical fact, and a BPM detector can misinterpret half-time or double-time material.
+
+The system also flags what it cannot reliably determine. Vocal intelligibility and the balance of reverb and delay are not reported as measured facts when the engine cannot support those conclusions.
+
+### Reference-track analysis
+
+The `/ableton-reference` workflow compares a target production with a reference audio file. It creates production profiles and reports measurement-based differences.
+
+The purpose is to understand production characteristics, not reproduce another artist's composition. A reference can help establish a direction for tonal balance, dynamics, stereo presentation, or energy. It should inform an original production rather than dictate its musical identity.
+
+### AI-assisted listening
+
+The audio engine uses an evaluator abstraction. The default `HeuristicEvaluator` provides deterministic local observations. An optional OpenAI-compatible evaluator can be configured when additional model-based analysis is wanted.
+
+External model access is not enabled by default. A descriptive audio model is not a mixing engineer. Model observations are evidence with a stated basis and confidence, not production decisions.
+
+## A production director instead of one oversized agent
+
+The next major change was introducing a persistent production workflow. A single agent can handle many tasks, but complex production work benefits from distinct responsibilities and explicit handoffs.
+
+The system defines nine specialist subagents:
+
+| Specialist           | Responsibility                                                  |
+| -------------------- | --------------------------------------------------------------- |
+| Creative Director    | Interprets the brief and establishes the creative direction     |
+| Composer             | Develops musical ideas, harmony, and melodic material           |
+| Sound Designer       | Creates and refines instruments, textures, and effects          |
+| Drum Programmer      | Develops rhythm, groove, and percussion                         |
+| Arrangement Producer | Structures sections, transitions, and energy                    |
+| Mixing Engineer      | Evaluates balance, dynamics, space, and frequency relationships |
+| Mastering Engineer   | Evaluates final delivery characteristics                        |
+| Critic               | Challenges decisions and identifies weaknesses                  |
+| Production Director  | Coordinates the process and manages decisions                   |
+
+Each role has a defined responsibility and structured output. Specialists default to read access; shell commands require approval. The production director coordinates their work and controls approval-gated execution.
+
+The objective is a production process with clear ownership, not a collection of personas.
+
+### Persistent production state
+
+The `/ableton-produce` workflow tracks a production through explicit stages:
+
+```text
+BRIEF
+  ↓
+ANALYZE
+  ↓
+DESIGN
+  ↓
+COMPOSE
+  ↓
+SOUND_DESIGN
+  ↓
+ARRANGE
+  ↓
+MIX
+  ↓
+RENDER
+  ↓
+EVALUATE
+  ↓
+REFINE
+  ↓
+MASTER
+  ↓
+VALIDATE
+```
+
+The workflow records objectives, decisions, artifacts, issues, checkpoints, and stage summaries. It also tracks the selected Ableton instance.
+
+The render stage is deliberately explicit: exporting audio remains a manual Live UI operation. The system does not claim an export capability that the MCP bridge does not provide.
+
+Once a render exists, the audio engine analyzes it and returns evidence for the next production decision. That closes the feedback loop between Ableton and the production director.
+
+## Closing the loop: measure, evaluate, refine
+
+A production system should not make changes without checking whether they helped.
+
+The `evaluate-change` workflow compares audio before and after a change. It evaluates explicit objectives or a selected delivery profile and reports:
+
+- The metric being evaluated.
+- Before and after values.
+- Whether the result improved, regressed, or remained inconclusive.
+- The evidence supporting the assessment.
+- A recommended action.
+
+The possible verdicts are:
+
+- `improved`
+- `regressed`
+- `mixed`
+- `inconclusive`
+
+The recommendation is one of:
+
+- `retain_change`
+- `revert_change`
+- `manual_review`
+
+The system does not apply a change automatically when one measurement improves. For example, increasing loudness is not an improvement unless loudness is an explicit objective. A louder mix can also have less dynamic range, more distortion, or a worse overall balance.
+
+The producer remains responsible for approving the decision. The central rule behind the architecture is that a production change should have an objective, a reason, and a way to evaluate its result.
+
+## Creative experimentation
+
+Technical execution covers part of music production. The system also tests ideas that fall outside a conventional production template.
+
+The experimentation engine generates constrained MIDI variations using techniques such as:
+
+- Asymmetric melodic cells.
+- Polyrhythms across different beat groupings.
+- Weighted-probability sequencing.
+- Octatonic and whole-tone scales.
+- Controlled chromatic dissonance.
+- Humanized timing and velocity.
+
+Each experiment has an objective and evaluation criteria. Variants are preserved in separate directories with manifests. Existing work is not overwritten. The producer can review the alternatives and record a reasoned selection.
+
+The system does not automatically select the loudest, most conventional, or easiest-to-justify variation. Creative quality is not a single numerical metric. A variation can be technically clean and musically uninteresting. Another can introduce tension or asymmetry that makes the production more distinctive.
+
+The system should surface those possibilities rather than filter them out.
+
+## Production memory
+
+Another problem with general-purpose AI agents is that useful knowledge often disappears between sessions. A successful sound-design chain, a plugin combination, or a production decision should be reusable.
+
+The `knowledge/` component provides a structured store for production recipes. Each recipe can include:
+
+- Intended use.
+- Required plugins.
+- Signal chain.
+- Parameter settings.
+- Rationale.
+- Limitations.
+- Tags.
+- Validation status.
+
+The validation rules are deliberately strict. A recipe cannot be marked `validated` without evaluation evidence. Seeded examples from the playbook remain marked `experimental` until they have been tested.
+
+This creates a distinction between an idea, a recommendation, and a production technique that has actually been evaluated.
+
+Over time, the knowledge store can become a useful record of what works in real projects. It should contain production evidence and reusable decisions rather than a pile of generated chat transcripts.
+
+## What works today and what remains manual
+
+The system is already capable of substantial production work.
+
+| Capability                                          | Current state                        |
+| --------------------------------------------------- | ------------------------------------ |
+| Ableton session and track inspection                | Implemented                          |
+| Track, clip, MIDI, instrument and effect operations | Implemented within exposed Live APIs |
+| Plugin inventory and selection                      | Implemented                          |
+| Production skill and workflows                      | Implemented                          |
+| Local audio analysis                                | Implemented for audio files          |
+| Reference comparison                                | Implemented                          |
+| Specialist subagent definitions                     | Implemented                          |
+| Production state and checkpoints                    | Implemented                          |
+| MIDI experimentation and variation selection        | Implemented                          |
+| Evidence-based before/after evaluation              | Implemented                          |
+| Production knowledge store                          | Implemented                          |
+| Live Set saving and audio export                    | Manual Live UI operation             |
+| Certain routing and automation operations           | Manual or limited                    |
+| OpenCode-to-Live 13 MCP handshake                   | Pending verification                 |
+
+The table separates what is implemented from what still depends on Live's UI.
+
+The audio engine can analyze a rendered file, but the system does not yet render directly from Ableton. The production director can coordinate the workflow, but it still relies on manual actions at specific points.
+
+The system is also being tested across Live 12 and Live 13. Live 12 remains the stable baseline while the Live 13 beta integration completes its verification.
+
+The current automated test suite covers the audio engine, production logic, bridge targeting, and upstream MCP helpers. Those tests verify software behavior; they do not replace listening tests or validation of an actual production in Ableton.
+
+## Where this goes next
+
+The current architecture establishes the foundation. The next step is to make the production loop more complete. Several areas are worth developing.
+
+**1. Automated audio handoff**
+
+Reduce the manual work between Ableton and the audio engine. Improve the handling of rendered files, stems, versions, and analysis results while keeping the actual Live export step explicit until an integration can handle the export directly.
+
+**2. Deeper musical intelligence**
+
+Improve the analysis of harmony, arrangement, transitions, rhythmic relationships, and energy. Musical interpretation should combine measurable information with human review.
+
+**3. More capable sound design**
+
+Expand controlled experimentation across synthesis, modulation, resampling, layering, and texture generation. The goal is a broader range of sounds without defaulting to familiar presets and chains.
+
+**4. Better production memory**
+
+Store evaluated results from real projects. Build a library of validated recipes, plugin configurations, arrangement techniques, and lessons from failed experiments.
+
+**5. Full workflow verification**
+
+Test complete production workflows against real Ableton projects and rendered audio. A successful MCP call is not a successful production. The final result needs to be evaluated as music.
+
+## The larger idea
+
+AI in music production is often framed around generating more content, faster. That covers one part of the opportunity.
+
+A more useful direction is a system that understands the production process: what the producer is trying to achieve, what is happening in the session, which tools are available, what the audio actually sounds like, and whether a change improves the result.
+
+That requires more than a model with access to a DAW. It requires a connected system of tools, domain knowledge, audio analysis, structured workflows, creative experimentation, and persistent memory.
+
+We have built the foundation around Ableton Live and OpenCode. It runs locally, uses the actual plugin environment, and stays explicit about what it can and cannot do.
+
+The longer-term objective is an AI-native music production environment that can compose, design sounds, produce, arrange, mix, master, listen, evaluate, and improve its own work, with the human producer retaining creative direction.
+
+The more useful test is whether the system helps discover something worth making.
+
+---
+
+**Project:** [Ableton Live Agentic System](https://github.com/pantaleone-ai/ableton-live-agentic-system)
+
+_Built around Ableton Live, OpenCode, MCP, local audio analysis, and structured production workflows._
