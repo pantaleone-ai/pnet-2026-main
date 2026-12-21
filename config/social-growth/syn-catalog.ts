@@ -3287,4 +3287,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "dusty rose facade conceptual minimalism grid 2002129",
     format: "avif",
   },
+  {
+    id: "2026-11-05-moderate-architectural-abstraction-asymmetric-planes-73383658",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-05-moderate-architectural-abstraction-asymmetric-planes-73383658.avif",
+    firstSeen: "2026-11-05",
+    descriptor: "moderate architectural abstraction asymmetric planes 73383658",
+    format: "avif",
+  },
+  {
+    id: "2026-11-05-positions-material-study-calligraphic-beams-26977475",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-05-positions-material-study-calligraphic-beams-26977475.avif",
+    firstSeen: "2026-11-05",
+    descriptor: "positions material study calligraphic beams 26977475",
+    format: "avif",
+  },
+  {
+    id: "2026-11-05-primary-architectural-abstraction-parallel-bands-21798249",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-05-primary-architectural-abstraction-parallel-bands-21798249.avif",
+    firstSeen: "2026-11-05",
+    descriptor: "primary architectural abstraction parallel bands 21798249",
+    format: "avif",
+  },
 ];
