@@ -28,7 +28,7 @@ export default function Hero() {
         <div className="mx-auto grid w-full max-w-2xl grid-cols-1 divide-y divide-dashed divide-border-edge">
           <div className="px-4 pt-6 pb-2 sm:pt-8">
             <p className="text-left text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-              AI systems for operations
+              AI capabilities built for scaled business value
             </p>
             <h1
               id="hero-heading"

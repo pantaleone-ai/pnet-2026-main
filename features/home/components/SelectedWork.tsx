@@ -45,8 +45,11 @@ export default function SelectedWork() {
           Selected work.
         </h2>
         <p className="mt-4 text-lg/8 text-foreground/80">
-          Evidence over claims. Each of these is running software you can
-          inspect — labeled by what it is, not inflated into a case study.
+          We are so confident in what we deliver, ask about our value-based
+          pricing options. We deliver the full stack - every artifact, agent or
+          app we deliver is running software code you can inspect, modify and
+          customize — labeled by what it is, not inflated into a case study. You
+          own everything and can customize or resell however you see fit.
         </p>
       </div>
       <ul className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">

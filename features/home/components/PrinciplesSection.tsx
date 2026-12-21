@@ -42,10 +42,10 @@ export default function PrinciplesSection() {
           id="principles-heading"
           className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
-          Why teams trust the handoff.
+          An award-winning process and track record.
         </h2>
         <p className="mt-4 text-lg/8 text-foreground/80">
-          No black boxes. The implementation approach is the guarantee.
+          We only claim victory when you do.
         </p>
       </div>
       <ul className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">
