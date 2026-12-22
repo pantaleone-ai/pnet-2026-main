@@ -3311,4 +3311,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "primary architectural abstraction parallel bands 21798249",
     format: "avif",
   },
+  {
+    id: "2026-11-06-brushed-steel-accumulations-kinetic-geometry-calligraphic-be-81555088",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-06-brushed-steel-accumulations-kinetic-geometry-calligraphic-be-81555088.avif",
+    firstSeen: "2026-11-06",
+    descriptor: "brushed steel accumulations kinetic geometry calligraphic be 81555088",
+    format: "avif",
+  },
+  {
+    id: "2026-11-06-sage-slab-collision-conceptual-minimalism-stacked-slabs-69965819",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-06-sage-slab-collision-conceptual-minimalism-stacked-slabs-69965819.avif",
+    firstSeen: "2026-11-06",
+    descriptor: "sage slab collision conceptual minimalism stacked slabs 69965819",
+    format: "avif",
+  },
+  {
+    id: "2026-11-06-interrupts-topological-abstraction-soft-organic-volumes-46130300",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-06-interrupts-topological-abstraction-soft-organic-volumes-46130300.avif",
+    firstSeen: "2026-11-06",
+    descriptor: "interrupts topological abstraction soft organic volumes 46130300",
+    format: "avif",
+  },
 ];
