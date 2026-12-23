@@ -3335,4 +3335,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "interrupts topological abstraction soft organic volumes 46130300",
     format: "avif",
   },
+  {
+    id: "2026-11-06-burgundy-kinetic-geometry-concentric-squares-66112980",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-06-burgundy-kinetic-geometry-concentric-squares-66112980.avif",
+    firstSeen: "2026-11-06",
+    descriptor: "burgundy kinetic geometry concentric squares 66112980",
+    format: "avif",
+  },
+  {
+    id: "2026-11-07-arrangement-light-and-shadow-study-nested-rectangles-70859250",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-07-arrangement-light-and-shadow-study-nested-rectangles-70859250.avif",
+    firstSeen: "2026-11-07",
+    descriptor: "arrangement light and shadow study nested rectangles 70859250",
+    format: "avif",
+  },
+  {
+    id: "2026-11-07-response-topological-abstraction-soft-organic-volumes-77645339",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-07-response-topological-abstraction-soft-organic-volumes-77645339.avif",
+    firstSeen: "2026-11-07",
+    descriptor: "response topological abstraction soft organic volumes 77645339",
+    format: "avif",
+  },
 ];
