@@ -18,14 +18,14 @@ No pre-baked percentages. One baseline before the build (median handling time, t
 
 ## Services
 
-- Workflow audit: two weeks on one process, ranked automatable steps with time cost
+- Workflow assessment: two weeks on one process, ranked automatable steps with time cost
 - Agent and pipeline builds: N8N or LangChain against client APIs, retries, logging, kill switch
 - Integration: CRM, helpdesk, warehouse; credentials stay in client vault
 - Team handoff: two working sessions plus runbook
 
 ## Pricing
 
-Canonical pricing: ${CANONICAL_ORIGIN}/services (audit $2,500; build $8,500/mo; retainer custom).
+Canonical pricing: ${CANONICAL_ORIGIN}/services (Workflow Assessment $2,500; Engineering & Implementation $8,500/mo; Ongoing AI Engineering custom per quarter).
 
 ## Related
 

@@ -22,6 +22,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { track } from "@/lib/analytics";
+import { buildContactSubmission } from "@/lib/contact-intent";
 import { newEventId } from "@/lib/meta-pixel";
 
 export function ContactForm() {
@@ -49,7 +50,9 @@ export function ContactForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...data, meta_event_id: metaEventId }),
+        body: JSON.stringify(
+          buildContactSubmission(data, metaEventId, window.location.search),
+        ),
       });
 
       const result = await response.json();

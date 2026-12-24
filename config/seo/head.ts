@@ -24,9 +24,9 @@ const HEAD: HeadType[] = [
   },
   {
     page: "Services",
-    title: truncateTitle("AI Automation Services & Consulting | Pantaleone"),
+    title: truncateTitle("AI Engineering & Automation Services | Pantaleone"),
     description: truncateDescription(
-      "Get help identifying, building, and deploying AI workflows, agent systems, and custom software, with clear scope and handoff.",
+      "Pantaleone engineers AI agents, intelligent workflows, enterprise integrations, and custom AI software to solve expensive business problems.",
     ),
     slug: "/services",
   },

@@ -194,7 +194,7 @@ export default function B2BPage() {
             <h2 className="text-2xl font-semibold mb-8">Services</h2>
             <div className="space-y-6">
               <div className="border-l-4 border-primary pl-6">
-                <h3 className="text-lg font-semibold mb-2">Workflow audit</h3>
+                <h3 className="text-lg font-semibold mb-2">Workflow assessment</h3>
                 <p className="text-muted-foreground">
                   Two weeks watching one process. You get a ranked list of
                   automatable steps with time cost attached.
