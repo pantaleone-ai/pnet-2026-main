@@ -3359,4 +3359,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "response topological abstraction soft organic volumes 77645339",
     format: "avif",
   },
+  {
+    id: "2026-11-07-perfectly-minimalist-composition-stacked-slabs-16099435",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-07-perfectly-minimalist-composition-stacked-slabs-16099435.avif",
+    firstSeen: "2026-11-07",
+    descriptor: "perfectly minimalist composition stacked slabs 16099435",
+    format: "avif",
+  },
+  {
+    id: "2026-11-07-terrazzo-atmospheric-abstraction-tessellation-65186621",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-07-terrazzo-atmospheric-abstraction-tessellation-65186621.avif",
+    firstSeen: "2026-11-07",
+    descriptor: "terrazzo atmospheric abstraction tessellation 65186621",
+    format: "avif",
+  },
+  {
+    id: "2026-11-07-stone-monochromatic-study-asymmetric-planes-13465184",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-07-stone-monochromatic-study-asymmetric-planes-13465184.avif",
+    firstSeen: "2026-11-07",
+    descriptor: "stone monochromatic study asymmetric planes 13465184",
+    format: "avif",
+  },
 ];
