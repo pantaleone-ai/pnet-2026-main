@@ -24,10 +24,11 @@ function buildContent(): string {
   ).join("\n");
 
   const services = [
-    `- [Workflow audit](${abs("/services")}): Two-week audit of one process for $2,500 one-time; ranked build list. Canonical pricing source.`,
-    `- [Agent and automation builds](${abs("/services")}): $8,500/mo N8N or LangChain build with logging, retries, and kill switch.`,
+    `- [AI engineering services](${abs("/services")}): What Pantaleone engineers — AI agents, workflow automation, enterprise integration, custom AI software — plus live products, blueprints, and engineering standards. Canonical engagement and pricing source.`,
+    `- [Workflow Assessment](${abs("/services")}#engagements): $2,500 one-time; two weeks on one process, time cost per step, ranked build list, 90-minute findings walkthrough.`,
+    `- [Engineering & Implementation](${abs("/services")}#engagements): $8,500/month; selected workflow built, integrated with existing systems, logged, with documented handoff and a 30-day fix window.`,
+    `- [Ongoing AI Engineering](${abs("/services")}#engagements): custom per quarter; named engineer, shared backlog, runbooks, business-day support.`,
     `- [B2B AI work for teams](${abs("/b2b")}): Integration with CRM, helpdesk, warehouse; team handoff with repo and runbook.`,
-    `- [AI integration and custom AI software](${abs("/services")}): Next.js, TypeScript, LangChain, n8n; scoped from the audit.`,
   ].join("\n");
 
   const proof = projects
@@ -61,7 +62,7 @@ function buildContent(): string {
 
 > ${"We build AI systems that eliminate expensive manual work: AI agents, workflow automation, AI integration, and custom AI software."}
 
-Pantaleone.net is the business site of Matt Pantaleone (Pantaleone Digital Services LLC): AI agents, workflow automation, AI integration, and custom AI software for B2B teams. Services are fixed-price starting with a $2,500 workflow audit.
+Pantaleone.net is the business site of Matt Pantaleone (Pantaleone Digital Services LLC): AI agents, workflow automation, AI integration, and custom AI software for B2B teams. Services are fixed-price starting with a $2,500 Workflow Assessment.
 
 ## Core
 

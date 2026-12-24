@@ -15,10 +15,11 @@ Pantaleone (Pantaleone Digital Services LLC, founder Matt Pantaleone) builds AI 
 
 ## Engagement
 
-- Workflow audit: $2,500 one-time. Canonical pricing: ${CANONICAL_ORIGIN}/services
-- Build engagement: $8,500/mo
-- Retainer: custom per quarter
-- Start: ${CANONICAL_ORIGIN}/contact (replies within two business days)
+- Workflow Assessment: $2,500 one-time. Canonical pricing: ${CANONICAL_ORIGIN}/services
+- Engineering & Implementation: $8,500/mo
+- Ongoing AI Engineering: custom per quarter
+- Free 30-minute scoping conversation: ${CANONICAL_ORIGIN}/contact?intent=business-problem
+- Contact: ${CANONICAL_ORIGIN}/contact (replies within two business days)
 
 ## Key pages
 

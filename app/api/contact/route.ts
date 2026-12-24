@@ -16,6 +16,7 @@ import {
   parseRecipients,
 } from "@/lib/resendClient";
 import { sendLeadCapi } from "@/lib/meta-capi";
+import { CONTACT_INTENTS } from "@/lib/contact-intent";
 import { randomUUID } from "crypto";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
@@ -126,7 +127,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, message, name, inquiryType, mountedAt } = result.data;
+    const { email, message, name, inquiryType, intent, mountedAt } =
+      result.data;
+    const intentLabel = intent ? CONTACT_INTENTS[intent].label : null;
 
     // 4. Time-delta entropy check: flag sub-human submissions for review
     // but NEVER block — autofill + fast humans can legitimately beat it.
@@ -142,31 +145,34 @@ export async function POST(request: Request) {
 
     logger.info("Processing contact form submission", {
       context: "contact-api",
-      meta: { name, email, inquiryType, suspectedBot },
+      meta: { name, email, inquiryType, intent, suspectedBot },
     });
 
     // 5. Strict server-side sanitization before forwarding downstream.
     const sanitizedName = escape(name);
     const sanitizedEmail = escape(email);
     const sanitizedInquiry = escape(inquiryType);
+    const sanitizedIntent = intentLabel ? escape(intentLabel) : null;
     const sanitizedMessage = escape(message);
 
     const resend = getResendClient();
     const subjectPrefix = suspectedBot ? "[REVIEW] " : "";
+    const intentSubject = sanitizedIntent ? ` — ${sanitizedIntent}` : "";
     const { data, error } = await resend.emails.send({
       from: process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM_EMAIL,
       to: CONTACT_TO_EMAILS,
-      subject: `${subjectPrefix}New Contact Form Submission from ${sanitizedName} — ${sanitizedInquiry}`,
+      subject: `${subjectPrefix}New Contact Form Submission from ${sanitizedName} — ${sanitizedInquiry}${intentSubject}`,
       replyTo: email,
       html: `
         <h2>New Contact Form Submission</h2>
         <p><strong>Name:</strong> ${sanitizedName}</p>
         <p><strong>Email:</strong> ${sanitizedEmail}</p>
         <p><strong>Inquiry type:</strong> ${sanitizedInquiry}</p>
+        ${sanitizedIntent ? `<p><strong>Intent:</strong> ${sanitizedIntent}</p>` : ""}
         <p><strong>Message:</strong></p>
         <p style="white-space: pre-wrap;">${sanitizedMessage}</p>
       `,
-      text: `New Contact Form Submission\n\nName: ${name}\nEmail: ${email}\nInquiry type: ${inquiryType}\n\n${message}`,
+      text: `New Contact Form Submission\n\nName: ${name}\nEmail: ${email}\nInquiry type: ${inquiryType}${intentLabel ? `\nIntent: ${intentLabel}` : ""}\n\n${message}`,
     });
 
     if (error) {

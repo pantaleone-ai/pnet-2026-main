@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CONTACT_INTENT_IDS } from "@/lib/contact-intent";
+
 /**
  * Invisible spam-security engine tuning constants.
  * Kept in one place so client + server stay in sync.
@@ -117,6 +119,9 @@ const inquiryTypeSchema = z
 /** Honeypot: must stay empty. Any content = bot (handled server-side). */
 const honeypotSchema = tolerantString(500).optional().default("");
 
+/** Optional context from /contact?intent=… (no visible form field). */
+const intentSchema = z.enum(CONTACT_INTENT_IDS).optional();
+
 /** Client mount timestamp (ms since epoch). Optional for backwards compat. */
 const mountedAtSchema = z.coerce.number().int().nonnegative().optional();
 
@@ -129,6 +134,7 @@ export const contactFormSchema = z.object({
   email: emailSchema,
   inquiryType: inquiryTypeSchema,
   message: messageSchema,
+  intent: intentSchema,
   [HONEYPOT_FIELD]: honeypotSchema,
   mountedAt: mountedAtSchema,
 });

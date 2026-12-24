@@ -92,7 +92,7 @@ const GREETING_REPLY = `Hey Hey, Welcome to Pantaleone.net.
 
 We build practical AI products, custom software, and automation systems. I can help you explore what we do, find a product, or figure out how we can help with a project.
 
-- **[Explore our services](${SITE}/services)** — workflow audits, AI builds, and ongoing support
+- **[Explore our services](${SITE}/services)** — AI agents, workflow automation, integration, and custom software
 - **[Browse our live AI apps](${SITE}/apps)** — try what we've shipped
 - **[AI blueprints](${SITE}/ai-blueprints)** — real agents, workflows, architecture, and implementation details
 
@@ -113,7 +113,7 @@ const HIRE_REPLY = `Happy to help with that. The fastest path is a short intro t
 - Which systems it touches (CRM, inbox, sheets, custom tools)
 - What "done" looks like for you
 
-That usually turns into a 90-minute workflow walkthrough first, then a fixed-scope build. Details on process and pricing are on the [services page](${SITE}/services).`;
+That usually turns into a free 30-minute scoping conversation first; if the problem needs definition, the next step is a two-week Workflow Assessment, then a fixed-scope build. Details on process and pricing are on the [services page](${SITE}/services).`;
 
 const SERVICES_REPLY = `We build AI systems that remove expensive manual work:
 
@@ -131,7 +131,7 @@ const BLUEPRINTS_REPLY = `The [AI blueprints](${SITE}/ai-blueprints) are real im
 
 Pick one and ask me how it works, or head to [services](${SITE}/services) if you want something similar built.`;
 
-const B2B_REPLY = `For teams: workflow audits, AI builds, and ongoing support. Start at [B2B solutions](${SITE}/b2b) — it covers how engagements work.
+const B2B_REPLY = `For teams: AI agents, workflow automation, integration, and ongoing engineering. Start at [B2B solutions](${SITE}/b2b) — it covers how engagements work.
 
 Then bring one painful workflow to [the contact page](${SITE}/contact) and we'll scope it from there.`;
 

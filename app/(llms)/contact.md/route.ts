@@ -3,15 +3,17 @@ import { CANONICAL_ORIGIN } from "@/lib/seo/ai-discovery";
 const content = `# Contact
 
 > Canonical URL: ${CANONICAL_ORIGIN}/contact
-> Summary: Start a workflow audit, build engagement, or retainer inquiry. Replies within two business days.
+> Summary: Discuss a business problem, start a Workflow Assessment, or ask about implementation and ongoing engineering. Replies within two business days.
 
 - General inquiries: ${CANONICAL_ORIGIN}/contact
-- Workflow audit intake: ${CANONICAL_ORIGIN}/contact?assessment=true
-- Build call: ${CANONICAL_ORIGIN}/contact?implementation=true
-- B2B call: ${CANONICAL_ORIGIN}/contact?b2b=true
-- Retainer inquiry: ${CANONICAL_ORIGIN}/contact?enterprise=true
+- Business problem working session: ${CANONICAL_ORIGIN}/contact?intent=business-problem
+- Workflow Assessment intake: ${CANONICAL_ORIGIN}/contact?intent=assessment
+- Engineering & Implementation: ${CANONICAL_ORIGIN}/contact?intent=implementation
+- Ongoing AI Engineering: ${CANONICAL_ORIGIN}/contact?intent=ongoing-engineering
+- B2B team engagement: ${CANONICAL_ORIGIN}/contact?intent=b2b
 
-Bring one workflow to a 30-minute call for scoping. Pricing is canonical at ${CANONICAL_ORIGIN}/services.
+Legacy query flags (book, assessment, implementation, enterprise, b2b) remain supported.
+Pricing is canonical at ${CANONICAL_ORIGIN}/services.
 `;
 
 export const dynamic = "force-static";

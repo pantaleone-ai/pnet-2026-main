@@ -29,7 +29,7 @@ export type QuickLink = { label: string; description: string; href: string };
 export const DEFAULT_QUICK_LINKS: QuickLink[] = [
   {
     label: "Explore our services",
-    description: "Workflow audits, AI builds, and ongoing support",
+    description: "Workflow Assessments, AI engineering, and ongoing support",
     href: "/services",
   },
   {

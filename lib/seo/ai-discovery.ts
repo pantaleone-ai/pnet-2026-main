@@ -89,8 +89,8 @@ export const CORE_PAGES: CorePage[] = [
   },
   {
     path: "/services",
-    label: "Services and pricing",
-    why: "Canonical pricing and engagement model: $2,500 workflow audit, $8,500/mo build, custom retainer; how engagements work.",
+    label: "AI engineering services",
+    why: "What Pantaleone engineers (AI agents, workflow automation, enterprise integration, custom AI software), live products and blueprints, delivery lifecycle, engagement options ($2,500 Workflow Assessment, $8,500/mo Engineering & Implementation, custom Ongoing AI Engineering), and standards.",
   },
   {
     path: "/b2b",
@@ -122,13 +122,18 @@ export const CORE_PAGES: CorePage[] = [
 export const SERVICES: CorePage[] = [
   {
     path: "/services",
-    label: "Workflow audit ($2,500 one-time)",
-    why: "Two-week audit of one process with ranked build list; canonical pricing source.",
+    label: "Workflow Assessment ($2,500 one-time)",
+    why: "Two-week assessment of one process with time costs, ranked build list, and 90-minute findings walkthrough.",
   },
   {
     path: "/services",
-    label: "Agent and automation builds ($8,500/mo)",
-    why: "N8N or LangChain builds wired to CRM/helpdesk/warehouse with logging and kill switch.",
+    label: "Engineering & Implementation ($8,500/mo)",
+    why: "Selected workflow built, integrated with existing systems, logged, with documented handoff and 30-day fix window.",
+  },
+  {
+    path: "/services",
+    label: "Ongoing AI Engineering (custom per quarter)",
+    why: "Named engineer, one active build at a time, shared backlog, runbooks, and business-day support.",
   },
   {
     path: "/b2b",

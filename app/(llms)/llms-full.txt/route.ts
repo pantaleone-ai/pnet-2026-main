@@ -37,10 +37,11 @@ ${TECH_STACK.map((item) => `- [${item.title}](${item.href})`).join("\n")}\n`;
 
 const servicesText = `## Services (canonical pricing source: ${CANONICAL_ORIGIN}/services)
 
-- Workflow audit: $2,500 one-time. Two weeks on one process; time costs per step and ranked build list; 90-minute walkthrough.
-- Build engagement: $8,500 per month. N8N or LangChain build against client APIs with retries, logging, kill switch; weekly review; 30-day fix window.
-- Retainer: Custom per quarter. Queue of workflows, one active build at a time, shared backlog, runbook per system.
-- Engagement: audit first, then build, then handoff (repo, workflow JSON, credentials map, runbook). Contact: ${CANONICAL_ORIGIN}/contact (replies within two business days).
+- Workflow Assessment: $2,500 one-time. Two weeks on one process; time cost per manual step; ranked list of automatable opportunities; build-versus-skip recommendation; 90-minute findings walkthrough.
+- Engineering & Implementation: $8,500 per month. Implementation and integration of the selected workflow against client systems; logging, retries, exception handling, kill switch; weekly 30-minute review; documented handoff; 30-day fix window.
+- Ongoing AI Engineering: custom per quarter. Named engineer, one active build at a time, shared backlog re-ranked monthly, working sessions, runbooks, business-day support.
+- Scoping: free 30-minute scoping conversation at ${CANONICAL_ORIGIN}/contact?intent=business-problem; distinct from the paid Workflow Assessment.
+- Engagement: handoff includes repo, workflow definitions, credentials map, and runbook. Contact: ${CANONICAL_ORIGIN}/contact (replies within two business days).
 `;
 
 const projectsText = `## Projects

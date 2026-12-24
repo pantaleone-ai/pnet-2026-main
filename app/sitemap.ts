@@ -9,7 +9,7 @@ import { getBaseUrl, getProductCategorySlug } from "@/lib/helpers";
 // privacy, changelog, shop hubs). Dated content (blog posts) uses real
 // created/lastUpdated dates below. Static pages share the deploy date
 // because they change only on redeploy — not per-URL freshness signals.
-const LAST_MODIFIED = "2026-09-27";
+const LAST_MODIFIED = "2026-12-24";
 
 // Content changes require a redeploy, so the sitemap is only built at
 // deploy time. No time-based revalidation means no ISR reads.
