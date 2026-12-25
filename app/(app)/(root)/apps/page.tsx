@@ -15,6 +15,10 @@ export const dynamic = "force-static";
 
 const PAGE = "Apps";
 const page = HEAD.find((page: HeadType) => page.page === PAGE) as HeadType;
+const BUSINESS_CHATBOT_IMAGE = {
+  src: "/images/projects/business-chatbot/business-chatbot-hero.avif",
+  alt: "Pantaleone business chatbot conversation on a phone, with a welcome message and suggested service and product prompts",
+};
 
 // HEAD is the single source of truth; title renders absolute so the root
 // template never double-appends the brand.
@@ -57,6 +61,7 @@ function getSoftwareListJsonLd() {
           "@type": "SoftwareApplication",
           name: "Business Chatbot",
           url: `${siteConfig.url}/custom-business-chatbot`,
+          image: `${siteConfig.url}${BUSINESS_CHATBOT_IMAGE.src}`,
           applicationCategory: "Business AI",
           operatingSystem: "Web",
           description:
@@ -70,6 +75,7 @@ function getSoftwareListJsonLd() {
           "@type": "WebApplication",
           name: tool.name,
           url: `${siteConfig.url}${tool.href}`,
+          image: `${siteConfig.url}${tool.image.src}`,
           applicationCategory: tool.category,
           operatingSystem: "Web browser",
           description: tool.description,
@@ -128,6 +134,16 @@ export default async function AppsPage() {
           className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 px-4 sm:grid-cols-2"
         >
           <li className="flex flex-col overflow-hidden rounded-lg border border-primary/40 text-left transition-colors hover:border-muted-foreground">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/20">
+              <Image
+                src={BUSINESS_CHATBOT_IMAGE.src}
+                alt={BUSINESS_CHATBOT_IMAGE.alt}
+                fill
+                className="object-cover object-top"
+                sizes="(max-width: 640px) 100vw, 50vw"
+                priority
+              />
+            </div>
             <div className="flex flex-1 flex-col p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-lg font-semibold text-foreground">
@@ -162,6 +178,16 @@ export default async function AppsPage() {
               key={tool.id}
               className="flex flex-col overflow-hidden rounded-lg border border-edge text-left transition-colors hover:border-muted-foreground"
             >
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/20">
+                <Image
+                  src={tool.image.src}
+                  alt={tool.image.alt}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  priority
+                />
+              </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="text-lg font-semibold text-foreground">
