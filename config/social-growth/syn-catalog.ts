@@ -3383,4 +3383,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "stone monochromatic study asymmetric planes 13465184",
     format: "avif",
   },
+  {
+    id: "2026-11-07-shards-minimalist-composition-sharp-angular-80995412",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-07-shards-minimalist-composition-sharp-angular-80995412.avif",
+    firstSeen: "2026-11-07",
+    descriptor: "shards minimalist composition sharp angular 80995412",
+    format: "avif",
+  },
+  {
+    id: "2026-11-08-arcs-geometric-abstraction-concentric-40804164",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-08-arcs-geometric-abstraction-concentric-40804164.avif",
+    firstSeen: "2026-11-08",
+    descriptor: "arcs geometric abstraction concentric 40804164",
+    format: "avif",
+  },
+  {
+    id: "2026-11-08-shapes-kinetic-geometry-soak-stain-pools-33975396",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-08-shapes-kinetic-geometry-soak-stain-pools-33975396.avif",
+    firstSeen: "2026-11-08",
+    descriptor: "shapes kinetic geometry soak stain pools 33975396",
+    format: "avif",
+  },
 ];
