@@ -160,7 +160,10 @@ export const WORK_EXAMPLES: WorkExample[] = [
       "Visitors ask questions the website already answers; generic widgets cannot point back to the source.",
     demonstrates:
       "Website ingestion, grounded retrieval with sources, an embeddable widget, and subscription billing.",
-    diagram: "Website → crawl → cited answers + captured leads",
+    image: {
+      src: "/images/projects/business-chatbot/business-chatbot-hero.avif",
+      alt: "Pantaleone business chatbot conversation on a phone, with a welcome message and suggested service and product prompts",
+    },
     link: {
       label: "Explore Business Chatbot",
       href: "/custom-business-chatbot",
