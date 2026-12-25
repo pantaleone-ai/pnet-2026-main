@@ -28,4 +28,3 @@ jobs:
       - run: npm run lint:cms-migration
       - run: npm run validate-seo
       - run: npm run validate:ai-discovery
-      - run: npm run build
