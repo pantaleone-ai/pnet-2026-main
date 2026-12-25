@@ -1,4 +1,5 @@
 import { PORTFOLIO_APPS } from "@/config/portfolio";
+import { NATIVE_TOOLS } from "@/config/nativeTools";
 import { CANONICAL_ORIGIN, ENTITY } from "@/lib/seo/ai-discovery";
 
 function abs(path: string): string {
@@ -14,6 +15,11 @@ function buildContent(): string {
 
   const domains = PORTFOLIO_APPS.map((app) => `- ${app.domain}`).join("\n");
 
+  const nativeTools = NATIVE_TOOLS.map(
+    (tool) =>
+      `- [${tool.name}](${abs(tool.href)}): ${tool.description} Category: ${tool.category}. Free; runs locally in the browser.`,
+  ).join("\n");
+
   const socials = [...ENTITY.org.sameAs]
     .map((profile) => `- ${profile}`)
     .join("\n");
@@ -28,7 +34,9 @@ This file lists live Pantaleone products, their canonical domains, and social pr
 
 ${apps}
 
-First-party SaaS on the canonical domain (not a separate product domain):
+First-party tools and software on the canonical domain (not separate product domains):
+
+${nativeTools}
 
 - [Business Chatbot](${abs("/custom-business-chatbot")}): Self-service AI assistant trained on a business website. Cited answers, lead capture, hosted page plus embed snippet. Free to set up and test; paid plans from $29/mo.
 

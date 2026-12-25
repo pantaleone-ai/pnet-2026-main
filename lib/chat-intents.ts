@@ -103,7 +103,7 @@ const EXPLORE_PRODUCTS_REPLY = `Here's what's in the shop right now:
 - **[Next.js AI Starter App](${SITE}/shop/ai-apps/nextjs-ai-starter-app)** — auth, billing, and dashboard wiring so you skip the setup weekend
 - **[imgsquash](${SITE}/shop/ai-apps/imgsquash-tool)** — image compression API for pipelines and uploads
 - **[100k AI Prompts Pack](${SITE}/shop/ai-workflows/100k-ai-prompts-pack)** — production-tested prompt library
-- **[MigrateCMS](${SITE}/shop/ai-apps/migratecms-tool)** — move any CMS to Next.js without the rewrite pain
+- [CMS Migration](${SITE}/tools/cms-migration) — free browser utility for converting supported exports to MDX
 
 Browse everything at [pantaleone.net/shop](${SITE}/shop), or ask me about a specific product.`;
 

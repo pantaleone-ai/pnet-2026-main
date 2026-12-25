@@ -87,6 +87,14 @@ const HEAD: HeadType[] = [
     slug: "/apps",
   },
   {
+    page: "CmsMigration",
+    title: truncateTitle("CMS Migration to MDX | Pantaleone"),
+    description: truncateDescription(
+      "Convert WordPress WXR, Shopify blog CSV, or generic CSV exports into validated MDX, redirects, and a migration report. Free and browser-based.",
+    ),
+    slug: "/tools/cms-migration",
+  },
+  {
     page: "Shop",
     title: truncateTitle("AI Workflows & Digital Products | Pantaleone"),
     description: truncateDescription(

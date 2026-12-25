@@ -40,6 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# generated browser worker bundle for the CMS migration utility
+public/tools/cms-migration-worker.js
+
 # vendored anti-slop build output (rebuild with npm run anti-slop:build)
 modules/anti-slop/dist
 

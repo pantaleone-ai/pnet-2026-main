@@ -305,46 +305,13 @@ export const PORTFOLIO_APPS: PortfolioApp[] = [
     ids: { ga4: null, meta: null },
   },
   // --- Consolidated from /projects (2026-10-24) ---
-  // These four were previously only listed on the /projects page (MDX source
-  // in features/projects/content). They run on Vercel dev URLs (no custom
-  // domain on file) so they stay out of the footer ecosystem groups, but
-  // they are listed here so /apps remains the single canonical portfolio
+  // These records were previously only listed on the /projects page (MDX
+  // source in features/projects/content). They run on Vercel dev URLs (no
+  // custom domain on file) so they stay out of the footer ecosystem groups,
+  // but they are listed here so /apps remains the single canonical portfolio
   // page with no information loss. Descriptions, categories, images, and
-  // external links are preserved verbatim from the MDX frontmatter.
-  // githubRepo is empty: no verified repo on file — do not fabricate one.
-  {
-    id: "migratecms",
-    name: "MigrateCMS",
-    domain: "https://migratecms.vercel.app/",
-    description:
-      "Convert WordPress, Shopify, Wix, Squarespace, and Webflow exports to MDX for Next.js.",
-    category: "CMS Migration Tool",
-    image: {
-      src: "https://img.pantaleone.net/migratecms1.webp",
-      alt: "MigrateCMS migration tool screenshot",
-    },
-    status: "live",
-    githubRepo: "",
-    vercelProject: "migratecms",
-    primaryCTA: {
-      label: "Open MigrateCMS",
-      href: "https://migratecms.vercel.app/",
-    },
-    primaryActivationEvent: "workflow_completed",
-    monetization: {
-      hasProducts: false,
-      hasSubscriptions: false,
-      hasAffiliateRevenue: false,
-    },
-    channelFit: {
-      meta: false,
-      google: false,
-      pinterest: false,
-      x: false,
-      reddit: false,
-    },
-    ids: { ga4: null, meta: null },
-  },
+  // external links are preserved from the MDX frontmatter.
+  // Native Pantaleone tools live in config/nativeTools.ts instead.
   {
     id: "qr-generator",
     name: "QR Code Generator",
