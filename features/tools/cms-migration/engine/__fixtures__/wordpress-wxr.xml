@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0"
+  xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:wp="http://wordpress.org/export/1.2/">
+  <channel>
+    <title>Example Journal</title>
+    <link>https://example.com</link>
+    <wp:wxr_version>1.2</wp:wxr_version>
+
+    <item>
+      <title>Hello: {world} &amp; a YAML-shaped title</title>
+      <link>https://example.com/2024/hello-world/</link>
+      <dc:creator><![CDATA[Matt]]></dc:creator>
+      <pubDate>Sat, 03 Feb 2024 10:00:00 +0000</pubDate>
+      <guid isPermaLink="false">https://example.com/?p=101</guid>
+      <description></description>
+      <content:encoded><![CDATA[
+        <!-- wp:paragraph -->
+        <p>First paragraph with <strong>bold</strong> and {not an expression}.</p>
+        <!-- /wp:paragraph -->
+        <!-- wp:heading -->
+        <h2>A heading</h2>
+        <!-- /wp:heading -->
+        <!-- wp:custom-widget -->
+        <div class="widget">Unrecognised widget content.</div>
+        <!-- /wp:custom-widget -->
+        <!-- wp:columns -->
+        <div class="wp-block-columns">
+          <!-- wp:column -->
+          <div class="wp-block-column">
+            <p>Nested column with literal JSX: &lt;Widget /&gt; and expression &#123;1 + 1&#125;.</p>
+          </div>
+          <!-- /wp:column -->
+        </div>
+        <!-- /wp:columns -->
+        <p>Shortcode [gallery ids="1,2"] and liquid {{ user.name }}.</p>
+        <script>alert("do not run")</script>
+        <a href="javascript:alert(1)">bad link</a>
+        <a href="/blog/second-post">internal link</a>
+        <a href="/blog/missing-post">missing link</a>
+        <img src="/images/local.jpg" alt="Local">
+        <img src="https://cdn.example.com/photo.jpg" alt="Remote">
+      ]]></content:encoded>
+      <excerpt:encoded><![CDATA[<p>Excerpt <em>with markup</em>.</p>]]></excerpt:encoded>
+      <wp:post_id>101</wp:post_id>
+      <wp:post_date>2024-02-03 05:00:00</wp:post_date>
+      <wp:post_date_gmt>2024-02-03 10:00:00</wp:post_date_gmt>
+      <wp:post_modified>2024-02-04 05:00:00</wp:post_modified>
+      <wp:post_modified_gmt>2024-02-04 10:00:00</wp:post_modified_gmt>
+      <wp:post_name>hello-world</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>post</wp:post_type>
+      <wp:postmeta>
+        <wp:meta_key>_yoast_wpseo_metadesc</wp:meta_key>
+        <wp:meta_value><![CDATA[SEO description from postmeta.]]></wp:meta_value>
+      </wp:postmeta>
+      <wp:postmeta>
+        <wp:meta_key>reading_time</wp:meta_key>
+        <wp:meta_value>4 minutes</wp:meta_value>
+      </wp:postmeta>
+      <category domain="category" nicename="news"><![CDATA[News]]></category>
+      <category domain="category" nicename="updates"><![CDATA[Updates]]></category>
+      <category domain="post_tag" nicename="one"><![CDATA[Tag One]]></category>
+      <category domain="post_tag" nicename="two"><![CDATA[Tag Two]]></category>
+    </item>
+
+    <item>
+      <title>About this journal</title>
+      <link>https://example.com/about/</link>
+      <dc:creator><![CDATA[Guest Writer]]></dc:creator>
+      <pubDate>Mon, 05 Feb 2024 09:30:00 +0000</pubDate>
+      <content:encoded><![CDATA[<p>A page about the journal.</p><blockquote><p>A quote</p></blockquote>]]></content:encoded>
+      <wp:post_id>102</wp:post_id>
+      <wp:post_date>2024-02-05 04:30:00</wp:post_date>
+      <wp:post_date_gmt>2024-02-05 09:30:00</wp:post_date_gmt>
+      <wp:post_name>about</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>page</wp:post_type>
+    </item>
+
+    <item>
+      <title>Unfinished draft</title>
+      <content:encoded><![CDATA[<p>Draft body.</p>]]></content:encoded>
+      <wp:post_id>103</wp:post_id>
+      <wp:post_name>draft</wp:post_name>
+      <wp:status>draft</wp:status>
+      <wp:post_type>post</wp:post_type>
+    </item>
+
+    <item>
+      <title>Product record</title>
+      <link>https://example.com/product/widget/</link>
+      <content:encoded><![CDATA[<p>Product body.</p>]]></content:encoded>
+      <wp:post_id>104</wp:post_id>
+      <wp:post_name>widget</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>product</wp:post_type>
+    </item>
+
+    <item>
+      <title>Second post</title>
+      <link>https://example.com/2024/second-post/</link>
+      <pubDate>Tue, 06 Feb 2024 12:00:00 +0000</pubDate>
+      <content:encoded><![CDATA[<p>Second body. <a href="/about">About page</a>.</p>]]></content:encoded>
+      <wp:post_id>105</wp:post_id>
+      <wp:post_name>second-post</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>post</wp:post_type>
+    </item>
+  </channel>
+</rss>

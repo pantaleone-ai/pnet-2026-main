@@ -5,6 +5,7 @@ import TrackedCta from "@/components/TrackedCta";
 import HEAD from "@/config/seo/head";
 import { siteConfig } from "@/config/site";
 import { PORTFOLIO_APPS } from "@/config/portfolio";
+import { NATIVE_TOOLS } from "@/config/nativeTools";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
 import type { Metadata } from "next";
@@ -62,9 +63,22 @@ function getSoftwareListJsonLd() {
             "Give your website an AI assistant that knows your business.",
         },
       },
-      ...PORTFOLIO_APPS.map((app, index) => ({
+      ...NATIVE_TOOLS.map((tool, index) => ({
         "@type": "ListItem",
         position: index + 2,
+        item: {
+          "@type": "WebApplication",
+          name: tool.name,
+          url: `${siteConfig.url}${tool.href}`,
+          applicationCategory: tool.category,
+          operatingSystem: "Web browser",
+          description: tool.description,
+          isAccessibleForFree: true,
+        },
+      })),
+      ...PORTFOLIO_APPS.map((app, index) => ({
+        "@type": "ListItem",
+        position: index + NATIVE_TOOLS.length + 2,
         item: {
           "@type": "SoftwareApplication",
           name: app.name,
@@ -143,6 +157,39 @@ export default async function AppsPage() {
               </div>
             </div>
           </li>
+          {NATIVE_TOOLS.map((tool) => (
+            <li
+              key={tool.id}
+              className="flex flex-col overflow-hidden rounded-lg border border-edge text-left transition-colors hover:border-muted-foreground"
+            >
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-foreground">
+                    {tool.name}
+                  </h2>
+                  <span className="shrink-0 text-xs tracking-wide text-muted-foreground uppercase">
+                    {tool.category}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-foreground/80">
+                  {tool.description}
+                </p>
+                <div className="mt-4 flex flex-1 items-end justify-between gap-3">
+                  <span className="text-xs text-muted-foreground">
+                    Free · browser-based
+                  </span>
+                  <TrackedCta
+                    href={tool.href}
+                    ctaType="apps"
+                    ctaLabel={tool.name}
+                    className="text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    Open tool →
+                  </TrackedCta>
+                </div>
+              </div>
+            </li>
+          ))}
           {PORTFOLIO_APPS.map((app, index) => (
             <li
               key={app.id}

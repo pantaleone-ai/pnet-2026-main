@@ -66,7 +66,7 @@ Expected: each answer derivable from ≤3 authoritative pages (no deep crawl nee
 6. What projects has Pantaleone built? → `/projects`, `/projects.md`
 7. What is AgentDNA? → `/projects` + authority post `agentdna-enterprise-ai-agent-infrastructure`
 8. What is ImgSquash? → `/projects` + ecosystem link imgsquash.com
-9. What is MigrateCMS? → `/projects`
+9. What is the CMS migration tool? → `/tools/cms-migration`
 10. What AI apps does Pantaleone offer? → `/shop/ai-apps`, `/shop.md`
 11. What resources does Pantaleone publish? → `/resources/ai-readiness-guide`, `/blog`
 12. How do I contact Pantaleone? → `/contact`, `/contact.md`

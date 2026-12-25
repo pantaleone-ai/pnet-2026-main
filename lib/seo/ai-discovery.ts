@@ -117,6 +117,11 @@ export const CORE_PAGES: CorePage[] = [
     label: "Business Chatbot (self-service SaaS)",
     why: "Turn a website into an AI assistant with cited answers and lead capture. Free to set up; paid plans from $29/mo after a 3-day trial.",
   },
+  {
+    path: "/tools/cms-migration",
+    label: "CMS Migration",
+    why: "Free browser-based utility that converts WordPress WXR, Shopify blog CSV, and mapped CSV exports to validated MDX with redirects and a report. Files are not uploaded.",
+  },
 ];
 
 export const SERVICES: CorePage[] = [

@@ -1,0 +1,3 @@
+Handle,Title,Body (HTML),Published At,Tags,Author,Excerpt,SEO Description,URL
+sample-post,"Sample Post, With Comma","<p>Hello <a href=""/blog/second-post"">second post</a> and <strong>bold</strong>.</p>",2024-02-03T10:00:00Z,"News, Updates",Matt,"<p>CSV excerpt</p>","CSV SEO description",https://shop.example.com/blogs/news/sample-post
+second-post,Second Post,"<p>Second body with {braces}.</p>",2024-02-04T10:00:00Z,News,Matt,,,https://shop.example.com/blogs/news/second-post

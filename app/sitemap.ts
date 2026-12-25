@@ -31,6 +31,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: getBaseUrl("/tools/cms-migration"),
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    },
+    {
       url: getBaseUrl("/blog"),
       lastModified: LAST_MODIFIED,
       changeFrequency: "daily" as const,

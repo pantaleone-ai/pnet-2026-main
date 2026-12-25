@@ -112,7 +112,6 @@ const GROUP_DEFINITIONS: Array<{
     description: "Starters, migration tools, and utilities for shipping software.",
     hostnames: [
       "imgsquash.com",
-      "migratecms.vercel.app",
       "qr-generator-pantaleone.vercel.app",
       "saas-ai-starter.vercel.app",
     ],

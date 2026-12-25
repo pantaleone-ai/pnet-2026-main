@@ -44,7 +44,10 @@ checks.push({
   name: "llms.txt uses canonical absolute URLs",
   pass:
     has(llms, /CANONICAL_ORIGIN/) &&
-    has(read("lib/seo/ai-discovery.ts"), /https:\/\/pantaleone\.net/),
+    has(
+      read("lib/seo/ai-discovery.ts"),
+      /CANONICAL_ORIGIN\s*=\s*"https:\/\/www\.pantaleone\.net"/,
+    ),
   critical: true,
 });
 checks.push({
@@ -106,6 +109,14 @@ checks.push({
   critical: false,
 });
 checks.push({
+  name: "native CMS migration tool is registered for discovery",
+  pass:
+    has(read("config/nativeTools.ts"), /\/tools\/cms-migration/) &&
+    has(agents, /NATIVE_TOOLS/) &&
+    has(read("lib/seo/ai-discovery.ts"), /\/tools\/cms-migration/),
+  critical: true,
+});
+checks.push({
   name: "robots allows /agents.md",
   pass: has(robots, /agents\.md/),
   critical: true,
@@ -156,9 +167,12 @@ checks.push({
 checks.push({
   name: "layout JSON-LD has WebSite/Person/Organization with stable @id",
   pass:
-    has(layout, /#website/) &&
-    has(layout, /#person/) &&
-    has(layout, /#organization/),
+    has(layout, /getWebSiteJsonLd/) &&
+    has(layout, /getPersonJsonLd/) &&
+    has(layout, /getOrganizationJsonLd/) &&
+    has(layout, /ENTITY\.website\.id/) &&
+    has(layout, /ENTITY\.person\.id/) &&
+    has(layout, /ENTITY\.org\.id/),
   critical: true,
 });
 const blogPost = read("app/(app)/(root)/blog/[slug]/page.tsx");
