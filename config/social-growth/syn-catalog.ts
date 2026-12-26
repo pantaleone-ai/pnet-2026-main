@@ -3407,4 +3407,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "shapes kinetic geometry soak stain pools 33975396",
     format: "avif",
   },
+  {
+    id: "2026-11-08-metal-atmospheric-abstraction-staircase-cascade-26990568",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-08-metal-atmospheric-abstraction-staircase-cascade-26990568.avif",
+    firstSeen: "2026-11-08",
+    descriptor: "metal atmospheric abstraction staircase cascade 26990568",
+    format: "avif",
+  },
+  {
+    id: "2026-11-08-enamel-spatial-abstraction-flowing-contours-28162569",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-08-enamel-spatial-abstraction-flowing-contours-28162569.avif",
+    firstSeen: "2026-11-08",
+    descriptor: "enamel spatial abstraction flowing contours 28162569",
+    format: "avif",
+  },
+  {
+    id: "2026-11-08-composition-light-and-shadow-study-folded-planes-68707573",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-08-composition-light-and-shadow-study-folded-planes-68707573.avif",
+    firstSeen: "2026-11-08",
+    descriptor: "composition light and shadow study folded planes 68707573",
+    format: "avif",
+  },
 ];
