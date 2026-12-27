@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import type { FC } from "react";
 import React, { memo, useCallback } from "react";
 import NavigationAiSnippets from "./navigations/ai-snippets/NavigationAiSnippets";
+import NavigationBlog from "./navigations/blog/NavigationBlog";
 import NavigationConsulting from "./navigations/consulting/NavigationConsulting";
 import NavigationShop from "./navigations/shop/NavigationShop";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ const navigationComponents: Record<string, React.ComponentType> = {
   Consulting: NavigationConsulting,
   Shop: NavigationShop,
   "AI Snippets": NavigationAiSnippets,
+  Blog: NavigationBlog,
 };
 
 const DesktopHeader: FC<Props> = memo(({ activePath }) => {

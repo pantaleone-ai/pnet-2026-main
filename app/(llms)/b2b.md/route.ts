@@ -32,6 +32,7 @@ Canonical pricing: ${CANONICAL_ORIGIN}/services (Workflow Assessment $2,500; Eng
 - Services: ${CANONICAL_ORIGIN}/services
 - AI Readiness Guide: ${CANONICAL_ORIGIN}/resources/ai-readiness-guide
 - Apps: ${CANONICAL_ORIGIN}/apps
+- AI Snippets: ${CANONICAL_ORIGIN}/ai-snippets
 - B2B AI Chatbot: ${CANONICAL_ORIGIN}/custom-business-chatbot
 - Contact: ${CANONICAL_ORIGIN}/contact?b2b=true
 `;

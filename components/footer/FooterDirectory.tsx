@@ -19,6 +19,7 @@ const PANTALEONE_GROUP: DirectoryGroup = {
   links: [
     { label: "Services", href: "/services" },
     { label: "AI Blueprints", href: "/ai-blueprints" },
+    { label: "AI Snippets", href: "/ai-snippets" },
     { label: "B2B Solutions", href: "/b2b" },
     { label: "Apps", href: "/apps" },
     { label: "AI Apps", href: "/shop/ai-apps" },

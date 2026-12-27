@@ -90,6 +90,7 @@ For teams with a queue of workflows, worked down one system at a time.
 
 - Apps: ${CANONICAL_ORIGIN}/apps
 - AI Blueprints: ${CANONICAL_ORIGIN}/ai-blueprints
+- AI Snippets: ${CANONICAL_ORIGIN}/ai-snippets
 - B2B: ${CANONICAL_ORIGIN}/b2b
 - AI Readiness Guide: ${CANONICAL_ORIGIN}/resources/ai-readiness-guide
 - Contact: ${CANONICAL_ORIGIN}/contact

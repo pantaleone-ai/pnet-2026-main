@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 
 import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { SITE_INFO } from "@/config/seo/site";
+import { getAiSnippets } from "@/features/ai-snippets/data/aiSnippetSource";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getLLMText } from "@/features/blog/lib/get-llm-text";
 import { getProjects } from "@/features/projects/data/projectSource";
@@ -15,6 +16,7 @@ const allCategories = getCategories();
 
 const allPosts = getBlogPosts();
 const PROJECTS = getProjects();
+const AI_SNIPPETS = getAiSnippets();
 
 const aboutText = `## About
 
@@ -82,6 +84,16 @@ async function getBlogContent() {
   return text.join("\n\n");
 }
 
+const aiSnippetsText = `## AI Snippets
+
+Short, reusable code examples and engineering patterns. Machine-readable index: ${CANONICAL_ORIGIN}/ai-snippets/index.json
+
+${AI_SNIPPETS.map(
+  (snippet) =>
+    `### ${snippet.title}\n\n${snippet.description}\n\nURL: ${CANONICAL_ORIGIN}/ai-snippets/${snippet.slug}\nMarkdown: ${CANONICAL_ORIGIN}/ai-snippets.mdx/${snippet.slug}`,
+).join("\n\n")}
+`;
+
 async function getContent() {
   const shopText = `## Shop
 
@@ -103,7 +115,7 @@ ${products.map((product) => {
 }).join("\n\n")}
 `;
 
-  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug].</SYSTEM>
+  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, AI snippet, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug]. For the snippet index use ${CANONICAL_ORIGIN}/ai-snippets/index.json and per-snippet Markdown at ${CANONICAL_ORIGIN}/ai-snippets.mdx/[slug].</SYSTEM>
 
 # pantaleone.net
 
@@ -114,6 +126,7 @@ ${servicesText}
 ${aiAppsText}
 ${projectsText}
 ${shopText}
+${aiSnippetsText}
 
 ## Selected authority articles (full archive excluded to keep this file cacheable; see sitemap and /blog.mdx/[slug])
 

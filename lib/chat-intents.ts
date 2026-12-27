@@ -95,6 +95,7 @@ We build practical AI products, custom software, and automation systems. I can h
 - **[Explore our services](${SITE}/services)** — AI agents, workflow automation, integration, and custom software
 - **[Browse our live AI apps](${SITE}/apps)** — try what we've shipped
 - **[AI blueprints](${SITE}/ai-blueprints)** — real agents, workflows, architecture, and implementation details
+- **[AI snippets](${SITE}/ai-snippets)** — short, reusable code examples and engineering patterns
 
 What are you looking to do?`;
 
@@ -137,7 +138,7 @@ Then bring one painful workflow to [the contact page](${SITE}/contact) and we'll
 
 const BLOG_REPLY = `Technical writeups live on [the blog](${SITE}/blog) — agents, builds, and implementation notes.
 
-Ask me about a specific topic and I'll find the matching post, or browse [AI blueprints](${SITE}/ai-blueprints) for full implementations.`;
+Ask me about a specific topic and I'll find the matching post, browse [AI snippets](${SITE}/ai-snippets) for copyable code, or browse [AI blueprints](${SITE}/ai-blueprints) for full implementations.`;
 
 export function matchIntent(message: string): ChatIntent | null {
   const q = normalize(message);

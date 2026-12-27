@@ -361,8 +361,20 @@ describe("AI Snippets navigation and reciprocal discovery", () => {
       item?.subNavigationLinks?.some((sub) => sub.href === "/ai-snippets"),
     ).toBe(true);
 
+    const blogItem = NAVIGATION_LINKS.find((link) => link.label === "Blog");
+    expect(blogItem?.href).toBe("/blog");
+    expect(
+      blogItem?.subNavigationLinks?.some(
+        (sub) => sub.label === "AI Snippets" && sub.href === "/ai-snippets",
+      ),
+    ).toBe(true);
+    expect(
+      blogItem?.subNavigationLinks?.some((sub) => sub.href === "/blog"),
+    ).toBe(true);
+
     const desktop = read("components/header/desktop/DesktopHeader.tsx");
     expect(desktop).toContain('"AI Snippets": NavigationAiSnippets');
+    expect(desktop).toContain("Blog: NavigationBlog");
     expect(desktop).toContain('activePath.startsWith("/ai-snippets")');
 
     const mobile = read("components/header/mobile/MenuButton.tsx");
@@ -537,6 +549,19 @@ describe("AI Snippets SEO and discovery surfaces", () => {
     expect(read("app/(llms)/ai-snippets.mdx/[slug]/route.ts")).toContain(
       "force-static",
     );
+    expect(read("app/(llms)/llms-full.txt/route.ts")).toContain(
+      "getAiSnippets",
+    );
+    expect(read("app/(llms)/services.md/route.ts")).toContain(
+      "/ai-snippets",
+    );
+    expect(read("app/(llms)/b2b.md/route.ts")).toContain("/ai-snippets");
+    expect(read("app/rss.xml/route.ts")).toContain("getAiSnippets");
+    expect(read("components/footer/FooterDirectory.tsx")).toContain(
+      'href: "/ai-snippets"',
+    );
+    expect(read("features/chat/store.ts")).toContain("AI snippets");
+    expect(read("lib/chat-intents.ts")).toContain("/ai-snippets");
   });
 });
 
