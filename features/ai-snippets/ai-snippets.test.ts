@@ -354,12 +354,10 @@ describe("AI Snippets search and filters", () => {
 });
 
 describe("AI Snippets navigation and reciprocal discovery", () => {
-  it("registers AI Snippets in shared desktop and mobile navigation", () => {
-    const item = NAVIGATION_LINKS.find((link) => link.label === "AI Snippets");
-    expect(item?.href).toBe("/ai-snippets");
+  it("keeps AI Snippets out of top-level navigation and under Blog", () => {
     expect(
-      item?.subNavigationLinks?.some((sub) => sub.href === "/ai-snippets"),
-    ).toBe(true);
+      NAVIGATION_LINKS.some((link) => link.label === "AI Snippets"),
+    ).toBe(false);
 
     const blogItem = NAVIGATION_LINKS.find((link) => link.label === "Blog");
     expect(blogItem?.href).toBe("/blog");
@@ -373,7 +371,7 @@ describe("AI Snippets navigation and reciprocal discovery", () => {
     ).toBe(true);
 
     const desktop = read("components/header/desktop/DesktopHeader.tsx");
-    expect(desktop).toContain('"AI Snippets": NavigationAiSnippets');
+    expect(desktop).not.toContain("NavigationAiSnippets");
     expect(desktop).toContain("Blog: NavigationBlog");
     expect(desktop).toContain('activePath.startsWith("/ai-snippets")');
 
