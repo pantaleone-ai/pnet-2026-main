@@ -3431,4 +3431,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "composition light and shadow study folded planes 68707573",
     format: "avif",
   },
+  {
+    id: "2026-11-08-contrast-generative-geometry-tessellation-9989720",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-08-contrast-generative-geometry-tessellation-9989720.avif",
+    firstSeen: "2026-11-08",
+    descriptor: "contrast generative geometry tessellation 9989720",
+    format: "avif",
+  },
+  {
+    id: "2026-11-09-travertine-color-field-calligraphic-beams-66496157",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-09-travertine-color-field-calligraphic-beams-66496157.avif",
+    firstSeen: "2026-11-09",
+    descriptor: "travertine color field calligraphic beams 66496157",
+    format: "avif",
+  },
+  {
+    id: "2026-11-09-organized-light-and-shadow-study-floating-discs-58230223",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-09-organized-light-and-shadow-study-floating-discs-58230223.avif",
+    firstSeen: "2026-11-09",
+    descriptor: "organized light and shadow study floating discs 58230223",
+    format: "avif",
+  },
 ];
