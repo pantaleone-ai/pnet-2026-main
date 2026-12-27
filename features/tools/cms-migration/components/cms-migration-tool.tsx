@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { MIGRATION_SOURCES } from "../constants";
 import { trackCmsMigrationEvent } from "../analytics";
 import { MAX_INPUT_BYTES } from "../engine/limits";
+import { sourceSupportsMapping } from "../engine/types";
 import type {
   ClientMigrationResult,
   Collection,
@@ -47,14 +48,17 @@ const MAPPING_FIELDS: Array<{
   required?: boolean;
 }> = [
   { key: "title", label: "Title", required: true },
-  { key: "content", label: "Content (HTML)", required: true },
+  { key: "content", label: "Content", required: true },
   { key: "slug", label: "Slug or handle" },
   { key: "date", label: "Published date" },
-  { key: "description", label: "Description" },
+  { key: "updated", label: "Updated date" },
+  { key: "description", label: "Description or SEO description" },
+  { key: "seoTitle", label: "SEO title" },
   { key: "author", label: "Author" },
   { key: "tags", label: "Tags" },
   { key: "categories", label: "Categories" },
   { key: "url", label: "Canonical URL" },
+  { key: "featuredImage", label: "Featured image URL" },
   { key: "status", label: "Status" },
 ];
 
@@ -328,7 +332,7 @@ export default function CmsMigrationTool() {
   const currentSource =
     MIGRATION_SOURCES.find((item) => item.id === source) ??
     MIGRATION_SOURCES[0]!;
-  const isCsv = source !== "wordpress-wxr";
+  const supportsMapping = sourceSupportsMapping(source);
 
   useEffect(() => {
     trackCmsMigrationEvent("cms_migration_page_view");
@@ -431,15 +435,15 @@ export default function CmsMigrationTool() {
 
   async function run() {
     if (!loadedFile || !inspection) return;
-    if (isCsv && mapping && (!mapping.title || !mapping.content)) {
-      setError("Map both a title column and a content column before converting.");
+    if (supportsMapping && mapping && (!mapping.title || !mapping.content)) {
+      setError("Map both a title field and a content field before converting.");
       return;
     }
     const options: MigrationOptions = {
       collection,
       postUrlPrefix,
       pageUrlPrefix,
-      ...(isCsv && mapping ? { mapping } : {}),
+      ...(supportsMapping && mapping ? { mapping } : {}),
     };
     const input: MigrationInput = {
       source,
@@ -515,7 +519,7 @@ export default function CmsMigrationTool() {
     phase === "ready" &&
     Boolean(loadedFile) &&
     Boolean(inspection) &&
-    (!isCsv || Boolean(mapping?.title && mapping.content));
+    (!supportsMapping || Boolean(mapping?.title && mapping.content));
 
   return (
     <div className="space-y-6">
@@ -536,7 +540,7 @@ export default function CmsMigrationTool() {
         <div
           role="radiogroup"
           aria-label="Source format"
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
         >
           {MIGRATION_SOURCES.map((item) => {
             const active = item.id === source;
@@ -650,13 +654,24 @@ export default function CmsMigrationTool() {
             className="flex items-start gap-3 rounded-md border border-edge bg-muted/30 p-4 text-sm"
           >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
-            <p>
-              Detected {inspection.sourceLabel}: {inspection.recordCount}{" "}
-              {inspection.recordCount === 1 ? "record" : "records"}.
-              {inspection.warnings.length > 0
-                ? ` ${inspection.warnings.join(" ")}`
-                : ""}
-            </p>
+            <div>
+              <p>
+                Detected {inspection.sourceLabel}: {inspection.recordCount}{" "}
+                {inspection.recordCount === 1 ? "record" : "records"}.
+                {inspection.warnings.length > 0
+                  ? ` ${inspection.warnings.join(" ")}`
+                  : ""}
+              </p>
+              {inspection.detection && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Signature: {inspection.detection.format} ·{" "}
+                  {inspection.detection.confidence} confidence.
+                  {inspection.detection.evidence.length > 0
+                    ? ` ${inspection.detection.evidence.join(" ")}`
+                    : ""}
+                </p>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -671,14 +686,15 @@ export default function CmsMigrationTool() {
               3. Configure output
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              WXR posts and pages are routed automatically. CSV records use one
-              collection. Frontmatter covers title, slug, description, date,
-              author, tags, categories, source and unmapped metadata.
+              WordPress WXR and Squarespace posts and pages are routed
+              automatically. CSV and JSON records use one collection. Map fields
+              when a source does not provide standard names; unmapped fields stay
+              in metadata.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            {isCsv && (
+            {supportsMapping && (
               <div className="space-y-2">
                 <Label htmlFor="cms-collection">Collection</Label>
                 <select
@@ -724,9 +740,11 @@ export default function CmsMigrationTool() {
             </div>
           </div>
 
-          {isCsv && mapping && inspection.headers.length > 0 && (
+          {supportsMapping && mapping && inspection.headers.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-medium">CSV columns</h3>
+              <h3 className="text-sm font-medium">
+                {source === "generic-json" ? "JSON fields" : "Source fields"}
+              </h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {MAPPING_FIELDS.map((field) => (
                   <div key={field.key} className="space-y-2">

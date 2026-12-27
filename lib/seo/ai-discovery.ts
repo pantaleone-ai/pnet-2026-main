@@ -120,7 +120,7 @@ export const CORE_PAGES: CorePage[] = [
   {
     path: "/tools/cms-migration",
     label: "AI CMS Migrator",
-    why: "Free browser-based AI CMS migration tool that converts WordPress WXR, Shopify blog CSV, and mapped CSV exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
+    why: "Free browser-based AI CMS migration tool that converts WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, and mapped JSON exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
   },
 ];
 

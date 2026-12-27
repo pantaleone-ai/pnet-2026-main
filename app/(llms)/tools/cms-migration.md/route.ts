@@ -3,13 +3,16 @@ import { CANONICAL_ORIGIN } from "@/lib/seo/ai-discovery";
 const content = `# AI CMS Migrator
 
 > Canonical URL: ${CANONICAL_ORIGIN}/tools/cms-migration
-> Summary: Free browser-based AI CMS migration tool that converts WordPress WXR, Shopify blog CSV, and mapped generic CSV exports into validated MDX for Next.js, with a migration report, redirect examples, manifest, and ZIP package. Files are processed locally and are not uploaded.
+> Summary: Free browser-based AI CMS migration tool that converts WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, and mapped JSON exports into validated MDX for Next.js, with a migration report, redirect examples, manifest, and ZIP package. Files are processed locally and are not uploaded.
 
 ## What it converts
 
 - WordPress WXR: published posts and pages with core fields, terms, authors, dates, and available SEO descriptions. Other post types and non-published records are skipped and reported.
+- Wix CMS CSV: one CMS collection per file with text, rich content, dates treated as UTC, image URLs, references, and system fields when present. It is collection content only, not a full Wix site.
+- Webflow CMS CSV: one collection export with name, slug, rich text or plain text, dates, SEO fields, tags, categories, and image URLs. It does not include Webflow site code, and asset URLs can expire if the original site is deleted.
+- Squarespace XML: partial WordPress-compatible XML export. Posts and pages are supported; products, drafts, custom CSS, and complete design layouts are not migrated.
 - Shopify blog CSV: blog articles with Title and Body (HTML), plus available handles, dates, tags, authors, and descriptions. Products, orders, and customers are not supported.
-- Generic CSV: title and content columns plus optional slug, date, description, author, taxonomy, and URL columns mapped explicitly. Wix, Webflow, Squarespace, and AEM are not native sources.
+- Generic CSV and Generic JSON: title and content plus optional slug, dates, description, SEO title, author, taxonomy, featured image, and URL fields mapped explicitly. JSON arrays or supported wrapped record arrays are flattened to dot-path fields. AEM, Contentful, Sanity, Ghost, and Shopify products are not native sources.
 
 ## How it works
 
@@ -29,6 +32,7 @@ The ZIP contains content/posts and/or content/pages MDX files with frontmatter, 
 - Shortcodes and Liquid are kept as literal text with warnings; Gutenberg wrappers are handled while unknown block names are reported.
 - Internal links are checked only against migrated and known source paths. External URLs and unexported pages are not crawled.
 - Redirect examples are generated only when both the old and new paths are known; conflicts, loops, and missing targets are reported.
+- Wix and Webflow imports are one CMS collection CSV per file. Multiple-file collection merges, archive uploads, and native Contentful, Sanity, Ghost, Shopify product, and AEM adapters are not implemented.
 - Binary media is not downloaded or packaged; image and file URLs stay in the content.
 - Themes, templates, plugins, forms, users, passwords, comments, orders, products, customer data, and localised variants are not migrated.
 - A valid MDX file is not a complete website migration. Review the report and verify redirects, templates, data models, media, and canonical URLs in the destination project.

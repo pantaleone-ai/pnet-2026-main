@@ -1,9 +1,12 @@
-import { parseCsvTable, parseSpreadsheet, suggestCsvMapping } from "./csv";
-import { parseWordPressWxr } from "./wordpress-wxr";
 import { MAX_INPUT_BYTES } from "../limits";
 import {
+  getImportAdapter,
+  inspectImportFromText,
+  parseImportFromText,
+} from "../importers/registry";
+import { detectFormatFromText } from "../importers/detection";
+import {
   MigrationError,
-  isCsvSource,
   type AdapterResult,
   type CsvMapping,
   type DetectedFormat,
@@ -39,84 +42,17 @@ export function assertInputSize(bytes: Uint8Array): void {
 }
 
 export function detectFormat(text: string): DetectedFormat {
-  const trimmed = text.replace(/^\ufeff/, "").trimStart();
-  if (!trimmed) return "unknown";
-  if (trimmed.startsWith("<")) {
-    return /<(?:[a-z0-9_-]+:)?rss[\s>]/i.test(trimmed)
-      ? "wordpress-wxr"
-      : "unknown";
-  }
-  return "csv";
+  return detectFormatFromText(text);
 }
 
 export function sourceLabel(source: MigrationSource): string {
-  if (source === "wordpress-wxr") return "WordPress WXR";
-  if (source === "shopify-blog-csv") return "Shopify blog CSV";
-  return "Generic CSV";
-}
-
-function assertSelectionMatches(
-  source: MigrationSource,
-  detected: DetectedFormat,
-): void {
-  if (source === "wordpress-wxr" && detected !== "wordpress-wxr") {
-    throw new MigrationError(
-      "SOURCE_MISMATCH",
-      "The selected source is WordPress WXR, but the file does not look like a WXR export.",
-    );
-  }
-  if (isCsvSource(source) && detected !== "csv") {
-    throw new MigrationError(
-      "SOURCE_MISMATCH",
-      "The selected source is CSV, but the file does not look like CSV text.",
-    );
-  }
-  if (detected === "unknown") {
-    throw new MigrationError(
-      "SOURCE_UNRECOGNIZED",
-      "The file format could not be recognized.",
-    );
-  }
+  return getImportAdapter(source).label;
 }
 
 export function inspectSource(input: MigrationInput): SourceInspection {
   assertInputSize(input.bytes);
   const text = decodeSource(input.bytes);
-  const detectedFormat = detectFormat(text);
-  assertSelectionMatches(input.source, detectedFormat);
-
-  if (input.source === "wordpress-wxr") {
-    const parsed = parseWordPressWxr(text);
-    return {
-      detectedFormat,
-      source: input.source,
-      sourceLabel: parsed.formatLabel,
-      headers: [],
-      recordCount: parsed.records.length,
-      warnings: (parsed.diagnostics ?? []).map((item) => item.message),
-    };
-  }
-
-  const { headers, rows } = parseCsvTable(text);
-  const warnings: string[] = [];
-  if (input.source === "shopify-blog-csv") {
-    const mapping = suggestCsvMapping(headers);
-    if (!mapping.title || !mapping.content) {
-      throw new MigrationError(
-        "SHOPIFY_HEADERS_NOT_FOUND",
-        "The CSV does not contain the Title and Body (HTML) fields of a Shopify article export.",
-      );
-    }
-  }
-  return {
-    detectedFormat,
-    source: input.source,
-    sourceLabel: sourceLabel(input.source),
-    headers,
-    suggestedMapping: suggestCsvMapping(headers),
-    recordCount: rows.length,
-    warnings,
-  };
+  return inspectImportFromText(input, text);
 }
 
 export function extractRecords(
@@ -124,16 +60,7 @@ export function extractRecords(
   options: MigrationOptions,
   text: string,
 ): AdapterResult {
-  const detected = detectFormat(text);
-  assertSelectionMatches(input.source, detected);
-  if (input.source === "wordpress-wxr") {
-    return parseWordPressWxr(text);
-  }
-  return parseSpreadsheet(
-    text,
-    input.source as "shopify-blog-csv" | "generic-csv",
-    options.mapping,
-  );
+  return parseImportFromText(input, options, text);
 }
 
 export function mappingFromInspection(

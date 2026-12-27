@@ -1,0 +1,3 @@
+_id,title,slug,content,description,publishedDate,updatedDate,image,link,tags,category,status,_createdDate,_updatedDate,_owner
+wix-1,Wix Collection Guide,wix-guide,"<p>Wix <strong>rich</strong> body with <a href=""/articles/other"">link</a>.</p>",Excerpt for Wix,2024-05-01 08:30:00,2024-05-02 09:45:00,https://static.wixstatic.com/media/hero.jpg,https://example.com/wix-guide,"Guide, Wix",Guides,published,2024-05-01 08:30:00,2024-05-02 09:45:00,owner-1
+wix-2,Second Wix Item,second-wix,"<p>Second body.</p>",,2024-06-10T10:00:00Z,2024-06-11T10:00:00Z,,https://example.com/second-wix,Wix,Guides,,2024-06-10T10:00:00Z,2024-06-11T10:00:00Z,owner-1
