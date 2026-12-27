@@ -5,9 +5,9 @@ const MAX_INPUT_MIB = MAX_INPUT_BYTES / (1024 * 1024);
 
 export const CMS_MIGRATION_PAGE = {
   seo: {
-    title: "CMS Migration Tool: Convert Content to MDX | Pantaleone",
+    title: "AI CMS Migration Tool: Convert Content to MDX | Pantaleone",
     description:
-      "Convert CMS exports into structured MDX for Next.js. Preserve content and metadata, inspect conversion issues, and export migration-ready files.",
+      "AI CMS Migration Tool for Next.js: convert CMS exports into MDX, preserve content and metadata, inspect conversion issues, and export migration-ready files.",
   },
   breadcrumb: {
     label: "Breadcrumb",

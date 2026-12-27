@@ -88,9 +88,9 @@ const HEAD: HeadType[] = [
   },
   {
     page: "CmsMigration",
-    title: truncateTitle("CMS Migration Tool: Convert Content to MDX | Pantaleone"),
+    title: truncateTitle("AI CMS Migration Tool: Convert Content to MDX | Pantaleone"),
     description: truncateDescription(
-      "Convert CMS exports into structured MDX for Next.js. Preserve content and metadata, inspect conversion issues, and export migration-ready files.",
+      "AI CMS Migration Tool for Next.js: convert CMS exports into MDX, preserve content and metadata, inspect conversion issues, and export migration-ready files.",
     ),
     slug: "/tools/cms-migration",
   },

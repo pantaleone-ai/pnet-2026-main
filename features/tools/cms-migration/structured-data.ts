@@ -6,7 +6,7 @@ export function getCmsMigrationSoftwareJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "CMS Migration",
+    name: "AI CMS Migration Tool",
     url: `${siteConfig.url}/tools/cms-migration`,
     description: CMS_MIGRATION_PAGE.seo.description,
     applicationCategory: "DeveloperApplication",

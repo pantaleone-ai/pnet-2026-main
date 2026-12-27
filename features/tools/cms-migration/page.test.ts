@@ -63,10 +63,10 @@ describe("CMS migration page metadata and structured data", () => {
     const page = HEAD.find((item: HeadType) => item.page === "CmsMigration");
     expect(page).toBeDefined();
     expect(page?.title).toBe(
-      "CMS Migration Tool: Convert Content to MDX | Pantaleone",
+      "AI CMS Migration Tool: Convert Content to MDX | Pantaleone",
     );
     expect(page?.description).toBe(
-      "Convert CMS exports into structured MDX for Next.js. Preserve content and metadata, inspect conversion issues, and export migration-ready files.",
+      "AI CMS Migration Tool for Next.js: convert CMS exports into MDX, preserve content and metadata, inspect conversion issues, and export migration-ready files.",
     );
 
     const metadata = getPageMetadata(page!);
@@ -89,7 +89,7 @@ describe("CMS migration page metadata and structured data", () => {
     expect(software).toMatchObject({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "CMS Migration",
+      name: "AI CMS Migration Tool",
       url: `${siteConfig.url}/tools/cms-migration`,
       description: CMS_MIGRATION_PAGE.seo.description,
       applicationCategory: "DeveloperApplication",
@@ -121,10 +121,10 @@ describe("CMS migration page metadata and structured data", () => {
 
   it("uses the approved hero and keeps a small, ordered set of unique sections", () => {
     expect(CMS_MIGRATION_PAGE.seo.title).toBe(
-      "CMS Migration Tool: Convert Content to MDX | Pantaleone",
+      "AI CMS Migration Tool: Convert Content to MDX | Pantaleone",
     );
     expect(CMS_MIGRATION_PAGE.seo.description).toBe(
-      "Convert CMS exports into structured MDX for Next.js. Preserve content and metadata, inspect conversion issues, and export migration-ready files.",
+      "AI CMS Migration Tool for Next.js: convert CMS exports into MDX, preserve content and metadata, inspect conversion issues, and export migration-ready files.",
     );
     expect(CMS_MIGRATION_PAGE.hero.title).toBe(
       "Move your content. Keep the important parts.",
