@@ -1,3 +1,4 @@
+import { getAiSnippets } from "@/features/ai-snippets/data/aiSnippetSource";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getBlueprints } from "@/features/blueprints/data/blueprintSource";
 import { getProducts } from "@/features/shop/data/shopSource";
@@ -16,16 +17,30 @@ export async function GET() {
     (a, b) => new Date(b.created).getTime() - new Date(a.created).getTime(),
   );
 
-  // Feed-level date tracks the newest post, not the build.
-  const latestPostDate =
-    posts[0]?.created !== undefined
-      ? new Date(posts[0].created)
-      : BUILD_DATE;
+  const blueprints = getBlueprints();
+  const snippets = getAiSnippets();
+
+  // Feed-level date tracks the newest published content, not the build.
+  const latestDates = [
+    posts[0]?.created,
+    blueprints[0]?.created,
+    snippets.reduce((latest, snippet) => {
+      const date = snippet.updatedAt ?? snippet.date;
+      return !latest || new Date(date).getTime() > new Date(latest).getTime()
+        ? date
+        : latest;
+    }, ""),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new Date(value).getTime());
+  const latestPostDate = latestDates.length
+    ? new Date(Math.max(...latestDates))
+    : BUILD_DATE;
 
   const feed = new Feed({
-    title: "Pantaleone.net AI Product and Blog RSS Feed",
+    title: "Pantaleone.net AI Product, Blog, and Snippet RSS Feed",
     description:
-      "Latest products, posts, and AI blueprints from Pantaleone.net",
+      "Latest products, posts, AI blueprints, and AI snippets from Pantaleone.net",
     id: getBaseUrl(),
     link: getBaseUrl(),
     language: "en",
@@ -57,7 +72,6 @@ export async function GET() {
   });
 
   // Add AI blueprints to RSS feed
-  const blueprints = getBlueprints();
   blueprints.forEach((blueprint) => {
     feed.addItem({
       title: blueprint.title,
@@ -76,6 +90,24 @@ export async function GET() {
       ],
       date: new Date(blueprint.lastUpdated || blueprint.created),
       published: new Date(blueprint.created),
+    });
+  });
+
+  // Add AI snippets to RSS feed
+  snippets.forEach((snippet) => {
+    feed.addItem({
+      title: snippet.title,
+      id: getBaseUrl(`/ai-snippets/${snippet.slug}`),
+      link: getBaseUrl(`/ai-snippets/${snippet.slug}`),
+      description: snippet.description,
+      content: snippet.description,
+      author: [{ name: snippet.author }],
+      category: [
+        ...snippet.frameworks.map((name) => ({ name })),
+        ...snippet.topics.map((name) => ({ name })),
+      ],
+      date: new Date(snippet.updatedAt ?? snippet.date),
+      published: new Date(snippet.date),
     });
   });
 

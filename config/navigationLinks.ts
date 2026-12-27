@@ -157,6 +157,20 @@ const NAVIGATION_LINKS: NavigationLinkType[] = [
     icon: BlogIcon,
     href: "/blog",
     label: "Blog",
+    subNavigationLinks: [
+      {
+        href: "/blog",
+        label: "Blog",
+        description: truncateDescription("Long-form technical articles", 30),
+        icon: BlogIcon,
+      },
+      {
+        href: "/ai-snippets",
+        label: "AI Snippets",
+        description: truncateDescription("Code examples and patterns", 30),
+        icon: Code2Icon,
+      },
+    ],
   },
   // {
   //   icon: ContactIcon,

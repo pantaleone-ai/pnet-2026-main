@@ -122,6 +122,10 @@ references, duplicate snippet slugs, and unknown topics throw during
 - `/ai-snippets/index.json` - machine-readable index (published only)
 - `/ai-snippets.mdx/[slug]` - Markdown representation (published only)
 
+Published snippets are also linked from the main `/rss.xml` feed, the footer
+directory, `llms.txt`, `llms-full.txt`, `agents.md`, `index.md`, `services.md`,
+`b2b.md`, the chat quick links, and the consolidated `/sitemap.xml`.
+
 ## Adding a snippet
 
 1. Add `features/ai-snippets/content/<slug>.mdx` with valid frontmatter.

@@ -43,6 +43,11 @@ export const DEFAULT_QUICK_LINKS: QuickLink[] = [
       "Real agents, workflows, architecture, and implementation details",
     href: "/ai-blueprints",
   },
+  {
+    label: "AI snippets",
+    description: "Short, reusable code examples and engineering patterns",
+    href: "/ai-snippets",
+  },
 ];
 
 const SUGGESTION_SETS: { match: RegExp; suggestions: string[] }[] = [

@@ -232,7 +232,14 @@ checks.push({
     has(agents, /AI Snippets/) &&
     has(robots, /ai-snippets\/feed\.xml/) &&
     has(robots, /ai-snippets\/index\.json/) &&
-    has(sitemap, /ai-snippets/),
+    has(sitemap, /ai-snippets/) &&
+    has(read("app/(llms)/llms-full.txt/route.ts"), /getAiSnippets/) &&
+    has(read("app/(llms)/services.md/route.ts"), /\/ai-snippets/) &&
+    has(read("app/(llms)/b2b.md/route.ts"), /\/ai-snippets/) &&
+    has(read("app/rss.xml/route.ts"), /getAiSnippets/) &&
+    has(read("components/footer/FooterDirectory.tsx"), /\/ai-snippets/) &&
+    has(read("features/chat/store.ts"), /\/ai-snippets/) &&
+    has(read("lib/chat-intents.ts"), /\/ai-snippets/),
   critical: true,
 });
 
