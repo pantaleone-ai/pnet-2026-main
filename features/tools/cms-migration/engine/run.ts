@@ -36,7 +36,7 @@ import {
   type RedirectEntry,
   type SourceRecord,
   type SourceInspection,
-  isCsvSource,
+  sourceSupportsMapping,
 } from "./types";
 
 interface Candidate {
@@ -306,7 +306,7 @@ export async function runMigration(
       metadataRetained: 0,
     };
 
-    if (input.source === "wordpress-wxr") {
+    if (adapter.preserveSourceCollection) {
       const collection = collectionFor(record);
       if (!collection) {
         markSkipped(
@@ -771,7 +771,9 @@ export async function runMigration(
       collection: options.collection,
       postUrlPrefix: normalizeUrlPrefix(options.postUrlPrefix, "blog") || "/",
       pageUrlPrefix: normalizeUrlPrefix(options.pageUrlPrefix, "") || "/",
-      ...(isCsvSource(input.source) ? { mapping: options.mapping } : {}),
+      ...(sourceSupportsMapping(input.source)
+        ? { mapping: options.mapping }
+        : {}),
     },
     counts,
     metrics,
@@ -870,7 +872,9 @@ export async function runMigration(
       collection: options.collection,
       postUrlPrefix: normalizeUrlPrefix(options.postUrlPrefix, "blog") || "/",
       pageUrlPrefix: normalizeUrlPrefix(options.pageUrlPrefix, "") || "/",
-      ...(isCsvSource(input.source) ? { mapping: options.mapping } : {}),
+      ...(sourceSupportsMapping(input.source)
+        ? { mapping: options.mapping }
+        : {}),
     },
     records: outcomeRecords.map((record) => ({
       sourceId: record.sourceId,

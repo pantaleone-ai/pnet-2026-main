@@ -1,0 +1,4 @@
+Name,Slug,Collection ID,Collection Name,Item ID,Archived,Draft,Created On,Updated On,Published On,Rich Text,Plain Text,Main Image,SEO Title,SEO Description,Author,Tags,Category
+Webflow Article,webflow-article,collection-1,Blog Posts,wf-1,false,false,2024-04-01T09:00:00Z,2024-04-03T09:00:00Z,2024-04-02T12:00:00Z,"<p>Webflow <strong>rich</strong> body.</p>",Webflow plain body,https://cdn.prod.website-files.com/example/hero.jpg,Webflow SEO Title,Webflow SEO description,Matt,"News, Updates",Guides
+Plain Fallback,plain-fallback,collection-1,Blog Posts,wf-2,false,false,2024-04-04T09:00:00Z,2024-04-04T09:00:00Z,2024-04-04T09:00:00Z,,Plain text fallback body,https://cdn.prod.website-files.com/example/plain.jpg,,Plain description,Matt,News,Guides
+Draft Item,draft-item,collection-1,Blog Posts,wf-3,false,true,2024-04-05T09:00:00Z,2024-04-05T09:00:00Z,2024-04-05T12:00:00Z,<p>Draft body.</p>,,https://cdn.prod.website-files.com/example/draft.jpg,,,Guest,,Guides

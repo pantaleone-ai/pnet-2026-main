@@ -15,7 +15,7 @@ export const NATIVE_TOOLS: NativeTool[] = [
     href: "/tools/cms-migration",
     category: "Developer tool",
     description:
-      "Convert WordPress WXR, Shopify blog CSV, or mapped CSV exports into validated MDX with redirect examples, a report, and a migration package. Free and browser-based.",
+      "Convert WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, or mapped JSON exports into validated MDX with redirect examples, a report, and a migration package. Free and browser-based.",
     image: {
       src: "/images/projects/cms-migration/cms-migration-hero.avif",
       alt: "CMS migration utility on a phone showing WordPress WXR, Shopify blog CSV, and generic CSV source options",

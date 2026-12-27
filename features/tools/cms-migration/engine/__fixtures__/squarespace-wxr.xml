@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0"
+  xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:wp="http://wordpress.org/export/1.2/">
+  <channel>
+    <title>Example Squarespace Site</title>
+    <link>https://example.com</link>
+    <description>Partial Squarespace export</description>
+    <generator>Squarespace</generator>
+    <wp:wxr_version>1.2</wp:wxr_version>
+
+    <item>
+      <title>Squarespace Journal Post</title>
+      <link>https://example.com/journal/squarespace-post</link>
+      <dc:creator><![CDATA[Matt]]></dc:creator>
+      <pubDate>Wed, 08 May 2024 10:00:00 +0000</pubDate>
+      <content:encoded><![CDATA[<p>A Squarespace post body with <strong>formatting</strong>.</p><a href="/about">About</a>]]></content:encoded>
+      <excerpt:encoded><![CDATA[<p>Squarespace excerpt.</p>]]></excerpt:encoded>
+      <wp:post_id>201</wp:post_id>
+      <wp:post_date>2024-05-08 10:00:00</wp:post_date>
+      <wp:post_date_gmt>2024-05-08 10:00:00</wp:post_date_gmt>
+      <wp:post_modified>2024-05-09 10:00:00</wp:post_modified>
+      <wp:post_modified_gmt>2024-05-09 10:00:00</wp:post_modified_gmt>
+      <wp:post_name>squarespace-post</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>post</wp:post_type>
+    </item>
+
+    <item>
+      <title>About the Studio</title>
+      <link>https://example.com/about</link>
+      <dc:creator><![CDATA[Matt]]></dc:creator>
+      <pubDate>Thu, 09 May 2024 10:00:00 +0000</pubDate>
+      <content:encoded><![CDATA[<p>A Squarespace page body.</p>]]></content:encoded>
+      <wp:post_id>202</wp:post_id>
+      <wp:post_date>2024-05-09 10:00:00</wp:post_date>
+      <wp:post_date_gmt>2024-05-09 10:00:00</wp:post_date_gmt>
+      <wp:post_name>about</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>page</wp:post_type>
+    </item>
+
+    <item>
+      <title>Archived Squarespace Product</title>
+      <link>https://example.com/shop/widget</link>
+      <content:encoded><![CDATA[<p>Product data is outside the content import.</p>]]></content:encoded>
+      <wp:post_id>203</wp:post_id>
+      <wp:post_name>widget</wp:post_name>
+      <wp:status>publish</wp:status>
+      <wp:post_type>product</wp:post_type>
+    </item>
+
+    <item>
+      <title>Squarespace Draft</title>
+      <content:encoded><![CDATA[<p>Draft body.</p>]]></content:encoded>
+      <wp:post_id>204</wp:post_id>
+      <wp:post_name>draft</wp:post_name>
+      <wp:status>draft</wp:status>
+      <wp:post_type>post</wp:post_type>
+    </item>
+  </channel>
+</rss>

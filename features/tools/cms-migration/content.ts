@@ -37,7 +37,7 @@ export const CMS_MIGRATION_PAGE = {
     outputNote:
       "A completed run produces MDX with frontmatter, redirect examples, a migration report, a manifest and a ZIP package.",
     unsupportedNote:
-      "Wix, Webflow, Squarespace and AEM are not native sources. Generic CSV only works when the export's columns match a mapping you configure.",
+      "AEM, Contentful, Sanity, Ghost, Shopify products, and multi-file site exports are not native sources in this build. Generic CSV or Generic JSON works when the export's fields match a mapping you configure.",
   },
   workflow: {
     id: "how-it-works",
@@ -169,6 +169,10 @@ export const CMS_MIGRATION_PAGE = {
         title: "Invalid dates",
         text: "The original value is preserved with a warning instead of being replaced with today's date.",
       },
+      {
+        title: "Platform exports",
+        text: "Wix and Webflow imports use one CMS collection CSV per file. Squarespace imports use the partial WordPress-compatible XML export. These are content imports, not complete site copies.",
+      },
     ],
     excludedHeading: "Not migrated by this tool",
     excluded: [
@@ -217,7 +221,7 @@ export const CMS_MIGRATION_PAGE = {
       {
         question: "Which CMS exports can I convert?",
         answer:
-          "Published WordPress WXR posts and pages, Shopify blog article CSV and generic CSV with explicit column mapping. Wix, Webflow, Squarespace and AEM are not native adapters; a CSV from those systems only works through Generic CSV when its columns map correctly.",
+          "Published WordPress WXR posts and pages, Wix CMS collection CSV, Webflow CMS collection CSV, Squarespace WordPress-compatible XML, Shopify blog article CSV, and Generic CSV or Generic JSON with explicit field mapping. AEM, Contentful, Sanity, Ghost and Shopify products are not native adapters in this build.",
       },
       {
         question: "Are my files uploaded or processed on a server?",

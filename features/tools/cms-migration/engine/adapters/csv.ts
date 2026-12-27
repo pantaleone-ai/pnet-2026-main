@@ -11,7 +11,7 @@ import {
 
 type MappingField = keyof CsvMapping;
 
-const ALIASES: Record<MappingField, string[]> = {
+export const MAPPING_ALIASES: Record<MappingField, string[]> = {
   title: ["title", "name", "headline", "post title", "page title"],
   content: [
     "content",
@@ -30,6 +30,23 @@ const ALIASES: Record<MappingField, string[]> = {
     "created at",
     "created",
     "post date",
+    "published at",
+    "published on",
+    "created on",
+    "publisheddate",
+    "createddate",
+    "publishedat",
+    "createdat",
+  ],
+  updated: [
+    "updated",
+    "updated at",
+    "updated on",
+    "updated date",
+    "updateddate",
+    "updatedat",
+    "modified",
+    "modified at",
   ],
   description: [
     "description",
@@ -38,11 +55,31 @@ const ALIASES: Record<MappingField, string[]> = {
     "seo description",
     "meta description",
   ],
+  seoTitle: [
+    "seo title",
+    "seo_title",
+    "seotitle",
+    "meta title",
+    "metatitle",
+    "og title",
+  ],
   author: ["author", "created by", "post author"],
   tags: ["tags", "tag", "keywords"],
   categories: ["categories", "category"],
   url: ["url", "link", "permalink", "source url"],
   status: ["status", "post status"],
+  featuredImage: [
+    "featured image",
+    "featured_image",
+    "featuredimage",
+    "image",
+    "image url",
+    "imageurl",
+    "main image",
+    "cover image",
+    "thumbnail",
+    "og image",
+  ],
 };
 
 function headerKey(value: string): string {
@@ -88,7 +125,7 @@ export function parseCsvTable(text: string): {
 export function suggestCsvMapping(headers: string[]): CsvMapping {
   const byKey = new Map(headers.map((header) => [headerKey(header), header]));
   const pick = (field: MappingField): string => {
-    for (const alias of ALIASES[field]) {
+    for (const alias of MAPPING_ALIASES[field]) {
       const found = byKey.get(alias);
       if (found) return found;
     }
@@ -99,16 +136,19 @@ export function suggestCsvMapping(headers: string[]): CsvMapping {
     content: pick("content"),
     slug: pick("slug"),
     date: pick("date"),
+    updated: pick("updated"),
     description: pick("description"),
+    seoTitle: pick("seoTitle"),
     author: pick("author"),
     tags: pick("tags"),
     categories: pick("categories"),
     url: pick("url"),
     status: pick("status"),
+    featuredImage: pick("featuredImage"),
   };
 }
 
-function buildMapping(
+export function resolveCsvMapping(
   headers: string[],
   suggested: CsvMapping,
   provided: Partial<CsvMapping> | undefined,
@@ -132,7 +172,7 @@ function buildMapping(
   return merged;
 }
 
-function splitList(value: string): string[] {
+export function splitList(value: string): string[] {
   return value
     .split(/[,;]/)
     .map((part) => part.trim())
@@ -146,7 +186,7 @@ export function parseSpreadsheet(
 ): AdapterResult {
   const { headers, rows } = parseCsvTable(text);
   const suggestedMapping = suggestCsvMapping(headers);
-  const mapping = buildMapping(headers, suggestedMapping, providedMapping);
+  const mapping = resolveCsvMapping(headers, suggestedMapping, providedMapping);
   const diagnostics: Diagnostic[] = [];
 
   if (source === "shopify-blog-csv") {
@@ -183,6 +223,10 @@ export function parseSpreadsheet(
     }
 
     const url = get("url").trim();
+    const seoTitle = get("seoTitle").trim();
+    const featuredImage = get("featuredImage").trim();
+    if (seoTitle) extras.seo_title = seoTitle;
+    if (featuredImage) extras.featured_image = featuredImage;
     return {
       id: url || `row-${String(index + 2)}`,
       sourceType: "post",
@@ -191,7 +235,9 @@ export function parseSpreadsheet(
       slug: get("slug").trim(),
       contentHtml: get("content"),
       date: get("date").trim() || undefined,
+      updated: get("updated").trim() || undefined,
       description: get("description").trim() || undefined,
+      seoTitle: seoTitle || undefined,
       author: get("author").trim() || undefined,
       tags: splitList(get("tags")),
       categories: splitList(get("categories")),
@@ -199,6 +245,9 @@ export function parseSpreadsheet(
       extras,
       raw: row,
       diagnostics: [],
+      assets: featuredImage
+        ? [{ url: featuredImage, role: "featured" }]
+        : undefined,
     };
   });
 

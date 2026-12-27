@@ -163,7 +163,7 @@ describe("CMS migration page metadata and structured data", () => {
     expect(MIGRATION_SOURCES.map((source) => source.id)).toEqual([
       ...SUPPORTED_MIGRATION_SOURCES,
     ]);
-    expect(MIGRATION_SOURCES).toHaveLength(3);
+    expect(MIGRATION_SOURCES).toHaveLength(7);
     expect(CMS_MIGRATION_PAGE.sources.items.map((source) => source.id)).toEqual(
       [...SUPPORTED_MIGRATION_SOURCES],
     );

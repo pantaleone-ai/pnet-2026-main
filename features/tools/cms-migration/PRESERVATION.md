@@ -8,7 +8,7 @@ Statuses are fixed. Every diagnostic and report entry uses one of them:
 - **Unsupported** — cannot be represented and is reported.
 - **Omitted** — excluded only by explicit selection or absence in the source.
 
-| Content | WordPress WXR | CSV | Failure/notification behaviour |
+| Content | WordPress WXR | CSV / JSON | Failure/notification behaviour |
 |---|---|---|---|
 | Standard HTML formatting | Transformed to GFM Markdown via `htmlToMarkdown` and mdast serialisation | Same, from the mapped content column | HTML-shaped issues are warnings; unsafe input is removed and reported |
 | Headings, lists, tables, code blocks | Transformed | Transformed | MDX parser must accept the output or the record fails |
@@ -18,7 +18,7 @@ Statuses are fixed. Every diagnostic and report entry uses one of them:
 | Categories and tags | Preserved from term `domain` values | Preserved from mapped comma/semicolon lists | Missing/unmapped values stay reported in extras or diagnostics |
 | Custom post types | Unsupported for emission | Not applicable | Skipped with `SOURCE_TYPE_SKIPPED`; no output file |
 | Non-published status | Unsupported for emission | Unsupported for emission when a status column is mapped | Skipped with `NON_PUBLISHED_SKIPPED`; no output file |
-| Custom fields | Preserved in `migration.extra` as strings | Unmapped columns preserved in `migration.extra` | Retained values count toward metadata preservation |
+| Custom fields | Preserved in `migration.extra` as strings | Unmapped columns and JSON fields preserved in `migration.extra` | Retained values count toward metadata preservation |
 | Shortcodes | Preserved as literal text | Preserved as literal text | `SHORTCODE_PRESERVED_LITERAL`; not expanded |
 | Liquid syntax | Preserved as literal text | Preserved as literal text | `LIQUID_PRESERVED_LITERAL`; not evaluated |
 | Scripts, styles, forms, controls | Omitted from content | Omitted from content | `ACTIVE_HTML_REMOVED`; never emitted |
@@ -29,8 +29,10 @@ Statuses are fixed. Every diagnostic and report entry uses one of them:
 | Missing dates | Omitted (not invented) | Omitted | No current-time fallback |
 | Slugs | Preserved when safe; generated from title when missing | Preserved when safe; generated from title when missing | `SLUG_GENERATED` or `SLUG_INVALID`; empty slug fails the record |
 | Duplicate output paths | Failed | Failed | Both records fail with `OUTPUT_PATH_COLLISION`; nothing overwritten |
-| Localisation | Unsupported | Unsupported | Multi-locale input is not flattened; a separate adapter contract is required |
+| Localisation | Unsupported | Unsupported | Multi-locale input is not flattened; locale fields stay in diagnostics/extras until a locale-aware adapter exists |
 | Comments, users, forms, theme/template markup, orders | Not imported | Not imported | Outside the content model; stated in the UI and package README |
+| Wix/Webflow collection scope | Not applicable | One collection CSV per file; unmapped fields preserved | Collection names and asset URLs are retained as metadata where present; multi-file merges are not supported |
+| Squarespace partial XML | Shared WXR parser | Same content scope with `SQUARESPACE_PARTIAL_EXPORT` warning | Products, drafts, custom CSS and complete layouts are not migrated |
 
 ## MDX serialisation rules
 

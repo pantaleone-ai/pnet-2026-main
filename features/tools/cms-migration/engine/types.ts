@@ -1,9 +1,13 @@
-export const ENGINE_VERSION = "1.0.0";
+export const ENGINE_VERSION = "1.1.0";
 
 export const SUPPORTED_MIGRATION_SOURCES = [
   "wordpress-wxr",
+  "wix-csv",
+  "webflow-csv",
+  "squarespace-wxr",
   "shopify-blog-csv",
   "generic-csv",
+  "generic-json",
 ] as const;
 
 export type MigrationSource = (typeof SUPPORTED_MIGRATION_SOURCES)[number];
@@ -15,12 +19,15 @@ export interface CsvMapping {
   content: string;
   slug: string;
   date: string;
+  updated: string;
   description: string;
+  seoTitle: string;
   author: string;
   tags: string;
   categories: string;
   url: string;
   status: string;
+  featuredImage: string;
 }
 
 export interface MigrationOptions {
@@ -36,7 +43,17 @@ export interface MigrationInput {
   bytes: Uint8Array;
 }
 
-export type DetectedFormat = "wordpress-wxr" | "csv" | "unknown";
+export type DetectedFormat = "wordpress-wxr" | "csv" | "json" | "unknown";
+
+export type DetectionConfidence = "high" | "medium" | "low";
+
+export interface ImportDetection {
+  format: DetectedFormat;
+  platform: MigrationSource | null;
+  confidence: DetectionConfidence;
+  evidence: string[];
+  needsUserConfirmation: boolean;
+}
 
 export interface SourceInspection {
   detectedFormat: DetectedFormat;
@@ -46,6 +63,7 @@ export interface SourceInspection {
   suggestedMapping?: CsvMapping;
   recordCount: number;
   warnings: string[];
+  detection?: ImportDetection;
 }
 
 export type Severity = "warning" | "error";
@@ -64,6 +82,18 @@ export type RecordStatus =
   | "skipped"
   | "failed";
 
+export interface SourceAsset {
+  url: string;
+  alt?: string;
+  role?: string;
+}
+
+export interface SourceRelationship {
+  field: string;
+  targetIds: string[];
+  resolved?: boolean;
+}
+
 export interface SourceRecord {
   id: string;
   sourceType: string;
@@ -81,6 +111,13 @@ export interface SourceRecord {
   extras: Record<string, string>;
   raw: Record<string, unknown>;
   diagnostics: Diagnostic[];
+  sourcePlatform?: string;
+  collection?: string;
+  contentType?: string;
+  seoTitle?: string;
+  canonicalUrl?: string;
+  assets?: SourceAsset[];
+  relationships?: SourceRelationship[];
 }
 
 export interface AdapterResult {
@@ -89,6 +126,7 @@ export interface AdapterResult {
   headers?: string[];
   suggestedMapping?: CsvMapping;
   diagnostics?: Diagnostic[];
+  preserveSourceCollection?: boolean;
 }
 
 export interface RecordOutcome {
@@ -217,5 +255,14 @@ export class MigrationError extends Error {
 }
 
 export function isCsvSource(source: MigrationSource): boolean {
-  return source === "shopify-blog-csv" || source === "generic-csv";
+  return (
+    source === "shopify-blog-csv" ||
+    source === "generic-csv" ||
+    source === "wix-csv" ||
+    source === "webflow-csv"
+  );
+}
+
+export function sourceSupportsMapping(source: MigrationSource): boolean {
+  return isCsvSource(source) || source === "generic-json";
 }
