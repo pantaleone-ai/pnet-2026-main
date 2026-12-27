@@ -40,7 +40,6 @@ const eventSchema = z.object({
     "ai_snippet_source_click",
     "ai_snippet_related_click",
     "blog_to_ai_snippets_tile_clicked",
-    "ai_snippets_to_blog_tile_clicked",
   ]),
   properties: z
     .record(

@@ -1,4 +1,8 @@
 import type { AiSnippetType } from "../types/AiSnippetType";
+import {
+  formatAiSnippetLanguage,
+  formatAiSnippetTopic,
+} from "./labels";
 
 export type SnippetSearchRecord = Pick<
   AiSnippetType,
@@ -21,15 +25,6 @@ export type SnippetFilterOption = {
   label: string;
 };
 
-const LANGUAGE_LABELS: Record<string, string> = {
-  typescript: "TypeScript",
-  javascript: "JavaScript",
-  python: "Python",
-  sql: "SQL",
-  json: "JSON",
-  bash: "Bash",
-};
-
 const PREFERRED_FILTERS = [
   "TypeScript",
   "JavaScript",
@@ -43,13 +38,6 @@ const PREFERRED_FILTERS = [
   "Automation",
 ];
 
-function languageLabel(language: string): string {
-  return (
-    LANGUAGE_LABELS[language.toLowerCase()] ??
-    language.charAt(0).toUpperCase() + language.slice(1)
-  );
-}
-
 function filterValue(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
@@ -59,17 +47,10 @@ export function getSnippetFilterOptions(
 ): SnippetFilterOption[] {
   const labels = new Set<string>();
   for (const snippet of snippets) {
-    labels.add(languageLabel(snippet.language));
+    labels.add(formatAiSnippetLanguage(snippet.language));
     for (const framework of snippet.frameworks) labels.add(framework);
     for (const topic of snippet.topics) {
-      const topicLabel =
-        {
-          "ai-engineering": "AI Engineering",
-          nextjs: "Next.js",
-          "data-engineering": "Data Engineering",
-          "developer-tooling": "Developer Tooling",
-        }[topic] ?? topic.charAt(0).toUpperCase() + topic.slice(1);
-      labels.add(topicLabel);
+      labels.add(formatAiSnippetTopic(topic));
     }
   }
 
@@ -84,18 +65,11 @@ export function getSnippetFilterOptions(
 function matchesFilter(snippet: SnippetSearchRecord, filter: string): boolean {
   const target = filter.toLowerCase();
   const candidates = [
-    languageLabel(snippet.language),
+    formatAiSnippetLanguage(snippet.language),
     snippet.language,
     ...snippet.frameworks,
     ...snippet.topics,
-    ...(snippet.topics.includes("ai-engineering") ? ["AI Engineering"] : []),
-    ...(snippet.topics.includes("nextjs") ? ["Next.js"] : []),
-    ...(snippet.topics.includes("data-engineering")
-      ? ["Data Engineering"]
-      : []),
-    ...(snippet.topics.includes("developer-tooling")
-      ? ["Developer Tooling"]
-      : []),
+    ...snippet.topics.map(formatAiSnippetTopic),
   ];
   return candidates.some(
     (candidate) =>
@@ -119,9 +93,10 @@ export function filterAiSnippets(
       snippet.title,
       snippet.description,
       snippet.language,
-      languageLabel(snippet.language),
+      formatAiSnippetLanguage(snippet.language),
       ...snippet.frameworks,
       ...snippet.topics,
+      ...snippet.topics.map(formatAiSnippetTopic),
       ...(snippet.keywords ?? []),
     ]
       .join(" ")

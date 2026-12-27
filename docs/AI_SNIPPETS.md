@@ -98,6 +98,20 @@ Copy buttons copy the rendered code through `textContent`, preserving
 whitespace and special characters. AI Snippet code blocks use horizontal
 scrolling instead of wrapping.
 
+### Page UI and MDX components
+
+Snippet detail pages reuse the blog's `BlogPostNavigation` (back button,
+Markdown copy/view options, share menu, and previous/next snippet links),
+breadcrumbs, Fumadocs table of contents, and related-content blocks. They
+intentionally do not use cover images or inline images.
+
+The shared `getMDXComponents()` renderer gives snippets the same MDX baseline
+as blog posts: standard Markdown, tables, code block tabs/titles/line numbers,
+`Callout`, and `Card`/`Cards`. Blog/blueprint-only chrome such as
+`ConsultationCTA`, `BlueprintDiagram`, and product/CTA sections is not shown
+on snippets. Article-share and Markdown-view controls come from the shared
+navigation component rather than being reimplemented.
+
 ## Related content graph
 
 References are explicit and validated when content loads and at build time:

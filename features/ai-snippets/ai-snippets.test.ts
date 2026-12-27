@@ -17,6 +17,11 @@ import {
   type DiscoverySnippet,
 } from "@/features/ai-snippets/lib/discovery";
 import {
+  formatAiSnippetDifficulty,
+  formatAiSnippetLanguage,
+  formatAiSnippetTopic,
+} from "@/features/ai-snippets/lib/labels";
+import {
   filterAiSnippets,
   getSnippetFilterOptions,
   type SnippetSearchRecord,
@@ -297,6 +302,14 @@ describe("AI Snippets content validation", () => {
 describe("AI Snippets search and filters", () => {
   const records = publishedParsed.map(toSearchRecord);
 
+  it("formats language, topic, and difficulty labels consistently", () => {
+    expect(formatAiSnippetLanguage("typescript")).toBe("TypeScript");
+    expect(formatAiSnippetTopic("ai-engineering")).toBe("AI Engineering");
+    expect(formatAiSnippetTopic("nextjs")).toBe("Next.js");
+    expect(formatAiSnippetTopic("data-engineering")).toBe("Data Engineering");
+    expect(formatAiSnippetDifficulty("intermediate")).toBe("Intermediate");
+  });
+
   it("derives technology filters from content", () => {
     const labels = getSnippetFilterOptions(records).map(
       (option) => option.label,
@@ -382,7 +395,7 @@ describe("AI Snippets navigation and reciprocal discovery", () => {
     expect(mobile).toContain("onOpenChange(false)");
   });
 
-  it("renders reciprocal tiles near the top of both landing pages", () => {
+  it("renders the Blog -> AI Snippets tile only on the Blog landing page", () => {
     const blogPage = read("app/(app)/(root)/blog/page.tsx");
     expect(blogPage).toContain("CrossDiscoveryTile");
     expect(blogPage).toContain('href="/ai-snippets"');
@@ -392,12 +405,9 @@ describe("AI Snippets navigation and reciprocal discovery", () => {
     );
 
     const snippetsPage = read("app/(app)/(root)/ai-snippets/page.tsx");
-    expect(snippetsPage).toContain("CrossDiscoveryTile");
-    expect(snippetsPage).toContain('href="/blog"');
-    expect(snippetsPage).toContain("ai_snippets_to_blog_tile_clicked");
-    expect(snippetsPage.indexOf("<CrossDiscoveryTile")).toBeLessThan(
-      snippetsPage.indexOf("<AiSnippetsExplorer"),
-    );
+    expect(snippetsPage).not.toContain("CrossDiscoveryTile");
+    expect(snippetsPage).not.toContain("Want the bigger picture?");
+    expect(snippetsPage).not.toContain("Explore the Blog");
   });
 
   it("defines the public routes and analytics events", () => {
@@ -414,6 +424,17 @@ describe("AI Snippets navigation and reciprocal discovery", () => {
     expect(events).toContain("ai_snippets_index_view");
     expect(events).toContain("ai_snippet_code_copy");
     expect(events).toContain("blog_to_ai_snippets_tile_clicked");
+    expect(events).not.toContain("ai_snippets_to_blog_tile_clicked");
+  });
+
+  it("reuses shared blog navigation and formatting without images on snippet detail pages", () => {
+    const detailPage = read("app/(app)/(root)/ai-snippets/[slug]/page.tsx");
+    expect(detailPage).toContain("BlogPostNavigation");
+    expect(detailPage).toContain('basePath="/ai-snippets"');
+    expect(detailPage).toContain("formatAiSnippetLanguage");
+    expect(detailPage).toContain("formatAiSnippetTopic");
+    expect(detailPage).not.toContain("next/image");
+    expect(detailPage).not.toContain("snippet.image");
   });
 });
 
