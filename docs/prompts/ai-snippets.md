@@ -86,13 +86,14 @@ All pages are `force-static`; dynamic routes use `dynamicParams = false` and
 
 ## Navigation and discovery
 
-- Add the exact label `AI Snippets` to `config/navigationLinks.ts` with a
-  submenu whose first item is `/ai-snippets` plus curated topic links.
-- Add desktop menu content under
-  `components/header/desktop/navigations/ai-snippets/` and map it in
-  `DesktopHeader`; add `/ai-snippets` to `isActive`.
-- Mobile reuses `MenuButton` accordion; verify it closes through
-  `handleNavigation` and is keyboard/touch accessible.
+- Keep `AI Snippets` out of the top-level header navigation. Add it as a
+  submenu item under `Blog` in `config/navigationLinks.ts`, alongside the
+  `/blog` link.
+- Add desktop Blog menu content under
+  `components/header/desktop/navigations/blog/` and map `Blog` in
+  `DesktopHeader`; treat `/ai-snippets` as active under Blog.
+- Mobile reuses `MenuButton` accordion for the Blog submenu; verify it closes
+  through `handleNavigation` and is keyboard/touch accessible.
 - Add a reusable `CrossDiscoveryTile` component with configurable title,
   description, destination, link label, analytics event, and placement.
 - Add the Blog -> AI Snippets tile to the `/blog` landing page near the title.
