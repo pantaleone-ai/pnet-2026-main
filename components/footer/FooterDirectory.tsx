@@ -1,4 +1,5 @@
 import LinkWrapper from "@/components/LinkWrapper";
+import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { ECOSYSTEM_GROUPS } from "@/config/ecosystem";
 import { cn } from "@/lib/utils";
 
@@ -20,8 +21,6 @@ const PANTALEONE_GROUP: DirectoryGroup = {
     { label: "AI Blueprints", href: "/ai-blueprints" },
     { label: "B2B Solutions", href: "/b2b" },
     { label: "Apps", href: "/apps" },
-    { label: "CMS Migration", href: "/tools/cms-migration" },
-    { label: "Business Chatbot", href: "/custom-business-chatbot" },
     { label: "AI Apps", href: "/shop/ai-apps" },
     { label: "AI Workflows", href: "/shop/ai-workflows" },
     { label: "Blog", href: "/blog" },
@@ -30,16 +29,37 @@ const PANTALEONE_GROUP: DirectoryGroup = {
   ],
 };
 
-const GROUPS: DirectoryGroup[] = [
-  PANTALEONE_GROUP,
-  ...ECOSYSTEM_GROUPS.map((group) => ({
-    heading: group.heading,
-    links: group.links.map((link) => ({
+const ecosystemGroups = ECOSYSTEM_GROUPS.filter(
+  (group) => group.heading !== "AI & Automation",
+).map((group) => ({
+  heading: group.heading,
+  links: group.links.map((link) => ({
+    label: link.label,
+    href: link.href,
+    external: true,
+  })),
+}));
+
+const AI_AUTOMATION_GROUP: DirectoryGroup = {
+  heading: "AI & Automation",
+  links: [
+    ...FIRST_PARTY_AI_APPS.map((app) => ({
+      label: app.label,
+      href: app.href,
+    })),
+    ...(ECOSYSTEM_GROUPS.find((group) => group.heading === "AI & Automation")
+      ?.links ?? []).map((link) => ({
       label: link.label,
       href: link.href,
       external: true,
     })),
-  })),
+  ],
+};
+
+const GROUPS: DirectoryGroup[] = [
+  PANTALEONE_GROUP,
+  AI_AUTOMATION_GROUP,
+  ...ecosystemGroups,
 ];
 
 function GroupBlock({ group }: { group: DirectoryGroup }) {

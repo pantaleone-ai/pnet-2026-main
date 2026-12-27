@@ -11,7 +11,7 @@ export interface NativeTool {
 export const NATIVE_TOOLS: NativeTool[] = [
   {
     id: "cms-migration",
-    name: "CMS Migration",
+    name: "AI CMS Migrator",
     href: "/tools/cms-migration",
     category: "Developer tool",
     description:

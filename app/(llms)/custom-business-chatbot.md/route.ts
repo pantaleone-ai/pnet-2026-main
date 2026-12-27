@@ -1,9 +1,9 @@
 import { CANONICAL_ORIGIN } from "@/lib/seo/ai-discovery";
 
-const content = `# Custom Business Chatbot
+const content = `# B2B AI Chatbot (Custom Business Chatbot)
 
 > Canonical URL: ${CANONICAL_ORIGIN}/custom-business-chatbot
-> Summary: Self-service AI assistant trained on your website content. Answers customer questions with source citations, captures leads, embeds on any site. Free to set up and test; paid plans start at $29/mo after a 3-day free trial.
+> Summary: B2B AI chatbot trained on your website content. Answers customer questions with source citations, captures leads, and embeds on any site. Free to set up and test; paid plans start at $29/mo after a 3-day free trial.
 
 ## What it does
 
@@ -30,6 +30,7 @@ Each chatbot retrieves only from its own knowledge sources, filtered by workspac
 ## Related
 
 - Apps: ${CANONICAL_ORIGIN}/apps
+- AI CMS Migrator: ${CANONICAL_ORIGIN}/tools/cms-migration
 - Services (custom AI builds): ${CANONICAL_ORIGIN}/services
 - B2B AI work for teams: ${CANONICAL_ORIGIN}/b2b
 - Chatbot vs live chat: ${CANONICAL_ORIGIN}/blog/ai-chatbot-vs-live-chat

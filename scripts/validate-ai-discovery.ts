@@ -108,14 +108,47 @@ checks.push({
   pass: has(agents, /independent data/) && has(agents, /No shared pixels/),
   critical: false,
 });
+const aiApps = read("config/aiApps.ts");
+const footer = read("components/footer/FooterDirectory.tsx");
+const discovery = read("lib/seo/ai-discovery.ts");
+const sitemap = read("app/sitemap.ts");
+const indexMd = read("app/(llms)/index.md/route.ts");
+const servicesMd = read("app/(llms)/services.md/route.ts");
+const llmsFull = read("app/(llms)/llms-full.txt/route.ts");
 checks.push({
-  name: "native CMS migration tool is registered for discovery",
+  name: "first-party AI apps are registered for footer, sitemap, and agent discovery",
   pass:
-    has(read("config/nativeTools.ts"), /\/tools\/cms-migration/) &&
-    has(agents, /NATIVE_TOOLS/) &&
-    has(read("lib/seo/ai-discovery.ts"), /\/tools\/cms-migration/),
+    has(aiApps, /\/tools\/cms-migration/) &&
+    has(aiApps, /\/custom-business-chatbot/) &&
+    has(footer, /FIRST_PARTY_AI_APPS/) &&
+    has(agents, /FIRST_PARTY_AI_APPS/) &&
+    has(discovery, /\/tools\/cms-migration/) &&
+    has(discovery, /\/custom-business-chatbot/) &&
+    has(sitemap, /\/tools\/cms-migration/) &&
+    has(sitemap, /\/custom-business-chatbot/),
   critical: true,
 });
+checks.push({
+  name: "first-party AI apps are included in llms, Markdown, and full-text discovery",
+  pass:
+    has(read("app/(llms)/llms.txt/route.ts"), /FIRST_PARTY_AI_APPS/) &&
+    has(llmsFull, /FIRST_PARTY_AI_APPS/) &&
+    has(indexMd, /FIRST_PARTY_AI_APPS/) &&
+    has(servicesMd, /FIRST_PARTY_AI_APPS/) &&
+    has(discovery, /\/tools\/cms-migration\.md/) &&
+    has(discovery, /\/custom-business-chatbot\.md/),
+  critical: true,
+});
+for (const route of [
+  "app/(llms)/tools/cms-migration.md/route.ts",
+  "app/(llms)/custom-business-chatbot.md/route.ts",
+]) {
+  checks.push({
+    name: `AI app Markdown representation exists and is force-static: ${route}`,
+    pass: exists(route) && has(read(route), /force-static/),
+    critical: true,
+  });
+}
 checks.push({
   name: "robots allows /agents.md",
   pass: has(robots, /agents\.md/),
@@ -144,7 +177,6 @@ checks.push({
   critical: false,
 });
 
-const sitemap = read("app/sitemap.ts");
 checks.push({
   name: "sitemap uses real blog dates (not single fake lastmod)",
   pass: has(sitemap, /post\.lastUpdated/),
@@ -193,7 +225,6 @@ checks.push({
   critical: true,
 });
 
-const discovery = read("lib/seo/ai-discovery.ts");
 checks.push({
   name: "single-source entity model exists",
   pass:

@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 
+import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { SITE_INFO } from "@/config/seo/site";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getLLMText } from "@/features/blog/lib/get-llm-text";
@@ -42,6 +43,14 @@ const servicesText = `## Services (canonical pricing source: ${CANONICAL_ORIGIN}
 - Ongoing AI Engineering: custom per quarter. Named engineer, one active build at a time, shared backlog re-ranked monthly, working sessions, runbooks, business-day support.
 - Scoping: free 30-minute scoping conversation at ${CANONICAL_ORIGIN}/contact?intent=business-problem; distinct from the paid Workflow Assessment.
 - Engagement: handoff includes repo, workflow definitions, credentials map, and runbook. Contact: ${CANONICAL_ORIGIN}/contact (replies within two business days).
+`;
+
+const aiAppsText = `## AI apps
+
+${FIRST_PARTY_AI_APPS.map(
+  (app) =>
+    `### ${app.label}\n\n${app.description}\n\nURL: ${CANONICAL_ORIGIN}${app.href}`,
+).join("\n\n")}
 `;
 
 const projectsText = `## Projects
@@ -94,7 +103,7 @@ ${products.map((product) => {
 }).join("\n\n")}
 `;
 
-  return `<SYSTEM>This document contains curated company, services, project, product, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug].</SYSTEM>
+  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug].</SYSTEM>
 
 # pantaleone.net
 
@@ -102,6 +111,7 @@ ${products.map((product) => {
 
 ${aboutText}
 ${servicesText}
+${aiAppsText}
 ${projectsText}
 ${shopText}
 

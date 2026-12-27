@@ -21,7 +21,10 @@ export const dynamic = "force-static";
 const PAGE = "CmsMigration";
 const page = HEAD.find((item: HeadType) => item.page === PAGE) as HeadType;
 
-export const metadata: Metadata = getPageMetadata(page);
+export const metadata: Metadata = getPageMetadata(
+  page,
+  "/tools/cms-migration.md",
+);
 
 const structuredData = [
   getCmsMigrationSoftwareJsonLd(),
@@ -44,6 +47,12 @@ export default async function CmsMigrationPage() {
           }}
         />
       ))}
+      <link
+        rel="alternate"
+        type="text/markdown"
+        href="/tools/cms-migration.md"
+      />
+      <link rel="describedby" href="/llms.txt" />
 
       <div className="mx-auto w-full max-w-5xl px-6 pb-16 text-left">
         <nav aria-label={breadcrumb.label} className="pt-5">

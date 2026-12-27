@@ -1,4 +1,9 @@
+import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { CANONICAL_ORIGIN } from "@/lib/seo/ai-discovery";
+
+const aiApps = FIRST_PARTY_AI_APPS.map(
+  (app) => `- ${app.label}: ${CANONICAL_ORIGIN}${app.href}`,
+).join("\n");
 
 const content = `# Pantaleone — AI systems that eliminate expensive manual work
 
@@ -26,6 +31,7 @@ Pantaleone (Pantaleone Digital Services LLC, founder Matt Pantaleone) builds AI 
 - Services and pricing: ${CANONICAL_ORIGIN}/services
 - B2B: ${CANONICAL_ORIGIN}/b2b
 - Apps: ${CANONICAL_ORIGIN}/apps
+${aiApps}
 - Shop (AI apps and workflows): ${CANONICAL_ORIGIN}/shop
 - AI Blueprints: ${CANONICAL_ORIGIN}/ai-blueprints
 - Blog: ${CANONICAL_ORIGIN}/blog

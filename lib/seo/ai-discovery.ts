@@ -114,13 +114,13 @@ export const CORE_PAGES: CorePage[] = [
   },
   {
     path: "/custom-business-chatbot",
-    label: "Business Chatbot (self-service SaaS)",
-    why: "Turn a website into an AI assistant with cited answers and lead capture. Free to set up; paid plans from $29/mo after a 3-day trial.",
+    label: "B2B AI Chatbot",
+    why: "B2B AI chatbot for business websites: cited answers from indexed pages, lead capture, a hosted chat page, and an embed snippet. Free to set up and test; paid plans from $29/mo after a 3-day trial.",
   },
   {
     path: "/tools/cms-migration",
-    label: "CMS Migration Tool",
-    why: "Free browser-based utility that converts WordPress WXR, Shopify blog CSV, and mapped CSV exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
+    label: "AI CMS Migrator",
+    why: "Free browser-based AI CMS migration tool that converts WordPress WXR, Shopify blog CSV, and mapped CSV exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
   },
 ];
 
@@ -211,6 +211,8 @@ export const MARKDOWN_ROUTES = [
   "/projects.md",
   "/shop.md",
   "/agents.md",
+  "/custom-business-chatbot.md",
+  "/tools/cms-migration.md",
 ] as const;
 
 export function abs(path: string): string {

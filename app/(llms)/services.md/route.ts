@@ -1,4 +1,10 @@
+import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { CANONICAL_ORIGIN } from "@/lib/seo/ai-discovery";
+
+const firstPartyAiApps = FIRST_PARTY_AI_APPS.map(
+  (app) =>
+    `- [${app.label}](${CANONICAL_ORIGIN}${app.href}) — Live product (pantaleone.net). ${app.description}`,
+).join("\n");
 
 const content = `# AI systems. Engineered for real work.
 
@@ -18,7 +24,7 @@ We identify where businesses lose time, money, and capacity — then engineer th
 
 - [AICEO](${CANONICAL_ORIGIN}/apps) — Live product (aiceo.io). Retrieval over operating documents with cited answers, deployed behind authentication. Demonstrates RAG over runbooks, source citations, and a production web application.
 - [AI Capture Lab](${CANONICAL_ORIGIN}/apps) — Live product (aicapturelab.com). Virtual product photography studio with logged runs, retries, and human review points.
-- [Business Chatbot](${CANONICAL_ORIGIN}/custom-business-chatbot) — Live product (pantaleone.net). Self-service AI assistant trained on a business website: cited answers, lead capture, hosted page, embed snippet, subscription billing.
+${firstPartyAiApps}
 - [Inbound Email Triage](${CANONICAL_ORIGIN}/ai-blueprints/mixphd-inbound-triage) — Open technical blueprint. n8n workflow that files support mail as queued GitHub issues with dedupe keys and routing labels.
 
 Labels distinguish live products from open technical blueprints. No client names or revenue claims are attached to these examples.

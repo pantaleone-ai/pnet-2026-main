@@ -1,3 +1,4 @@
+import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { ECOSYSTEM_GROUPS } from "@/config/ecosystem";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getProjects } from "@/features/projects/data/projectSource";
@@ -58,6 +59,11 @@ function buildContent(): string {
       `### ${group.heading}\n\n${group.links.map((link) => `- [${link.label}](${link.href})`).join("\n")}`,
   ).join("\n\n");
 
+  const aiAppMarkdown = FIRST_PARTY_AI_APPS.map(
+    (app) =>
+      `- [${app.label} (markdown)](${abs(`${app.href}.md`)}): Machine-readable overview.`,
+  ).join("\n");
+
   return `# Pantaleone
 
 > ${"We build AI systems that eliminate expensive manual work: AI agents, workflow automation, AI integration, and custom AI software."}
@@ -108,6 +114,7 @@ ${ecosystem}
 - [agents.md](${abs("/agents.md")}): Machine-readable portfolio index for AI agents.
 - [Sitemap](${abs("/sitemap.xml")}): Canonical URL discovery.
 - [RSS feed](${abs("/rss.xml")}): Freshness discovery for posts and products.
+${aiAppMarkdown}
 - [Projects (markdown)](${abs("/projects.md")}): Machine-readable project list.
 - [Shop (markdown)](${abs("/shop.md")}): Machine-readable product list.
 `;

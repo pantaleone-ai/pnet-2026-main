@@ -48,6 +48,7 @@ const REQUIRED_SLUGS = [
   "/blog",
   "/apps",
   "/tools/cms-migration",
+  "/custom-business-chatbot",
   "/shop",
   "/shop/ai-apps",
   "/shop/ai-workflows",
@@ -125,6 +126,7 @@ const H1_PAGES = [
   "app/(app)/(root)/experience/page.tsx",
   "app/(app)/(root)/privacy/page.tsx",
   "app/(app)/(root)/apps/page.tsx",
+  "app/(app)/(root)/custom-business-chatbot/page.tsx",
   "app/(app)/(root)/tools/cms-migration/page.tsx",
   "app/(app)/(root)/resources/ai-readiness-guide/page.tsx",
   "app/(app)/(root)/services/page.tsx",
@@ -224,7 +226,15 @@ if (!existsSync(join(ROOT, "app/products/sitemap.ts"))) {
 
 // --- SITEMAP ------------------------------------------------------------------
 const sitemap = read("app/sitemap.ts");
-for (const p of ["/services", "/b2b", "/apps", "/tools/cms-migration", "/shop", "/resources/ai-readiness-guide"]) {
+for (const p of [
+  "/services",
+  "/b2b",
+  "/apps",
+  "/tools/cms-migration",
+  "/custom-business-chatbot",
+  "/shop",
+  "/resources/ai-readiness-guide",
+]) {
   if (!sitemap.includes(`"${p}"`) && !sitemap.includes(`'${p}'`)) {
     err(`sitemap.ts missing ${p}`);
   }
