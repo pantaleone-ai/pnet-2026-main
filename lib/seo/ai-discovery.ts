@@ -113,6 +113,11 @@ export const CORE_PAGES: CorePage[] = [
     why: "Documented AI agents and automation workflows with architecture, implementation, and code when available.",
   },
   {
+    path: "/ai-snippets",
+    label: "AI Snippets",
+    why: "Short, reusable code examples and engineering patterns for TypeScript, Python, SQL, Cloudflare Workers, Next.js, automation, and AI systems.",
+  },
+  {
     path: "/custom-business-chatbot",
     label: "B2B AI Chatbot",
     why: "B2B AI chatbot for business websites: cited answers from indexed pages, lead capture, a hosted chat page, and an embed snippet. Free to set up and test; paid plans from $29/mo after a 3-day trial.",

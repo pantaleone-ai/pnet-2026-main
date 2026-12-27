@@ -15,6 +15,7 @@ import {
   FileTextIcon,
   CalendarIcon,
   BotIcon as ChatbotIcon,
+  Code2Icon,
 } from "lucide-react";
 
 const NAVIGATION_LINKS: NavigationLinkType[] = [
@@ -115,7 +116,43 @@ const NAVIGATION_LINKS: NavigationLinkType[] = [
     href: "/apps",
     label: "Apps",
   },
-
+  {
+    icon: Code2Icon,
+    href: "/ai-snippets",
+    label: "AI Snippets",
+    subNavigationLinks: [
+      {
+        href: "/ai-snippets",
+        label: "AI Snippets",
+        description: truncateDescription("Code examples and patterns", 30),
+        icon: Code2Icon,
+      },
+      {
+        href: "/ai-snippets/topics/cloudflare",
+        label: "Cloudflare",
+        description: truncateDescription("Workers, D1, KV, and R2", 30),
+        icon: Code2Icon,
+      },
+      {
+        href: "/ai-snippets/topics/ai-engineering",
+        label: "AI Engineering",
+        description: truncateDescription("Agent and RAG patterns", 30),
+        icon: Code2Icon,
+      },
+      {
+        href: "/ai-snippets/topics/nextjs",
+        label: "Next.js",
+        description: truncateDescription("App Router patterns", 30),
+        icon: Code2Icon,
+      },
+      {
+        href: "/ai-snippets/topics/automation",
+        label: "Automation",
+        description: truncateDescription("Webhooks and workflows", 30),
+        icon: Code2Icon,
+      },
+    ],
+  },
   {
     icon: BlogIcon,
     href: "/blog",

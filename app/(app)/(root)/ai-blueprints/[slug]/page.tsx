@@ -7,6 +7,13 @@ import { USER } from "@/config/user";
 import BlogPostMetaData from "@/features/blog/components/BlogPostMetaData";
 import BlogPostNavigation from "@/features/blog/components/BlogPostNavigation";
 import BlogPostTitle from "@/features/blog/components/BlogPostTitle";
+import RelatedLinks from "@/features/ai-snippets/components/RelatedLinks";
+import { getAiSnippets } from "@/features/ai-snippets/data/aiSnippetSource";
+import {
+  resolveBlueprintRelatedBlog,
+  resolveBlueprintRelatedSnippets,
+} from "@/features/ai-snippets/lib/content-graph";
+import { getBlogPosts } from "@/features/blog/data/blogSource";
 import BlueprintAnalytics from "@/features/blueprints/components/BlueprintAnalytics";
 import {
   blueprintSource,
@@ -196,6 +203,13 @@ export default async function BlueprintPage({ params }: BlueprintPageProps) {
   const prevBlueprint = blueprints[blueprintIndex + 1]; // Older
 
   const MDXContent = blueprint.body as React.FC<{ components: MDXComponents }>;
+  const snippets = getAiSnippets();
+  const relatedSnippets = resolveBlueprintRelatedSnippets(blueprint, snippets);
+  const relatedBlog = resolveBlueprintRelatedBlog(
+    blueprint,
+    getBlogPosts(),
+    snippets,
+  );
 
   // Remove the body function from the blueprint object to avoid
   // serialization errors in the shared navigation component.
@@ -287,6 +301,26 @@ export default async function BlueprintPage({ params }: BlueprintPageProps) {
               </DocsBody>
             </DocsPage>
           </DocsLayout>
+          <RelatedLinks
+            title="Related AI Snippets"
+            source={`blueprint:${blueprint.slug}`}
+            items={relatedSnippets.map((snippet) => ({
+              title: snippet.title,
+              href: `/ai-snippets/${snippet.slug}`,
+              description: snippet.description,
+              type: "snippet",
+            }))}
+          />
+          <RelatedLinks
+            title="Related articles"
+            source={`blueprint:${blueprint.slug}`}
+            items={relatedBlog.map((post) => ({
+              title: post.title,
+              href: `/blog/${post.slug}`,
+              description: post.description,
+              type: "blog",
+            }))}
+          />
           <div className="mx-auto w-full max-w-3xl px-6 py-8">
             <ConsultationCTA />
           </div>

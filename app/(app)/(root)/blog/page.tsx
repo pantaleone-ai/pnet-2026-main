@@ -6,6 +6,7 @@ import type { HeadType } from "@/types";
 import type { Metadata } from "next";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import BlogPostList from "@/features/blog/components/BlogPostList";
+import CrossDiscoveryTile from "@/features/ai-snippets/components/CrossDiscoveryTile";
 import FeaturedProductsSectionAsync from "@/features/shop/components/FeaturedProductsSectionAsync";
 import { Suspense } from "react";
 
@@ -48,6 +49,17 @@ export default async function BlogPage() {
         textStyleClassName="text-2xl font-bold sm:text-3xl"
         as="h1"
       />
+      <SeparatorHorizontal short={true} />
+      <div className="mx-auto w-full max-w-5xl px-6">
+        <CrossDiscoveryTile
+          title="Looking for the code?"
+          description="Explore AI Snippets: practical implementations, reusable code, configurations and engineering patterns."
+          href="/ai-snippets"
+          linkLabel="Explore AI Snippets"
+          eventName="blog_to_ai_snippets_tile_clicked"
+          location="blog-index"
+        />
+      </div>
       <SeparatorHorizontal short={true} />
       <BlogPostList posts={serializablePosts} />
       <SeparatorHorizontal short={true} />

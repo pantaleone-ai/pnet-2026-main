@@ -1,0 +1,86 @@
+---
+title: "Verify an n8n webhook signature in Node.js"
+description: "Check an HMAC signature against the raw request body before accepting a webhook."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "typescript"
+frameworks:
+  - Node.js
+  - n8n
+topics:
+  - automation
+difficulty: "intermediate"
+featured: false
+related:
+  blog:
+    - building-ai-agent-workflows-n8n-langchain
+    - best-practices-for-local-redis-use-with-local-N8N
+  blueprints:
+    - content-pipeline
+keywords:
+  - webhook signature
+  - hmac verification
+  - n8n webhook
+---
+
+## Verify the raw body before parsing JSON
+
+HMAC verification must run on the exact bytes the sender signed. Parse JSON only after the signature matches, otherwise whitespace or key ordering changes can invalidate a valid payload.
+
+```ts title="src/webhooks/verify.ts"
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verifySignature(
+  rawBody: string,
+  signatureHeader: string | null,
+  secret: string,
+): boolean {
+  if (!signatureHeader || !secret) return false;
+
+  const provided = signatureHeader.replace(/^sha256=/, "");
+  if (!/^[a-f0-9]{64}$/i.test(provided)) return false;
+
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const providedBuffer = Buffer.from(provided, "hex");
+  const expectedBuffer = Buffer.from(expected, "hex");
+
+  return (
+    providedBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(providedBuffer, expectedBuffer)
+  );
+}
+```
+
+## Reject early in the route handler
+
+Read the body once as text, verify it, and only then deserialize. Return `401` on a bad signature and `400` on malformed JSON.
+
+```ts title="app/api/webhooks/n8n/route.ts"
+import { NextResponse } from "next/server";
+
+import { verifySignature } from "@/webhooks/verify";
+
+export async function POST(request: Request) {
+  const rawBody = await request.text();
+  const signature = request.headers.get("x-n8n-signature");
+
+  if (
+    !verifySignature(rawBody, signature, process.env.N8N_WEBHOOK_SECRET ?? "")
+  ) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+  }
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  return NextResponse.json({ ok: true, received: payload !== null });
+}
+```
+
+Keep webhook secrets in environment variables and compare with `timingSafeEqual`. Never log the signature header or the raw body when the payload may contain customer data.

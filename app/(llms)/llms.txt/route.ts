@@ -94,6 +94,8 @@ ${products}
 
 - [AI Readiness Guide](${abs("/resources/ai-readiness-guide")}): Checklist for preparing a process and site for AI agents.
 - [AI Blueprints](${abs("/ai-blueprints")}): Documented AI agents and automation workflows with architecture and code.
+- [AI Snippets](${abs("/ai-snippets")}): Short, reusable code examples and engineering patterns for TypeScript, Python, SQL, Cloudflare Workers, Next.js, automation, and AI systems.
+- [AI Snippets JSON index](${abs("/ai-snippets/index.json")}): Machine-readable list of published snippets with canonical URLs, dates, languages, frameworks, topics, and source URLs.
 - [Blog](${abs("/blog")}): Practical writing on AI systems, agents, and automation.
 
 ## Technical

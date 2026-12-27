@@ -1,0 +1,123 @@
+---
+title: "Run a bounded tool loop for an AI agent"
+description: "Call a model, execute requested tools, and stop after a fixed iteration budget."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "typescript"
+frameworks:
+  - TypeScript
+  - OpenAI API
+topics:
+  - ai-engineering
+difficulty: "advanced"
+featured: true
+related:
+  blog:
+    - ai-agent-workflows
+    - building-ai-agent-workflows-n8n-langchain
+  snippets:
+    - rag-chunk-text
+  blueprints:
+    - mixphd-inbound-triage
+testedVersions:
+  - OpenAI Node SDK
+  - TypeScript 5
+keywords:
+  - agent tool loop
+  - function calling
+  - max iterations
+---
+
+## The loop is small, the budget is the design
+
+An agent tool loop has three parts: send messages to the model, run any tool calls it returns, and append the results. The important engineering detail is the stop condition. Cap iterations and validate tool arguments before execution.
+
+```ts title="src/agent/loop.ts"
+type ToolCall = {
+  id: string;
+  name: string;
+  arguments: unknown;
+};
+
+interface Tool {
+  name: string;
+  run: (input: unknown) => Promise<string>;
+}
+
+interface ModelClient {
+  next(messages: unknown[]): Promise<{
+    content: string | null;
+    toolCalls: ToolCall[];
+  }>;
+}
+
+export async function runAgent(
+  client: ModelClient,
+  tools: Tool[],
+  messages: unknown[],
+  maxSteps = 6,
+): Promise<string> {
+  const registry = new Map(tools.map((tool) => [tool.name, tool]));
+
+  for (let step = 0; step < maxSteps; step += 1) {
+    const turn = await client.next(messages);
+    messages.push({
+      role: "assistant",
+      content: turn.content,
+      toolCalls: turn.toolCalls,
+    });
+
+    if (turn.toolCalls.length === 0) {
+      return turn.content ?? "";
+    }
+
+    for (const call of turn.toolCalls) {
+      const tool = registry.get(call.name);
+      if (!tool) {
+        messages.push({
+          role: "tool",
+          toolCallId: call.id,
+          content: "Unknown tool",
+        });
+        continue;
+      }
+      const result = await tool.run(call.arguments);
+      messages.push({ role: "tool", toolCallId: call.id, content: result });
+    }
+  }
+
+  return "Stopped after reaching the tool loop budget.";
+}
+```
+
+## Validate before the tool runs
+
+Treat model output as untrusted input. Parse arguments with a schema and return a readable tool error instead of throwing into the loop.
+
+```ts title="src/agent/tools.ts"
+import { z } from "zod";
+
+const searchSchema = z.object({
+  query: z.string().min(2).max(200),
+  limit: z.number().int().min(1).max(10).default(5),
+});
+
+export const searchTool: Tool = {
+  name: "search_docs",
+  async run(input) {
+    const parsed = searchSchema.safeParse(input);
+    if (!parsed.success) {
+      return JSON.stringify({
+        error: "Invalid arguments",
+        issues: parsed.error.issues,
+      });
+    }
+    const rows = await searchDocs(parsed.data.query, parsed.data.limit);
+    return JSON.stringify(rows);
+  },
+};
+```
+
+Log the iteration count and tool names, not raw tool arguments, when the arguments may contain customer data. A bounded loop with schema-validated tools is easier to test than a prompt-only guardrail.

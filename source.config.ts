@@ -7,6 +7,7 @@ import {
 } from "fumadocs-mdx/config";
 import lastModified from "fumadocs-mdx/plugins/last-modified";
 import {
+  aiSnippetSchema,
   baseProjectSchema,
   blogPostSchema,
   blueprintSchema,
@@ -98,6 +99,15 @@ export const blueprints = defineDocs({
     type: "doc",
     dir: "features/blueprints/content",
     schema: blueprintSchema,
+  }),
+});
+
+export const aiSnippets = defineDocs({
+  dir: "features/ai-snippets/content",
+  docs: defineCollections({
+    type: "doc",
+    dir: "features/ai-snippets/content",
+    schema: aiSnippetSchema,
   }),
 });
 

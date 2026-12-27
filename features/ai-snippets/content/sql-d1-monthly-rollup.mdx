@@ -1,0 +1,60 @@
+---
+title: "Monthly rollup query for Cloudflare D1"
+description: "Group events by month in SQLite and keep the query index-friendly."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "sql"
+frameworks:
+  - Cloudflare D1
+topics:
+  - data-engineering
+  - cloudflare
+difficulty: "beginner"
+featured: false
+related:
+  blog:
+    - migrating-vercel-postgresql-to-cloudflare-practical-guide
+  snippets:
+    - cloudflare-d1-upsert
+keywords:
+  - d1 sql rollup
+  - sqlite strftime
+  - monthly report
+---
+
+## Group by a month key
+
+SQLite stores timestamps as text or Unix seconds depending on your schema. Pick one representation, then build a stable month key with `strftime`.
+
+```sql title="queries/monthly-rollup.sql"
+SELECT
+  strftime('%Y-%m', created_at) AS month,
+  COUNT(*) AS event_count,
+  COUNT(DISTINCT visitor_id) AS visitors
+FROM events
+WHERE created_at >= '2026-01-01T00:00:00Z'
+GROUP BY strftime('%Y-%m', created_at)
+ORDER BY month DESC
+LIMIT 12;
+```
+
+## Filter before grouping
+
+Use a range predicate on the indexed timestamp column instead of wrapping it in `strftime`. SQLite can use the index for the range scan, then compute the month key on the remaining rows.
+
+```sql title="queries/monthly-rollup-indexed.sql"
+CREATE INDEX IF NOT EXISTS events_created_at_idx
+  ON events (created_at);
+
+SELECT
+  substr(created_at, 1, 7) AS month,
+  COUNT(*) AS event_count
+FROM events
+WHERE created_at >= ?1 AND created_at < ?2
+GROUP BY substr(created_at, 1, 7)
+ORDER BY month;
+```
+
+Keep the range bounds in ISO `YYYY-MM-DD` format when the column is text. If the table uses Unix seconds, switch to integer bounds and `strftime('%Y-%m', created_at, 'unixepoch')`.

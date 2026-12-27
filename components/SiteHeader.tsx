@@ -17,7 +17,8 @@ const SiteHeader: FC<Props> = () => {
   const showProgressBar =
     (path?.startsWith("/blog/") && !path?.endsWith("/blog")) ||
     (path?.startsWith("/ai-blueprints/") &&
-      !path?.endsWith("/ai-blueprints"));
+      !path?.endsWith("/ai-blueprints")) ||
+    (path?.startsWith("/ai-snippets/") && !path?.endsWith("/ai-snippets"));
 
   const { scrollY } = useScroll();
 

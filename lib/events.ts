@@ -32,6 +32,15 @@ const eventSchema = z.object({
     "cms_migration_warning",
     "cms_migration_exported",
     "cms_migration_failed",
+    "ai_snippets_index_view",
+    "ai_snippet_view",
+    "ai_snippets_search",
+    "ai_snippets_filter",
+    "ai_snippet_code_copy",
+    "ai_snippet_source_click",
+    "ai_snippet_related_click",
+    "blog_to_ai_snippets_tile_clicked",
+    "ai_snippets_to_blog_tile_clicked",
   ]),
   properties: z
     .record(

@@ -11,6 +11,7 @@ import {
   useRef,
 } from "react";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/events";
 import { useCopyButton } from "@/lib/use-copy-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.unstyled";
@@ -93,8 +94,8 @@ export function CodeBlock({
   const inTab = use(TabsContext) !== null;
   const areaRef = useRef<HTMLDivElement>(null);
 
-  // Disable line numbers by default
-  const showLineNumbers = lineNumbers === false; // Default to false unless explicitly enabled
+  // Disable line numbers by default unless the code fence enables them.
+  const showLineNumbers = Boolean(lineNumbers);
 
   return (
     <figure
@@ -127,7 +128,9 @@ export function CodeBlock({
           <figcaption className="flex-1 truncate">{title}</figcaption>
           {Actions({
             className: "-me-2",
-            children: allowCopy && <CopyButton containerRef={areaRef} />,
+            children: allowCopy && (
+              <CopyButton containerRef={areaRef} codeTitle={title} />
+            ),
           })}
         </div>
       ) : (
@@ -146,8 +149,8 @@ export function CodeBlock({
           "text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           viewportProps.className,
         )}
-        data-line-numbers={showLineNumbers}
-        data-line-numbers-start={lineNumbersStart}
+        data-line-numbers={showLineNumbers ? true : undefined}
+        data-line-numbers-start={showLineNumbers ? lineNumbersStart : undefined}
         style={
           {
             // space for toolbar
@@ -168,9 +171,11 @@ export function CodeBlock({
 function CopyButton({
   className,
   containerRef,
+  codeTitle,
   ...props
 }: ComponentProps<"button"> & {
   containerRef: RefObject<HTMLElement | null>;
+  codeTitle?: string;
 }) {
   const [checked, onClick] = useCopyButton(() => {
     const pre = containerRef.current?.getElementsByTagName("pre").item(0);
@@ -182,6 +187,19 @@ function CopyButton({
     });
 
     void navigator.clipboard.writeText(clone.textContent ?? "");
+
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/ai-snippets")
+    ) {
+      trackEvent({
+        name: "ai_snippet_code_copy",
+        properties: {
+          page_path: window.location.pathname,
+          code_title: codeTitle ?? null,
+        },
+      });
+    }
   });
 
   return (

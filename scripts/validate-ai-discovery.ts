@@ -220,6 +220,23 @@ checks.push({
 
 const full = read("app/(llms)/llms-full.txt/route.ts");
 checks.push({
+  name: "AI Snippets routes, discovery feeds, and discovery links exist",
+  pass:
+    exists("app/(app)/(root)/ai-snippets/page.tsx") &&
+    exists("app/(app)/(root)/ai-snippets/[slug]/page.tsx") &&
+    exists("app/(app)/(root)/ai-snippets/topics/[topic]/page.tsx") &&
+    exists("app/(app)/(root)/ai-snippets/feed.xml/route.ts") &&
+    exists("app/(app)/(root)/ai-snippets/index.json/route.ts") &&
+    exists("app/(llms)/ai-snippets.mdx/[slug]/route.ts") &&
+    has(llms, /AI Snippets/) &&
+    has(agents, /AI Snippets/) &&
+    has(robots, /ai-snippets\/feed\.xml/) &&
+    has(robots, /ai-snippets\/index\.json/) &&
+    has(sitemap, /ai-snippets/),
+  critical: true,
+});
+
+checks.push({
   name: "llms-full.txt is curated (authority subset, not full archive)",
   pass: has(full, /AUTHORITY_POSTS/) && has(full, /sitemap\.xml/),
   critical: true,

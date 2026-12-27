@@ -44,7 +44,36 @@ var blogPostSchema = frontmatterSchema.extend({
   pillar: z.string().optional(),
   cluster: z.string().optional(),
   intent: z.string().optional(),
-  status: z.string().optional()
+  status: z.string().optional(),
+  relatedSnippets: z.array(z.string()).optional()
+});
+var dateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+var aiSnippetSchema = frontmatterSchema.extend({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  date: dateOnlySchema,
+  updatedAt: dateOnlySchema.optional(),
+  status: z.enum(["published", "draft"]).default("published"),
+  author: z.string().min(1).default("Matt Pantaleone"),
+  language: z.string().min(1),
+  frameworks: z.array(z.string()).optional(),
+  topics: z.array(z.string().min(1)).min(1),
+  difficulty: z.enum(["beginner", "intermediate", "advanced"]).default("intermediate"),
+  featured: z.boolean().default(false),
+  related: z.object({
+    blog: z.array(z.string()).optional(),
+    snippets: z.array(z.string()).optional(),
+    blueprints: z.array(z.string()).optional()
+  }).optional(),
+  source: z.object({
+    url: z.string().url().optional(),
+    label: z.string().optional()
+  }).optional(),
+  testedVersions: z.array(z.string()).optional(),
+  keywords: z.array(z.string()).optional(),
+  seo: z.array(z.string()).optional(),
+  image: z.string().optional(),
+  imageAlt: z.string().optional()
 });
 var privacySchema = frontmatterSchema.extend({
   title: z.string(),
@@ -78,7 +107,9 @@ var blueprintSchema = frontmatterSchema.extend({
   workflowFile: z.string().optional(),
   difficulty: z.string().optional(),
   seo: z.array(z.string()).optional(),
-  status: z.string().optional()
+  status: z.string().optional(),
+  relatedBlog: z.array(z.string()).optional(),
+  relatedSnippets: z.array(z.string()).optional()
 });
 var shopProductSchema = frontmatterSchema.extend({
   title: z.string(),
@@ -193,6 +224,14 @@ var blueprints = defineDocs({
     schema: blueprintSchema
   })
 });
+var aiSnippets = defineDocs({
+  dir: "features/ai-snippets/content",
+  docs: defineCollections({
+    type: "doc",
+    dir: "features/ai-snippets/content",
+    schema: aiSnippetSchema
+  })
+});
 var privacy = defineDocs({
   dir: "features/privacy/content",
   docs: defineCollections({
@@ -268,6 +307,7 @@ var source_config_default = defineConfig({
   plugins: [lastModified()]
 });
 export {
+  aiSnippets,
   blog,
   blueprints,
   changelog,

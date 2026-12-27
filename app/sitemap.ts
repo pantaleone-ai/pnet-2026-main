@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
 
+import {
+  getAiSnippetTopics,
+  getAiSnippets,
+} from "@/features/ai-snippets/data/aiSnippetSource";
+import { buildAiSnippetSitemapEntries } from "@/features/ai-snippets/lib/discovery";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getBlueprints } from "@/features/blueprints/data/blueprintSource";
 import { getCategories } from "@/features/shop/data/shopSource";
@@ -117,6 +122,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  const aiSnippetsEntries = buildAiSnippetSitemapEntries(
+    getAiSnippets(),
+    getAiSnippetTopics(),
+    getBaseUrl,
+    LAST_MODIFIED,
+  );
+
   // Add shop main page
   const shopMainPage = {
     url: getBaseUrl("/shop"),
@@ -140,6 +152,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticPages,
     ...blogPosts,
     ...blueprintPages,
+    ...aiSnippetsEntries,
     shopMainPage,
     ...shopCategories,
   ];

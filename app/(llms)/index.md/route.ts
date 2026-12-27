@@ -34,6 +34,7 @@ Pantaleone (Pantaleone Digital Services LLC, founder Matt Pantaleone) builds AI 
 ${aiApps}
 - Shop (AI apps and workflows): ${CANONICAL_ORIGIN}/shop
 - AI Blueprints: ${CANONICAL_ORIGIN}/ai-blueprints
+- AI Snippets: ${CANONICAL_ORIGIN}/ai-snippets
 - Blog: ${CANONICAL_ORIGIN}/blog
 - AI Readiness Guide: ${CANONICAL_ORIGIN}/resources/ai-readiness-guide
 - Contact: ${CANONICAL_ORIGIN}/contact
@@ -43,6 +44,8 @@ ${aiApps}
 - llms.txt: ${CANONICAL_ORIGIN}/llms.txt
 - Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml
 - RSS: ${CANONICAL_ORIGIN}/rss.xml
+- AI Snippets JSON index: ${CANONICAL_ORIGIN}/ai-snippets/index.json
+- AI Snippets RSS: ${CANONICAL_ORIGIN}/ai-snippets/feed.xml
 `;
 
 export const dynamic = "force-static";

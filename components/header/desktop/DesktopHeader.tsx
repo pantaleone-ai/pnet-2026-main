@@ -17,6 +17,7 @@ import NAVIGATION_LINKS from "@/config/navigationLinks";
 import { cn } from "@/lib/utils";
 import type { FC } from "react";
 import React, { memo, useCallback } from "react";
+import NavigationAiSnippets from "./navigations/ai-snippets/NavigationAiSnippets";
 import NavigationConsulting from "./navigations/consulting/NavigationConsulting";
 import NavigationShop from "./navigations/shop/NavigationShop";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ const navigationComponents: Record<string, React.ComponentType> = {
   Services: NavigationConsulting,
   Consulting: NavigationConsulting,
   Shop: NavigationShop,
+  "AI Snippets": NavigationAiSnippets,
 };
 
 const DesktopHeader: FC<Props> = memo(({ activePath }) => {
@@ -44,6 +46,7 @@ const DesktopHeader: FC<Props> = memo(({ activePath }) => {
       if (path === "/blog") return activePath.startsWith("/blog");
       if (path === "/ai-blueprints")
         return activePath.startsWith("/ai-blueprints");
+      if (path === "/ai-snippets") return activePath.startsWith("/ai-snippets");
 
       return activePath === path;
     },
