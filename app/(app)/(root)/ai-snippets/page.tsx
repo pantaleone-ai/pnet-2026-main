@@ -4,7 +4,6 @@ import SeparatorHorizontal from "@/components/SeparatorHorizontal";
 import HEAD from "@/config/seo/head";
 import AiSnippetsAnalytics from "@/features/ai-snippets/components/AiSnippetsAnalytics";
 import AiSnippetsExplorer from "@/features/ai-snippets/components/AiSnippetsExplorer";
-import CrossDiscoveryTile from "@/features/ai-snippets/components/CrossDiscoveryTile";
 import {
   getAiSnippetTopics,
   getAiSnippets,
@@ -63,20 +62,10 @@ export default function AiSnippetsPage() {
         implementation, adapt the boundary conditions, and skip the setup.
       </p>
       <SeparatorHorizontal short={true} />
-      <div className="mx-auto w-full max-w-5xl px-6">
-        <CrossDiscoveryTile
-          title="Want the bigger picture?"
-          description="Explore the Blog for deeper technical articles, architecture decisions, implementation guides and research."
-          href="/blog"
-          linkLabel="Explore the Blog"
-          eventName="ai_snippets_to_blog_tile_clicked"
-          location="ai-snippets-index"
-        />
-      </div>
       {topics.length > 0 ? (
         <nav
           aria-label="AI Snippet topics"
-          className="mx-auto mt-6 w-full max-w-5xl px-6 text-left"
+          className="mx-auto w-full max-w-5xl px-6 text-left"
         >
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Topics

@@ -11,10 +11,7 @@ interface CrossDiscoveryTileProps {
   description: string;
   href: string;
   linkLabel: string;
-  eventName: Extract<
-    Event["name"],
-    "blog_to_ai_snippets_tile_clicked" | "ai_snippets_to_blog_tile_clicked"
-  >;
+  eventName: Extract<Event["name"], "blog_to_ai_snippets_tile_clicked">;
   location: string;
   className?: string;
 }

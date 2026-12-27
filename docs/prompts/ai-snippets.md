@@ -97,8 +97,7 @@ All pages are `force-static`; dynamic routes use `dynamicParams = false` and
 - Add a reusable `CrossDiscoveryTile` component with configurable title,
   description, destination, link label, analytics event, and placement.
 - Add the Blog -> AI Snippets tile to the `/blog` landing page near the title.
-- Add the AI Snippets -> Blog tile to the `/ai-snippets` landing page near the
-  introduction.
+- Do not add a reciprocal tile to `/ai-snippets`.
 
 ## Related content
 
@@ -138,7 +137,6 @@ Add events to `lib/events.ts` and fire through `trackEvent`:
 - `ai_snippet_source_click`
 - `ai_snippet_related_click`
 - `blog_to_ai_snippets_tile_clicked`
-- `ai_snippets_to_blog_tile_clicked`
 
 Never record clipboard contents or sensitive user data.
 
@@ -146,8 +144,9 @@ Never record clipboard contents or sensitive user data.
 
 Extend Vitest under `features/ai-snippets/` to cover schema, content files,
 draft exclusion, graph validation, search/filter, navigation config/source,
-reciprocal tile placement, metadata/JSON-LD, sitemap/feed/JSON index builders,
-existing blog content counts, and code-block copy/line-number behavior.
+Blog -> AI Snippets tile placement, metadata/JSON-LD, sitemap/feed/JSON index
+builders, existing blog content counts, and code-block copy/line-number
+behavior.
 Verify with `npm test`, `npm run check-types`, `npm run validate-seo`,
 `npm run validate:ai-discovery`, `npm run editorial`, targeted ESLint, build,
 and local route smoke tests.

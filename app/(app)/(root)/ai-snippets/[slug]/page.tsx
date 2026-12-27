@@ -17,10 +17,16 @@ import {
   resolveRelatedSnippets,
 } from "@/features/ai-snippets/lib/content-graph";
 import {
+  formatAiSnippetDifficulty,
+  formatAiSnippetLanguage,
+  formatAiSnippetTopic,
+} from "@/features/ai-snippets/lib/labels";
+import {
   getAiSnippetBreadcrumbJsonLd,
   getAiSnippetJsonLd,
   getAiSnippetMetadata,
 } from "@/features/ai-snippets/lib/seo";
+import BlogPostNavigation from "@/features/blog/components/BlogPostNavigation";
 import BlogPostTitle from "@/features/blog/components/BlogPostTitle";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getBlueprints } from "@/features/blueprints/data/blueprintSource";
@@ -56,6 +62,9 @@ export default async function AiSnippetPage({ params }: SnippetPageProps) {
   if (!snippet) notFound();
 
   const allSnippets = getAiSnippets();
+  const snippetIndex = allSnippets.findIndex((item) => item.slug === snippet.slug);
+  const newerSnippet = allSnippets[snippetIndex - 1];
+  const olderSnippet = allSnippets[snippetIndex + 1];
   const blogPosts = getBlogPosts();
   const blueprints = getBlueprints();
   const relatedSnippets = resolveRelatedSnippets(snippet, allSnippets);
@@ -65,11 +74,17 @@ export default async function AiSnippetPage({ params }: SnippetPageProps) {
   const sourcePage = aiSnippetSource.getPage([slug]);
   const MDXContent = snippet.body as React.FC<{ components: MDXComponents }>;
   const labels = [
-    snippet.language,
-    snippet.difficulty,
-    ...snippet.frameworks,
-    ...snippet.topics.map((topic) => topic.replace(/-/g, " ")),
+    ...new Set([
+      formatAiSnippetLanguage(snippet.language),
+      formatAiSnippetDifficulty(snippet.difficulty),
+      ...snippet.frameworks,
+      ...snippet.topics.map(formatAiSnippetTopic),
+    ]),
   ];
+  const toNavigationItem = (item: typeof snippet) => ({
+    slug: item.slug,
+    title: item.title,
+  });
 
   return (
     <>
@@ -100,6 +115,13 @@ export default async function AiSnippetPage({ params }: SnippetPageProps) {
       />
       <SeparatorHorizontal borderTop={false} short={true} />
       <main className="mx-auto flex w-full flex-col">
+        <BlogPostNavigation
+          post={toNavigationItem(snippet)}
+          previous={olderSnippet ? toNavigationItem(olderSnippet) : undefined}
+          next={newerSnippet ? toNavigationItem(newerSnippet) : undefined}
+          basePath="/ai-snippets"
+        />
+        <SeparatorHorizontal short={true} />
         <SnippetBreadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -107,13 +129,12 @@ export default async function AiSnippetPage({ params }: SnippetPageProps) {
             { label: snippet.title },
           ]}
         />
-        <SeparatorHorizontal short={true} />
-        <div className="mx-auto w-full max-w-5xl px-6 text-left">
+        <div className="mx-auto w-full max-w-5xl px-6 pt-4 text-left">
           <div className="flex flex-wrap items-center gap-2">
             {labels.map((label) => (
               <span
                 key={label}
-                className="rounded-md border border-border/70 px-2 py-0.5 font-mono text-xs capitalize text-muted-foreground"
+                className="rounded-md border border-border/70 px-2 py-0.5 font-mono text-xs text-muted-foreground"
               >
                 {label}
               </span>

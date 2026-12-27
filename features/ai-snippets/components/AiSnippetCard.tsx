@@ -2,11 +2,12 @@ import LinkWrapper from "@/components/LinkWrapper";
 import { formatDate } from "@/lib/helpers";
 import { cn } from "@/lib/utils";
 
+import {
+  formatAiSnippetDifficulty,
+  formatAiSnippetLanguage,
+  formatAiSnippetTopic,
+} from "../lib/labels";
 import type { SnippetSearchRecord } from "../lib/search";
-
-function titleCase(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 interface AiSnippetCardProps {
   snippet: SnippetSearchRecord;
@@ -18,9 +19,7 @@ export default function AiSnippetCard({
   className,
 }: AiSnippetCardProps) {
   const date = snippet.updatedAt ?? snippet.date;
-  const topics = snippet.topics.map((topic) =>
-    titleCase(topic.replace(/-/g, " ")),
-  );
+  const topics = snippet.topics.map(formatAiSnippetTopic);
 
   return (
     <article
@@ -30,15 +29,15 @@ export default function AiSnippetCard({
       )}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground">
-        <span className="rounded-md border border-border/70 px-2 py-0.5 uppercase tracking-wide text-foreground/80">
-          {snippet.language}
+        <span className="rounded-md border border-border/70 px-2 py-0.5 text-foreground/80">
+          {formatAiSnippetLanguage(snippet.language)}
         </span>
         {snippet.featured ? (
           <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-foreground">
             Featured
           </span>
         ) : null}
-        <span>{titleCase(snippet.difficulty)}</span>
+        <span>{formatAiSnippetDifficulty(snippet.difficulty)}</span>
       </div>
 
       <h2 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-foreground">
