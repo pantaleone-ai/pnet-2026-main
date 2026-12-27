@@ -1,9 +1,12 @@
 export const ENGINE_VERSION = "1.0.0";
 
-export type MigrationSource =
-  | "wordpress-wxr"
-  | "shopify-blog-csv"
-  | "generic-csv";
+export const SUPPORTED_MIGRATION_SOURCES = [
+  "wordpress-wxr",
+  "shopify-blog-csv",
+  "generic-csv",
+] as const;
+
+export type MigrationSource = (typeof SUPPORTED_MIGRATION_SOURCES)[number];
 
 export type Collection = "posts" | "pages";
 
@@ -184,6 +187,7 @@ export interface ClientMigrationResult {
   recordsTotal: number;
   diagnostics: Diagnostic[];
   diagnosticsTotal: number;
+  warningCodes: string[];
   filePaths: string[];
   zip: Uint8Array;
 }

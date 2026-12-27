@@ -99,7 +99,7 @@ const DesktopHeader: FC<Props> = memo(({ activePath }) => {
   );
 
   return (
-    <NavigationMenu className="mx-auto hidden w-full max-w-5xl md:block">
+    <NavigationMenu className="mx-auto hidden w-full max-w-5xl lg:block">
       <div className="flex h-18 w-full items-center justify-between">
         <div className="flex flex-1 justify-start">
           <LogoButton />

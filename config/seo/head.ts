@@ -88,9 +88,9 @@ const HEAD: HeadType[] = [
   },
   {
     page: "CmsMigration",
-    title: truncateTitle("CMS Migration to MDX | Pantaleone"),
+    title: truncateTitle("CMS Migration Tool: Convert Content to MDX | Pantaleone"),
     description: truncateDescription(
-      "Convert WordPress WXR, Shopify blog CSV, or generic CSV exports into validated MDX, redirects, and a migration report. Free and browser-based.",
+      "Convert CMS exports into structured MDX for Next.js. Preserve content and metadata, inspect conversion issues, and export migration-ready files.",
     ),
     slug: "/tools/cms-migration",
   },

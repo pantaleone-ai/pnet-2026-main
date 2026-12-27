@@ -25,6 +25,13 @@ const eventSchema = z.object({
     "select_item",
     "blueprint_read_more_clicked",
     "blueprint_view",
+    "cms_migration_page_view",
+    "cms_migration_source_selected",
+    "cms_migration_started",
+    "cms_migration_completed",
+    "cms_migration_warning",
+    "cms_migration_exported",
+    "cms_migration_failed",
   ]),
   properties: z
     .record(

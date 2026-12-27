@@ -64,6 +64,7 @@ scope.onmessage({
 const result = await resultPromise;
 assert.equal(result.result.counts.failed, 0);
 assert.equal(result.result.recordsTotal, 5);
+assert.ok(result.result.warningCodes.includes("SHORTCODE_PRESERVED_LITERAL"));
 assert.ok(
   result.result.filePaths.some(
     (path) => path === "content/posts/hello-world.mdx",

@@ -1,12 +1,18 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import HeadingTitle from "@/components/HeadingTitle";
 import SeparatorHorizontal from "@/components/SeparatorHorizontal";
 import { Button } from "@/components/ui/button";
 import HEAD from "@/config/seo/head";
-import { siteConfig } from "@/config/site";
+import CmsMigrationStaticSections from "@/features/tools/cms-migration/components/cms-migration-static-sections";
 import CmsMigrationTool from "@/features/tools/cms-migration/components/cms-migration-tool";
+import { MIGRATION_TOOL_ID } from "@/features/tools/cms-migration/constants";
+import { CMS_MIGRATION_PAGE } from "@/features/tools/cms-migration/content";
+import { getCmsMigrationExample } from "@/features/tools/cms-migration/example";
+import {
+  getCmsMigrationBreadcrumbJsonLd,
+  getCmsMigrationSoftwareJsonLd,
+} from "@/features/tools/cms-migration/structured-data";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
 
@@ -14,97 +20,94 @@ export const dynamic = "force-static";
 
 const PAGE = "CmsMigration";
 const page = HEAD.find((item: HeadType) => item.page === PAGE) as HeadType;
-const canonical = `${siteConfig.url}/tools/cms-migration`;
 
 export const metadata: Metadata = getPageMetadata(page);
 
-function getWebApplicationJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "CMS Migration",
-    url: canonical,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Web browser",
-    isAccessibleForFree: true,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    description: page.description,
-  };
-}
+const structuredData = [
+  getCmsMigrationSoftwareJsonLd(),
+  getCmsMigrationBreadcrumbJsonLd(),
+];
 
-export default function CmsMigrationPage() {
+export default async function CmsMigrationPage() {
+  const example = await getCmsMigrationExample();
+  const { breadcrumb, hero } = CMS_MIGRATION_PAGE;
+
   return (
     <>
       <SeparatorHorizontal borderTop={false} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(getWebApplicationJsonLd()),
-        }}
-      />
-      <div className="mx-auto flex w-full flex-col px-4 pb-14 text-left">
-        <HeadingTitle
-          title="CMS migration to MDX."
-          textStyleClassName="text-3xl font-semibold md:text-4xl"
-          gridId="grid-cms-migration"
-          as="h1"
+      {structuredData.map((data) => (
+        <script
+          key={data["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+          }}
         />
-        <p className="mx-auto max-w-2xl text-center text-lg/8 text-foreground/80">
-          Convert a CMS export into MDX, redirects, and a migration report
-          without uploading the file. Free, browser-based, and built for
-          developers moving content into a Next.js project.
-        </p>
+      ))}
 
-        <div className="mx-auto mt-8 grid w-full max-w-4xl gap-4 rounded-xl border border-edge bg-muted/30 p-5 text-sm sm:grid-cols-2">
-          <div>
-            <h2 className="font-semibold">What it converts</h2>
-            <p className="mt-1 text-muted-foreground">
-              Published WordPress WXR posts and pages, Shopify blog CSV
-              articles, and generic CSV with explicit column mapping. Outputs
-              include validated MDX, frontmatter, a deterministic manifest,
-              redirect examples, and a validation report.
+      <div className="mx-auto w-full max-w-5xl px-6 pb-16 text-left">
+        <nav aria-label={breadcrumb.label} className="pt-5">
+          <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {breadcrumb.items.map((item, index) => {
+              const current = index === breadcrumb.items.length - 1;
+              const itemHref = "href" in item ? item.href : undefined;
+              return (
+                <li key={item.label} className="flex items-center gap-2">
+                  {current ? (
+                    <span aria-current="page" className="text-foreground">
+                      {item.label}
+                    </span>
+                  ) : itemHref ? (
+                    <Link
+                      href={itemHref}
+                      className="underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <span>{item.label}</span>
+                  )}
+                  {!current ? <span aria-hidden="true">/</span> : null}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        <header className="max-w-3xl pt-4 pb-4">
+          <p className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+            {hero.eyebrow}
+          </p>
+          <h1
+            id="cms-migration-title"
+            className="mt-2 text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl"
+          >
+            {hero.title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-base/7 text-foreground/80 sm:text-lg/8">
+            {hero.intro}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Button asChild size="lg">
+              <a href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+            </Button>
+            <p className="max-w-md text-sm/6 text-muted-foreground">
+              {hero.supporting}
             </p>
           </div>
-          <div>
-            <h2 className="font-semibold">What it does not migrate</h2>
-            <p className="mt-1 text-muted-foreground">
-              Themes, templates, plugins, forms, users, comments, orders, or
-              media files. Media URLs are preserved but binaries are not
-              downloaded. Redirects are generated only for changed URLs whose
-              old and new paths are known. Review the report and test the
-              destination; this tool does not guarantee search rankings.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-8">
-          <CmsMigrationTool />
-        </div>
+        </header>
 
         <section
-          aria-labelledby="cms-migration-services-heading"
-          className="mx-auto mt-12 max-w-2xl rounded-xl border border-edge p-6 text-center"
+          id={MIGRATION_TOOL_ID}
+          aria-label="CMS migration tool"
+          className="scroll-mt-24"
         >
-          <h2 id="cms-migration-services-heading" className="text-xl font-semibold">
-            Need the application migration too?
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Pantaleone handles larger content migrations, CMS and data
-            integrations, application rebuilds, and Cloudflare deployments.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Button asChild>
-              <Link href="/services">See engineering services</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/contact?book=true">Discuss a migration</Link>
-            </Button>
-          </div>
+          <CmsMigrationTool />
         </section>
+
+        <div className="mt-14">
+          <CmsMigrationStaticSections example={example} />
+        </div>
       </div>
       <SeparatorHorizontal borderBottom={false} />
     </>
