@@ -63,6 +63,13 @@ async function handle(request: MigrationWorkerRequest): Promise<void> {
           recordsTotal: result.report.records.length,
           diagnostics: result.report.diagnostics.slice(0, 50),
           diagnosticsTotal: result.report.diagnostics.length,
+          warningCodes: [
+            ...new Set(
+              result.report.diagnostics
+                .filter((item) => item.severity === "warning")
+                .map((item) => item.code),
+            ),
+          ],
           filePaths: result.files.map((file) => file.path),
           zip,
         },

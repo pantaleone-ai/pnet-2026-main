@@ -15,7 +15,7 @@ interface Props {
 
 const MobileHeader: FC<Props> = ({ currentPath, isOpen, onOpenChange }) => {
   return (
-    <nav className="mx-auto w-full max-w-5xl md:hidden">
+    <nav className="mx-auto w-full max-w-5xl lg:hidden">
       <div className="flex h-18 w-full items-center justify-between">
         <div className="flex flex-1 justify-start">
           <MenuButton

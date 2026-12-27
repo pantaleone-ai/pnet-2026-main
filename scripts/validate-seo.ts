@@ -137,7 +137,9 @@ for (const rel of H1_PAGES) {
     err(`expected page missing: ${rel}`);
     continue;
   }
-  if (!/as="h1"/.test(src)) err(`${rel} has no as="h1" page title`);
+  const hasAsH1 = /as="h1"/.test(src);
+  const hasLiteralH1 = /<h1[\s>]/.test(src);
+  if (!hasAsH1 && !hasLiteralH1) err(`${rel} has no page title H1`);
   const h1Count = (src.match(/<h1[\s>]/g) ?? []).length;
   const asH1Count = (src.match(/as="h1"/g) ?? []).length;
   if (h1Count + asH1Count !== 1) {

@@ -22,6 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
+import { MIGRATION_SOURCES } from "../constants";
+import { trackCmsMigrationEvent } from "../analytics";
 import { MAX_INPUT_BYTES } from "../engine/limits";
 import type {
   ClientMigrationResult,
@@ -38,32 +40,6 @@ import {
   inspectSourceInWorker,
   startMigrationInWorker,
 } from "../worker/client";
-
-const SOURCES: Array<{
-  value: MigrationSource;
-  label: string;
-  accept: string;
-  description: string;
-}> = [
-  {
-    value: "wordpress-wxr",
-    label: "WordPress WXR",
-    accept: ".xml,text/xml,application/xml",
-    description: "Published posts and pages from a WordPress export.",
-  },
-  {
-    value: "shopify-blog-csv",
-    label: "Shopify blog CSV",
-    accept: ".csv,text/csv",
-    description: "Blog articles exported from Shopify.",
-  },
-  {
-    value: "generic-csv",
-    label: "Generic CSV",
-    accept: ".csv,text/csv",
-    description: "Any CSV where you map the title and content columns.",
-  },
-];
 
 const MAPPING_FIELDS: Array<{
   key: keyof CsvMapping;
@@ -100,6 +76,14 @@ function errorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
     : "The operation could not be completed.";
+}
+
+function errorCode(error: unknown): string {
+  if (error && typeof error === "object" && "code" in error) {
+    const code = (error as { code?: unknown }).code;
+    if (typeof code === "string") return code;
+  }
+  return "UNKNOWN";
 }
 
 function formatBytes(value: number): string {
@@ -159,23 +143,17 @@ function ResultPanel({
   return (
     <section
       aria-labelledby="migration-result-heading"
-      className="space-y-6 rounded-xl border border-edge bg-card p-5"
+      className="space-y-6 rounded-lg border border-edge bg-card p-5"
       tabIndex={-1}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 id="migration-result-heading" className="text-xl font-semibold">
-            Migration package ready
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Generated locally from {result.sourceLabel}. Review the report before
-            using any generated file.
-          </p>
-        </div>
-        <Button type="button" onClick={onDownload}>
-          <Download className="size-4" />
-          Download package
-        </Button>
+      <div>
+        <h2 id="migration-result-heading" className="text-lg font-semibold">
+          4. Review conversion
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Generated locally from {result.sourceLabel}. Check counts, warnings and
+          failed records before exporting. Nothing has been uploaded.
+        </p>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -308,6 +286,19 @@ function ResultPanel({
           the manifest, reports, failed-record data, content, and redirect examples.
         </p>
       </details>
+
+      <div className="flex flex-col gap-4 border-t border-edge pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 className="text-base font-semibold">5. Export package</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Download the reviewed files as one ZIP. Nothing is deployed.
+          </p>
+        </div>
+        <Button type="button" onClick={onDownload}>
+          <Download className="size-4" />
+          Download package
+        </Button>
+      </div>
     </section>
   );
 }
@@ -334,10 +325,13 @@ export default function CmsMigrationTool() {
   const runRef = useRef<{ cancel: () => void } | null>(null);
   const inspectRequestRef = useRef(0);
 
-  const currentSource = SOURCES.find((item) => item.value === source) ?? SOURCES[0]!;
+  const currentSource =
+    MIGRATION_SOURCES.find((item) => item.id === source) ??
+    MIGRATION_SOURCES[0]!;
   const isCsv = source !== "wordpress-wxr";
 
   useEffect(() => {
+    trackCmsMigrationEvent("cms_migration_page_view");
     return () => {
       runRef.current?.cancel();
     };
@@ -363,6 +357,7 @@ export default function CmsMigrationTool() {
 
   function chooseSource(next: MigrationSource) {
     if (next === source) return;
+    trackCmsMigrationEvent("cms_migration_source_selected", { source: next });
     clearFile();
     setSource(next);
   }
@@ -405,6 +400,10 @@ export default function CmsMigrationTool() {
       setPhase("ready");
     } catch (caught) {
       if (requestId !== inspectRequestRef.current) return;
+      trackCmsMigrationEvent("cms_migration_failed", {
+        source,
+        code: errorCode(caught),
+      });
       setLoadedFile(null);
       setPhase("idle");
       setError(errorMessage(caught));
@@ -452,6 +451,7 @@ export default function CmsMigrationTool() {
     setError(null);
     setProgress({ completed: 0, total: inspection.recordCount });
     setPhase("running");
+    trackCmsMigrationEvent("cms_migration_started", { source });
     const runHandle = startMigrationInWorker(input, options, (completed, total) => {
       setProgress({ completed, total });
     });
@@ -461,11 +461,19 @@ export default function CmsMigrationTool() {
       const nextResult = await runHandle.promise;
       setResult(nextResult);
       setPhase("done");
+      trackCmsMigrationEvent("cms_migration_completed", { source });
+      for (const code of nextResult.warningCodes) {
+        trackCmsMigrationEvent("cms_migration_warning", { source, code });
+      }
       window.setTimeout(() => resultRef.current?.focus(), 0);
     } catch (caught) {
       if (caught instanceof DOMException && caught.name === "AbortError") {
         setPhase("ready");
       } else {
+        trackCmsMigrationEvent("cms_migration_failed", {
+          source,
+          code: errorCode(caught),
+        });
         setError(errorMessage(caught));
         setPhase("ready");
       }
@@ -492,7 +500,12 @@ export default function CmsMigrationTool() {
       anchor.click();
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      trackCmsMigrationEvent("cms_migration_exported", { source });
     } catch (caught) {
+      trackCmsMigrationEvent("cms_migration_failed", {
+        source,
+        code: errorCode(caught),
+      });
       setError(errorMessage(caught));
     }
   }
@@ -508,15 +521,15 @@ export default function CmsMigrationTool() {
     <div className="space-y-6">
       <section
         aria-labelledby="source-step-heading"
-        className="space-y-5 rounded-xl border border-edge bg-card p-5"
+        className="space-y-5 rounded-lg border border-edge bg-card p-4 sm:p-5"
       >
         <div>
-          <h2 id="source-step-heading" className="text-xl font-semibold">
-            1. Choose the source export
+          <h2 id="source-step-heading" className="text-lg font-semibold">
+            1. Choose source
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Select the format that matches the file. Conversion runs in a local
-            browser worker; the file is not uploaded.
+            Select the format that matches the export. The file is checked
+            before conversion and stays in this browser.
           </p>
         </div>
 
@@ -525,18 +538,18 @@ export default function CmsMigrationTool() {
           aria-label="Source format"
           className="grid gap-3 sm:grid-cols-3"
         >
-          {SOURCES.map((item) => {
-            const active = item.value === source;
+          {MIGRATION_SOURCES.map((item) => {
+            const active = item.id === source;
             return (
               <button
-                key={item.value}
+                key={item.id}
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => chooseSource(item.value)}
+                onClick={() => chooseSource(item.id)}
                 disabled={running || phase === "inspecting"}
                 className={cn(
-                  "rounded-lg border p-4 text-left transition-colors disabled:opacity-60",
+                  "rounded-md border p-4 text-left transition-colors disabled:opacity-60",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active
                     ? "border-foreground bg-muted/50"
@@ -573,6 +586,9 @@ export default function CmsMigrationTool() {
               ? `${formatBytes(loadedFile.bytes.byteLength)} · stays in this browser`
               : `Up to ${String(MAX_INPUT_BYTES / (1024 * 1024))} MiB · ${currentSource.accept}`}
           </p>
+          <label htmlFor="cms-source-file" className="sr-only">
+            Choose an export file
+          </label>
           <input
             ref={inputRef}
             id="cms-source-file"
@@ -613,11 +629,25 @@ export default function CmsMigrationTool() {
             </p>
           )}
         </div>
+      </section>
 
-        {inspection && (
+      {inspection && (
+        <section
+          aria-labelledby="inspect-step-heading"
+          className="space-y-4 rounded-lg border border-edge bg-card p-5"
+        >
+          <div>
+            <h2 id="inspect-step-heading" className="text-lg font-semibold">
+              2. Inspect content
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The tool detected the format and counted records before any output
+              settings are applied.
+            </p>
+          </div>
           <div
             role="status"
-            className="flex items-start gap-3 rounded-lg border border-edge bg-muted/30 p-4 text-sm"
+            className="flex items-start gap-3 rounded-md border border-edge bg-muted/30 p-4 text-sm"
           >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
             <p>
@@ -628,22 +658,22 @@ export default function CmsMigrationTool() {
                 : ""}
             </p>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {inspection && (
         <section
           aria-labelledby="mapping-step-heading"
-          className="space-y-5 rounded-xl border border-edge bg-card p-5"
+          className="space-y-5 rounded-lg border border-edge bg-card p-5"
         >
           <div>
-            <h2 id="mapping-step-heading" className="text-xl font-semibold">
-              2. Destination and field mapping
+            <h2 id="mapping-step-heading" className="text-lg font-semibold">
+              3. Configure output
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               WXR posts and pages are routed automatically. CSV records use one
-              collection. Default fields are title, slug, description, date,
-              author, tags, categories, source, and unmapped metadata.
+              collection. Frontmatter covers title, slug, description, date,
+              author, tags, categories, source and unmapped metadata.
             </p>
           </div>
 
@@ -741,7 +771,7 @@ export default function CmsMigrationTool() {
               ) : (
                 <ShieldCheck className="size-4" />
               )}
-              {running ? "Converting locally…" : "Convert and validate"}
+              {running ? "Converting locally…" : "Review conversion"}
             </Button>
             {running && (
               <>

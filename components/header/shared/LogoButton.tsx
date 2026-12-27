@@ -11,7 +11,7 @@ const LogoButton = memo(({ className }: { className?: string }) => {
     <Link
       className={cn("group flex items-center gap-2", className)}
       href="/"
-      aria-label="Go to homepage"
+      aria-label="Pantaleone — go to homepage"
     >
       <div className="relative size-6 shrink-0">
         <Image

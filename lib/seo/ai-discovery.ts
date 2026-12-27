@@ -119,8 +119,8 @@ export const CORE_PAGES: CorePage[] = [
   },
   {
     path: "/tools/cms-migration",
-    label: "CMS Migration",
-    why: "Free browser-based utility that converts WordPress WXR, Shopify blog CSV, and mapped CSV exports to validated MDX with redirects and a report. Files are not uploaded.",
+    label: "CMS Migration Tool",
+    why: "Free browser-based utility that converts WordPress WXR, Shopify blog CSV, and mapped CSV exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
   },
 ];
 
