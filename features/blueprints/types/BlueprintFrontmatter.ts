@@ -22,6 +22,8 @@ type BlueprintFrontmatter = {
   difficulty?: string;
   seo?: string[];
   status?: string;
+  relatedBlog?: string[];
+  relatedSnippets?: string[];
 };
 
 export type { BlueprintFrontmatter };

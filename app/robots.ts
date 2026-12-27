@@ -34,6 +34,9 @@ export default function robots(): MetadataRoute.Robots {
           "/rss.xml",
           "/*.md",
           "/blog.mdx/",
+          "/ai-snippets/feed.xml",
+          "/ai-snippets/index.json",
+          "/ai-snippets.mdx/",
         ],
         // Private, internal, and execution-triggering routes stay blocked.
         // /checkout is a dynamic flow with no indexable value. /about,

@@ -10,6 +10,9 @@ import BlogPostTitle from "@/features/blog/components/BlogPostTitle";
 import BlogPostAnalytics from "@/features/blog/components/BlogPostAnalytics";
 import CampaignBanner from "@/components/CampaignBanner";
 import { CHATBOT_BANNER_SLUGS } from "@/config/campaign-banners";
+import RelatedLinks from "@/features/ai-snippets/components/RelatedLinks";
+import { getAiSnippets } from "@/features/ai-snippets/data/aiSnippetSource";
+import { resolveBlogRelatedSnippets } from "@/features/ai-snippets/lib/content-graph";
 import { blogSource, getBlogPosts } from "@/features/blog/data/blogSource";
 import FeaturedProductsSectionAsync from "@/features/shop/components/FeaturedProductsSectionAsync";
 import { ConsultationCTA } from "@/components/mdx/ConsultationCTA";
@@ -190,6 +193,7 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
   const readTime = post.readingTimeMinutes;
 
   const MDXContent = post.body as React.FC<{ components: MDXComponents }>;
+  const relatedSnippets = resolveBlogRelatedSnippets(post, getAiSnippets());
 
   // Remove the body function from the post object to avoid serialization errors
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -272,6 +276,16 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
               </DocsBody>
             </DocsPage>
           </DocsLayout>
+          <RelatedLinks
+            title="Related AI Snippets"
+            source={`blog:${post.slug}`}
+            items={relatedSnippets.map((snippet) => ({
+              title: snippet.title,
+              href: `/ai-snippets/${snippet.slug}`,
+              description: snippet.description,
+              type: "snippet",
+            }))}
+          />
           <div className="mx-auto w-full max-w-3xl px-6 py-8">
             <ConsultationCTA />
           </div>

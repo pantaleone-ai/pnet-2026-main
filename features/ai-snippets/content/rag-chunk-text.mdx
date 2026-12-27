@@ -1,0 +1,102 @@
+---
+title: "Chunk text with overlap for RAG ingestion"
+description: "Split documents into overlapping chunks by paragraph and character budget."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "python"
+frameworks:
+  - Python
+topics:
+  - ai-engineering
+  - data-engineering
+difficulty: "beginner"
+featured: false
+related:
+  blog:
+    - private-ai-stack-setup-in-minutes
+    - mcp-ai-server-for-highquality-ai
+  snippets:
+    - ai-agent-tool-loop
+  blueprints:
+    - meeting-transcript-analyzer
+keywords:
+  - rag chunking
+  - text splitting
+  - retrieval
+---
+
+## Split on paragraphs, then enforce a budget
+
+Chunking by character count alone cuts sentences and tables in half. Prefer paragraph boundaries, fall back to hard splits for oversized paragraphs, and carry a small overlap so facts spanning a boundary still retrieve.
+
+```python title="rag/chunk.py"
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Chunk:
+    text: str
+    index: int
+    start: int
+    end: int
+
+
+def chunk_text(
+    text: str,
+    max_chars: int = 1200,
+    overlap: int = 150,
+) -> list[Chunk]:
+    if max_chars <= 0:
+        raise ValueError("max_chars must be positive")
+    overlap = min(overlap, max_chars // 2)
+
+    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    pieces: list[str] = []
+    for paragraph in paragraphs:
+        if len(paragraph) <= max_chars:
+            pieces.append(paragraph)
+            continue
+        for start in range(0, len(paragraph), max_chars - overlap):
+            pieces.append(paragraph[start : start + max_chars])
+
+    chunks: list[Chunk] = []
+    buffer = ""
+    cursor = 0
+    for piece in pieces:
+        candidate = piece if not buffer else f"{buffer}\n\n{piece}"
+        if len(candidate) > max_chars and buffer:
+            chunks.append(Chunk(buffer, len(chunks), cursor, cursor + len(buffer)))
+            carry = buffer[-overlap:] if overlap else ""
+            cursor += len(buffer) - len(carry)
+            buffer = f"{carry}\n\n{piece}".strip() if carry else piece
+        else:
+            buffer = candidate
+
+    if buffer:
+        chunks.append(Chunk(buffer, len(chunks), cursor, cursor + len(buffer)))
+
+    return chunks
+```
+
+## Keep metadata with each chunk
+
+Retrieval is only useful when the result can be traced back to a source. Store the source id, chunk index, and character offsets with the embedding.
+
+```python title="rag/ingest.py"
+def build_records(source_id: str, text: str) -> list[dict]:
+    return [
+        {
+            "id": f"{source_id}#{chunk.index}",
+            "source_id": source_id,
+            "chunk_index": chunk.index,
+            "start": chunk.start,
+            "end": chunk.end,
+            "text": chunk.text,
+        }
+        for chunk in chunk_text(text)
+    ]
+```
+
+Tune `max_chars` against your embedding model limit and the shape of the source. Long code files often work better with a larger budget and no overlap; support transcripts usually work better with smaller chunks.

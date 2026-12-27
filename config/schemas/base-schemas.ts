@@ -43,6 +43,50 @@ export const blogPostSchema = frontmatterSchema.extend({
   cluster: z.string().optional(),
   intent: z.string().optional(),
   status: z.string().optional(),
+  relatedSnippets: z.array(z.string()).optional(),
+});
+
+const dateOnlySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+
+/**
+ * Schema for AI Snippet entries (features/ai-snippets/content).
+ * Concise code-first references with explicit related-content metadata.
+ * readingTime is computed from the MDX body, not authored in frontmatter.
+ */
+export const aiSnippetSchema = frontmatterSchema.extend({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  date: dateOnlySchema,
+  updatedAt: dateOnlySchema.optional(),
+  status: z.enum(["published", "draft"]).default("published"),
+  author: z.string().min(1).default("Matt Pantaleone"),
+  language: z.string().min(1),
+  frameworks: z.array(z.string()).optional(),
+  topics: z.array(z.string().min(1)).min(1),
+  difficulty: z
+    .enum(["beginner", "intermediate", "advanced"])
+    .default("intermediate"),
+  featured: z.boolean().default(false),
+  related: z
+    .object({
+      blog: z.array(z.string()).optional(),
+      snippets: z.array(z.string()).optional(),
+      blueprints: z.array(z.string()).optional(),
+    })
+    .optional(),
+  source: z
+    .object({
+      url: z.string().url().optional(),
+      label: z.string().optional(),
+    })
+    .optional(),
+  testedVersions: z.array(z.string()).optional(),
+  keywords: z.array(z.string()).optional(),
+  seo: z.array(z.string()).optional(),
+  image: z.string().optional(),
+  imageAlt: z.string().optional(),
 });
 
 /**
@@ -92,6 +136,8 @@ export const blueprintSchema = frontmatterSchema.extend({
   difficulty: z.string().optional(),
   seo: z.array(z.string()).optional(),
   status: z.string().optional(),
+  relatedBlog: z.array(z.string()).optional(),
+  relatedSnippets: z.array(z.string()).optional(),
 });
 
 /**

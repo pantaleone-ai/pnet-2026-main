@@ -552,6 +552,16 @@ tbody tr:nth-child(even) {
   @apply rounded bg-zinc-900 px-1.5 py-px font-mono text-amber-300;
 }
 
+/* AI Snippets keep code lines intact and scroll horizontally on narrow screens. */
+.ai-snippet-content figure pre,
+.ai-snippet-content pre {
+  white-space: pre !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  width: max-content;
+  min-width: 100%;
+}
+
 @utility scroll-fade-y {
   --mask-height: 64px;
   --scroll-buffer: 2rem;

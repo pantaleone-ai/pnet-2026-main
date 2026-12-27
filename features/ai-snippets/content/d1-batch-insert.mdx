@@ -1,0 +1,43 @@
+---
+title: "Batch insert rows into Cloudflare D1"
+description: "Group inserts into a D1 batch call and keep parameter counts under the limit."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "draft"
+author: "Matt Pantaleone"
+language: "typescript"
+frameworks:
+  - Cloudflare D1
+topics:
+  - cloudflare
+  - data-engineering
+difficulty: "intermediate"
+featured: false
+related:
+  blog:
+    - migrating-vercel-postgresql-to-cloudflare-practical-guide
+  snippets:
+    - cloudflare-d1-upsert
+---
+
+## Draft: chunked D1 batch inserts
+
+Use `db.batch` with chunks sized to stay below D1's bound-parameter limit. This draft waits until the chunk size is verified against the current D1 limits.
+
+```ts title="src/db/batch-insert.ts"
+export async function insertEvents(
+  db: D1Database,
+  rows: Array<{ id: string; name: string }>,
+  chunkSize = 100,
+) {
+  for (let i = 0; i < rows.length; i += chunkSize) {
+    const chunk = rows.slice(i, i + chunkSize);
+    const statements = chunk.map((row) =>
+      db
+        .prepare("INSERT INTO events (id, name) VALUES (?1, ?2)")
+        .bind(row.id, row.name),
+    );
+    await db.batch(statements);
+  }
+}
+```

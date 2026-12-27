@@ -16,6 +16,7 @@ type BlogPostType = {
   cluster?: string;
   intent?: string;
   status?: string;
+  relatedSnippets?: string[];
   body: React.ComponentType<object>;
   content: string;
   readingTime: string;

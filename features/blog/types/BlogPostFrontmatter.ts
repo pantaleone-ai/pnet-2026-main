@@ -16,6 +16,7 @@ type BlogPostFrontmatter = {
   cluster?: string;
   intent?: string;
   status?: string;
+  relatedSnippets?: string[];
 };
 
 export type { BlogPostFrontmatter };

@@ -1,0 +1,64 @@
+---
+title: "Sync a local directory to Cloudflare R2"
+description: "Upload a local backup folder to an R2 bucket with Wrangler and a date prefix."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "bash"
+frameworks:
+  - Wrangler
+  - Cloudflare R2
+topics:
+  - cloudflare
+  - developer-tooling
+difficulty: "beginner"
+featured: false
+related:
+  blog:
+    - migrating-vercel-postgresql-to-cloudflare-practical-guide
+  snippets:
+    - cloudflare-workers-cache-headers
+keywords:
+  - r2 upload
+  - wrangler r2 object put
+  - backup script
+---
+
+## Upload with a date prefix
+
+Use a UTC date prefix so each backup is isolated and easy to expire. Fail the script on the first error and keep the bucket name in a variable.
+
+```bash title="scripts/backup-to-r2.sh" lineNumbers
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUCKET="${R2_BUCKET:-pantaleone-backups}"
+SOURCE_DIR="${1:?usage: backup-to-r2.sh <directory>}"
+PREFIX="backups/$(date -u +%Y-%m-%d)"
+
+if [[ ! -d "$SOURCE_DIR" ]]; then
+  echo "Source directory not found: $SOURCE_DIR" >&2
+  exit 1
+fi
+
+find "$SOURCE_DIR" -type f -print0 | while IFS= read -r -d '' file; do
+  relative="${file#"$SOURCE_DIR"/}"
+  key="$PREFIX/$relative"
+  wrangler r2 object put "$BUCKET/$key" --file "$file" --remote
+  echo "uploaded $key"
+done
+```
+
+## Verify the bucket before uploading
+
+List the bucket first so a typo in `R2_BUCKET` fails before any files move. The check also confirms Wrangler is authenticated.
+
+```bash title="scripts/backup-to-r2.sh"
+wrangler r2 bucket list | grep -q "\"$BUCKET\"" || {
+  echo "Bucket not found or not visible: $BUCKET" >&2
+  exit 1
+}
+```
+
+Run the script from the repository root with Wrangler logged in. For large backups, replace the per-file loop with `wrangler r2 object put` calls from a manifest so interrupted runs can resume without re-uploading completed keys.

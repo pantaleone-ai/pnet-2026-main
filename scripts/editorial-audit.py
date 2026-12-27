@@ -166,7 +166,7 @@ def main():
 
     content_dirs = ["features/blog/content", "features/projects/content",
                     "features/shop/content", "features/about/content",
-                    "features/home/content"]
+                    "features/home/content", "features/ai-snippets/content"]
     for d in content_dirs:
         for f in sorted((BASE / d).rglob("*.mdx")):
             fm, body = frontmatter(f)
@@ -202,10 +202,15 @@ def main():
             before = len(violations)
             check_file(f.relative_to(BASE), "\n".join(kept), violations, stats)
 
-    # Blog heading rule: the page chrome renders the frontmatter title as
-    # the H1, so the body must open with a distinct `##` that builds on the
-    # title instead of duplicating it.
-    for f in sorted((BASE / "features/blog/content").rglob("*.mdx")):
+    # Blog and AI Snippet heading rule: the page chrome renders the
+    # frontmatter title as the H1, so the body must open with a distinct
+    # `##` that builds on the title instead of duplicating it.
+    heading_files = [
+        f
+        for d in ("features/blog/content", "features/ai-snippets/content")
+        for f in sorted((BASE / d).rglob("*.mdx"))
+    ]
+    for f in heading_files:
         fm, body = frontmatter(f)
         rel = f.relative_to(BASE)
         level, heading = first_body_heading(body)

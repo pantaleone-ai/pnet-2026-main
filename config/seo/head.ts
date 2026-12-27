@@ -71,6 +71,14 @@ const HEAD: HeadType[] = [
     slug: "/blog",
   },
   {
+    page: "AI Snippets",
+    title: truncateTitle("AI Snippets: Code Examples & Patterns | Pantaleone"),
+    description: truncateDescription(
+      "Reusable code examples and engineering patterns for TypeScript, Python, SQL, Cloudflare Workers, Next.js, automation, and AI systems.",
+    ),
+    slug: "/ai-snippets",
+  },
+  {
     page: "AI Blueprints",
     title: truncateTitle("AI Blueprints: Agents & Workflows | Pantaleone"),
     description: truncateDescription(

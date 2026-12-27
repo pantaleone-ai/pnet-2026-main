@@ -1,0 +1,96 @@
+---
+title: "Static metadata for a Next.js dynamic route"
+description: "Pre-render known slugs and return canonical metadata from a Next.js App Router page."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "typescript"
+frameworks:
+  - Next.js
+topics:
+  - nextjs
+difficulty: "beginner"
+featured: false
+related:
+  blog:
+    - free-authentication-nextjs-ai-agent-saas-app-quickstart
+  snippets:
+    - cloudflare-workers-cache-headers
+source:
+  url: "https://github.com/pantaleone-ai/pnet-2026-main/blob/main/app/%28app%29/%28root%29/blog/%5Bslug%5D/page.tsx"
+  label: "View the blog route on GitHub"
+testedVersions:
+  - Next.js 16
+  - App Router
+keywords:
+  - nextjs generateStaticParams
+  - dynamicParams false
+  - app router metadata
+---
+
+## Pre-render the slugs you know
+
+Set `dynamicParams = false` when the set of public slugs is fixed at build time. Unknown URLs then return a static 404 instead of generating a new page on request.
+
+```tsx tab="app/notes/[slug]/page.tsx" lineNumbers
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+const NOTES = [{ slug: "deploy-notes", title: "Deploy notes" }];
+
+export function generateStaticParams() {
+  return NOTES.map((note) => ({ slug: note.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const note = NOTES.find((item) => item.slug === slug);
+  if (!note) return notFound();
+
+  return {
+    title: note.title,
+    alternates: { canonical: `/notes/${note.slug}` },
+    openGraph: {
+      title: note.title,
+      url: `/notes/${note.slug}`,
+      type: "article",
+    },
+  };
+}
+```
+
+## Keep the route and index on one source
+
+Import the same collection in the index page and the detail route so titles, canonical URLs, and ordering cannot drift.
+
+```tsx tab="app/notes/page.tsx"
+import Link from "next/link";
+
+import { NOTES } from "@/lib/notes";
+
+export const dynamic = "force-static";
+
+export default function NotesPage() {
+  return (
+    <ul>
+      {NOTES.map((note) => (
+        <li key={note.slug}>
+          <Link href={`/notes/${note.slug}`}>{note.title}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## Set the canonical from the request-independent slug
+
+Keep metadata independent of headers and host. Return a path-relative canonical URL and let `metadataBase` resolve it against the production origin.

@@ -1,0 +1,64 @@
+---
+title: "Limit Worker CPU time in wrangler.jsonc"
+description: "Set an explicit CPU budget so runaway Worker code fails fast instead of burning the default."
+date: "2026-12-27"
+updatedAt: "2026-12-27"
+status: "published"
+author: "Matt Pantaleone"
+language: "json"
+frameworks:
+  - Wrangler
+  - Cloudflare Workers
+topics:
+  - cloudflare
+  - developer-tooling
+difficulty: "beginner"
+featured: false
+related:
+  blog:
+    - how-to-reduce-cloudflare-workers-cpu-time
+    - cloudflare-waf-workers-security-guide
+  snippets:
+    - cloudflare-workers-cache-headers
+keywords:
+  - wrangler cpu_ms
+  - workers limits
+  - cloudflare configuration
+---
+
+## Set the budget in configuration
+
+The paid Workers default CPU limit is generous. Set `limits.cpu_ms` to the ceiling your routes should never cross so a bad loop or a large parse fails with a clear error.
+
+```jsonc title="wrangler.jsonc" lineNumbers
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "site",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "limits": {
+    "cpu_ms": 5000,
+  },
+  "observability": {
+    "enabled": true,
+  },
+}
+```
+
+## Match the limit to the route profile
+
+Static HTML, redirects, and cache lookups should stay well under a second. File parsing, image processing, and PDF extraction need a higher number. Split heavy work into a separate Worker or Queue consumer when one limit cannot cover both.
+
+```jsonc title="wrangler.heavy.jsonc"
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "site-heavy-jobs",
+  "main": "src/jobs.ts",
+  "compatibility_date": "2026-12-01",
+  "limits": {
+    "cpu_ms": 30000,
+  },
+}
+```
+
+Test the limit with a synthetic payload near the upper end of your expected input sizes. A Worker that returns error 1102 at that size is doing too much in one request, even if the limit is high enough to hide it.
