@@ -112,6 +112,12 @@ as blog posts: standard Markdown, tables, code block tabs/titles/line numbers,
 on snippets. Article-share and Markdown-view controls come from the shared
 navigation component rather than being reimplemented.
 
+Each snippet detail page also renders the shared `FeaturedProductsSection` at
+the bottom with products ranked against the snippet's language, frameworks,
+topics, keywords, title, and description. If fewer than three products are
+strongly relevant, featured products fill the remaining slots so the module is
+shown consistently.
+
 ## Related content graph
 
 References are explicit and validated when content loads and at build time:

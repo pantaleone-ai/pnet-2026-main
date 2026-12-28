@@ -22,6 +22,10 @@ import {
   formatAiSnippetTopic,
 } from "@/features/ai-snippets/lib/labels";
 import {
+  getRelevantProductsForSnippet,
+  type SnippetProductCandidate,
+} from "@/features/ai-snippets/lib/relevant-products";
+import {
   filterAiSnippets,
   getSnippetFilterOptions,
   type SnippetSearchRecord,
@@ -367,11 +371,153 @@ describe("AI Snippets search and filters", () => {
   });
 });
 
+describe("AI Snippets relevant product selection", () => {
+  const products: SnippetProductCandidate[] = [
+    {
+      slug: "nextjs-starter",
+      title: "Next.js AI Starter App",
+      description: "SaaS starter with Next.js and TypeScript.",
+      category: "Apps",
+      featured: true,
+      techStacks: ["Next.js", "TypeScript"],
+      coreStack: ["Next.js 15", "TypeScript"],
+      targetKeywords: ["Next.js SaaS starter"],
+    },
+    {
+      slug: "n8n-starter",
+      title: "n8n Starter Pack",
+      description: "Free n8n automation workflow templates.",
+      category: "Ai Workflows",
+      featured: true,
+      techStacks: ["n8n", "JSON Workflows"],
+      coreStack: ["n8n"],
+      targetKeywords: ["n8n workflow templates"],
+    },
+    {
+      slug: "prompt-library",
+      title: "AI System Prompt Library",
+      description: "System prompts for Claude and OpenAI agents.",
+      category: "Ai Workflows",
+      featured: false,
+      techStacks: ["Claude-Code", "GPT-4o"],
+      targetKeywords: ["AI agent tool calling prompts"],
+      primaryLibraries: ["LangChain"],
+    },
+    {
+      slug: "migratecms",
+      title: "MigrateCMS Tool",
+      description: "CMS to MDX migration tool.",
+      category: "Apps",
+      featured: true,
+      techStacks: ["Next.js", "MDX"],
+    },
+    {
+      slug: "art-gallery",
+      title: "Custom AI Art Gallery",
+      description: "Sell generative art with a branded storefront.",
+      category: "Apps",
+      featured: false,
+      techStacks: ["Stripe", "Generative Art"],
+    },
+  ];
+
+  const baseSnippet = {
+    slug: "test-snippet",
+    title: "A snippet",
+    description: "A short implementation note.",
+    language: "typescript",
+    frameworks: [],
+    topics: [],
+    keywords: [],
+  };
+
+  it("ranks highly relevant automation and Next.js products first", () => {
+    const n8n = getRelevantProductsForSnippet(
+      {
+        ...baseSnippet,
+        title: "Verify an n8n webhook signature in Node.js",
+        frameworks: ["Node.js", "n8n"],
+        topics: ["automation"],
+        keywords: ["n8n webhook", "hmac verification"],
+      },
+      products,
+    );
+    expect(n8n[0]?.slug).toBe("n8n-starter");
+
+    const nextjs = getRelevantProductsForSnippet(
+      {
+        ...baseSnippet,
+        title: "Static metadata for a Next.js route",
+        frameworks: ["Next.js"],
+        topics: ["nextjs"],
+      },
+      products,
+    );
+    expect(nextjs.slice(0, 2).map((p) => p.slug)).toEqual(
+      expect.arrayContaining(["nextjs-starter", "migratecms"]),
+    );
+  });
+
+  it("falls back to featured products when nothing is relevant", () => {
+    const result = getRelevantProductsForSnippet(
+      {
+        ...baseSnippet,
+        title: "Unmatched quantum recipe",
+        description: "Nothing in the catalog overlaps.",
+        language: "sql",
+        frameworks: ["SQLite"],
+        topics: ["cloudflare"],
+      },
+      products,
+    );
+    expect(result).toHaveLength(3);
+    expect(result.every((product) => product.featured)).toBe(true);
+  });
+
+  it("respects the limit and never duplicates products", () => {
+    const result = getRelevantProductsForSnippet(
+      {
+        ...baseSnippet,
+        frameworks: ["Next.js", "n8n"],
+        topics: ["nextjs", "automation"],
+      },
+      products,
+      2,
+    );
+    expect(result).toHaveLength(2);
+    expect(new Set(result.map((product) => product.slug)).size).toBe(2);
+  });
+
+  it("renders the shared featured products module at the bottom of snippet pages", () => {
+    const detailPage = read("app/(app)/(root)/ai-snippets/[slug]/page.tsx");
+    expect(detailPage).toContain("SnippetProductsSection");
+    expect(detailPage).toContain(
+      "<SnippetProductsSection snippet={snippet} />",
+    );
+    expect(detailPage.indexOf("<SnippetProductsSection")).toBeGreaterThan(
+      detailPage.indexOf("Related blueprints"),
+    );
+
+    const section = read(
+      "features/ai-snippets/components/SnippetProductsSection.tsx",
+    );
+    expect(section).toContain("getRelevantProductsForSnippet");
+    expect(section).toContain("FeaturedProductsSection");
+    expect(section).toContain('title="Relevant Products"');
+    expect(section).toContain("filterFeatured={false}");
+
+    const shared = read("features/shop/components/FeaturedProductsSection.tsx");
+    expect(shared).toContain("filterFeatured = true");
+    expect(shared).toContain("getProductCategorySlug");
+    expect(shared).toContain('title = "Featured Products"');
+  });
+});
+
 describe("AI Snippets navigation and reciprocal discovery", () => {
   it("keeps AI Snippets out of top-level navigation and under Blog", () => {
-    expect(
-      NAVIGATION_LINKS.some((link) => link.label === "AI Snippets"),
-    ).toBe(false);
+    expect(NAVIGATION_LINKS.some((link) => link.label === "AI Snippets")).toBe(
+      false,
+    );
 
     const blogItem = NAVIGATION_LINKS.find((link) => link.label === "Blog");
     expect(blogItem?.href).toBe("/blog");
@@ -596,23 +742,21 @@ describe("AI Snippets SEO and discovery surfaces", () => {
     );
     expect(
       read("app/(llms)/ai-snippets/topics/[topic]/index.md/route.ts"),
-    ).toContain('dynamicParams = false');
+    ).toContain("dynamicParams = false");
     expect(read("app/(app)/(root)/ai-snippets/page.tsx")).toContain(
-      'application/rss+xml',
+      "application/rss+xml",
     );
     expect(read("app/(app)/(root)/ai-snippets/page.tsx")).toContain(
-      'text/markdown',
+      "text/markdown",
     );
     expect(read("app/(app)/(root)/ai-snippets/page.tsx")).toContain(
-      'application/json',
+      "application/json",
     );
     expect(read("next.config.mjs")).toContain(
       "ai-snippets/topics/:topic/index.md",
     );
     expect(read("next.config.mjs")).toContain("ai-snippets.md");
-    expect(read("app/(llms)/services.md/route.ts")).toContain(
-      "/ai-snippets",
-    );
+    expect(read("app/(llms)/services.md/route.ts")).toContain("/ai-snippets");
     expect(read("app/(llms)/b2b.md/route.ts")).toContain("/ai-snippets");
     expect(read("app/rss.xml/route.ts")).toContain("getAiSnippets");
     expect(read("components/footer/FooterDirectory.tsx")).toContain(
