@@ -79,6 +79,8 @@ one draft file to test public-surface exclusion.
 - `app/(app)/(root)/ai-snippets/topics/[topic]/page.tsx`
 - `app/(app)/(root)/ai-snippets/feed.xml/route.ts`
 - `app/(app)/(root)/ai-snippets/index.json/route.ts`
+- `app/(llms)/ai-snippets.md/route.ts`
+- `app/(llms)/ai-snippets/topics/[topic]/index.md/route.ts`
 - `app/(llms)/ai-snippets.mdx/[slug]/route.ts`
 
 All pages are `force-static`; dynamic routes use `dynamicParams = false` and

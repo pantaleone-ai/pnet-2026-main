@@ -53,6 +53,7 @@ ${socials}
 - [llms-full.txt](${abs("/llms-full.txt")}): Consolidated company, services, projects, and selected articles.
 - [Apps (HTML)](${abs("/apps")}): Human-readable portfolio page.
 - [AI Snippets](${abs("/ai-snippets")}): Short, reusable code examples and engineering patterns.
+- [AI Snippets (markdown)](${abs("/ai-snippets.md")}): Topic and snippet index with per-snippet Markdown links.
 - [AI Snippets JSON index](${abs("/ai-snippets/index.json")}): Machine-readable snippet metadata for retrieval.
 - [AI Snippets RSS](${abs("/ai-snippets/feed.xml")}): Freshness discovery for published snippets.
 - [Sitemap](${abs("/sitemap.xml")}): Canonical URL discovery.

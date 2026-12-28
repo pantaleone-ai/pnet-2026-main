@@ -215,6 +215,7 @@ export const MARKDOWN_ROUTES = [
   "/contact.md",
   "/projects.md",
   "/shop.md",
+  "/ai-snippets.md",
   "/agents.md",
   "/custom-business-chatbot.md",
   "/tools/cms-migration.md",

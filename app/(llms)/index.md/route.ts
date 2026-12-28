@@ -44,8 +44,11 @@ ${aiApps}
 - llms.txt: ${CANONICAL_ORIGIN}/llms.txt
 - Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml
 - RSS: ${CANONICAL_ORIGIN}/rss.xml
+- AI Snippets (markdown): ${CANONICAL_ORIGIN}/ai-snippets.md
 - AI Snippets JSON index: ${CANONICAL_ORIGIN}/ai-snippets/index.json
 - AI Snippets RSS: ${CANONICAL_ORIGIN}/ai-snippets/feed.xml
+- AI Snippets topic Markdown: ${CANONICAL_ORIGIN}/ai-snippets/topics/[topic]/index.md
+- AI Snippets article Markdown: ${CANONICAL_ORIGIN}/ai-snippets.mdx/[slug]
 `;
 
 export const dynamic = "force-static";

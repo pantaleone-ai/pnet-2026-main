@@ -59,7 +59,7 @@ const config = {
         // serves HITs between deploys; deploys purge instantly by tag.
         // NOTE: no `immutable` here — only valid for fingerprinted assets.
         source:
-          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.mdx|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
+          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.md|ai-snippets\\.mdx|ai-snippets/topics/[^/]+/index\\.md|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
         headers: [
           {
             key: "Cache-Control",
@@ -81,7 +81,7 @@ const config = {
         // matched routes — this is the authoritative origin signal. CF
         // bypass rule remains primary at the outer layer.
         source:
-          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.mdx|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
+          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.md|ai-snippets\\.mdx|ai-snippets/topics/[^/]+/index\\.md|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
         has: [{ type: "header", key: "rsc", value: "1" }],
         headers: [
           { key: "Cache-Control", value: "no-store" },
@@ -90,7 +90,7 @@ const config = {
       },
       {
         source:
-          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.mdx|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
+          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.md|ai-snippets\\.mdx|ai-snippets/topics/[^/]+/index\\.md|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
         has: [{ type: "header", key: "next-router-prefetch", value: "1" }],
         headers: [
           { key: "Cache-Control", value: "no-store" },
@@ -99,7 +99,7 @@ const config = {
       },
       {
         source:
-          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.mdx|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
+          "/((?!api|_next|_vercel|checkout|robots\\.txt|sitemap|favicon\\.ico|opengraph-image|llms\\.txt|llms-full\\.txt|shop\\.md|projects\\.md|index\\.md|services\\.md|b2b\\.md|contact\\.md|blog\\.mdx|ai-snippets\\.md|ai-snippets\\.mdx|ai-snippets/topics/[^/]+/index\\.md|ai-snippets/feed\\.xml|ai-snippets/index\\.json|rss\\.xml).*)",
         has: [{ type: "query", key: "_rsc" }],
         headers: [
           { key: "Cache-Control", value: "no-store" },
@@ -157,6 +157,34 @@ const config = {
       },
       {
         source: "/ai-snippets.mdx/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=31536000, stale-while-revalidate=31536000",
+          },
+          {
+            key: "Vercel-CDN-Cache-Control",
+            value:
+              "public, s-maxage=31536000, stale-while-revalidate=31536000, stale-if-error=86400",
+          },
+        ],
+      },
+      {
+        source: "/ai-snippets.md",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=31536000, stale-while-revalidate=31536000",
+          },
+          {
+            key: "Vercel-CDN-Cache-Control",
+            value:
+              "public, s-maxage=31536000, stale-while-revalidate=31536000, stale-if-error=86400",
+          },
+        ],
+      },
+      {
+        source: "/ai-snippets/topics/:topic/index.md",
         headers: [
           {
             key: "Cache-Control",
@@ -424,6 +452,8 @@ const config = {
       { source: "/feeds/:path*", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
       { source: "/blog.mdx/:path*", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
       { source: "/ai-snippets.mdx/:path*", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
+      { source: "/ai-snippets.md", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
+      { source: "/ai-snippets/topics/:topic/index.md", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
       { source: "/ai-snippets/feed.xml", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
       { source: "/ai-snippets/index.json", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
       { source: "/api/feeds/:path*", headers: [{ key: "Cache-Tag", value: "pnet-feeds" }] },
