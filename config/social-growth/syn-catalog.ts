@@ -3455,4 +3455,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "organized light and shadow study floating discs 58230223",
     format: "avif",
   },
+  {
+    id: "2026-11-09-aluminum-architectural-abstraction-staircase-cascade-60339799",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-09-aluminum-architectural-abstraction-staircase-cascade-60339799.avif",
+    firstSeen: "2026-11-09",
+    descriptor: "aluminum architectural abstraction staircase cascade 60339799",
+    format: "avif",
+  },
+  {
+    id: "2026-11-09-steel-sculptural-abstraction-sharp-angular-shards-75192260",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-09-steel-sculptural-abstraction-sharp-angular-shards-75192260.avif",
+    firstSeen: "2026-11-09",
+    descriptor: "steel sculptural abstraction sharp angular shards 75192260",
+    format: "avif",
+  },
+  {
+    id: "2026-11-09-membrane-surreal-minimalism-concentric-arcs-84584213",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-09-membrane-surreal-minimalism-concentric-arcs-84584213.avif",
+    firstSeen: "2026-11-09",
+    descriptor: "membrane surreal minimalism concentric arcs 84584213",
+    format: "avif",
+  },
 ];
