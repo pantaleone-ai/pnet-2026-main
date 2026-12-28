@@ -3479,4 +3479,12 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "membrane surreal minimalism concentric arcs 84584213",
     format: "avif",
   },
+  {
+    id: "2026-12-28-the-cluster-has-veins-abstract-landscape-cellular-forms-6481393",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-12-28-the-cluster-has-veins-abstract-landscape-cellular-forms-6481393.avif",
+    firstSeen: "2026-12-28",
+    descriptor: "the cluster has veins abstract landscape cellular forms 6481393",
+    format: "avif",
+  },
 ];
