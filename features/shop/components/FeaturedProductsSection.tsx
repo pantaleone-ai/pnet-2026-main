@@ -1,62 +1,78 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import LinkWrapper from "@/components/LinkWrapper";
 import BackgroundDots from "@/features/common/components/BackgroundDots";
 import ProductCard from "./ProductCard";
 import { track } from "@/lib/analytics";
 import { getCatalogProductId } from "@/lib/commerce-identity";
+import { getProductCategorySlug } from "@/lib/helpers";
 import type { ShopProduct } from "../types/ShopProduct";
 
 interface FeaturedProductsSectionProps {
   products: ShopProduct[];
+  title?: string;
+  listName?: string;
+  filterFeatured?: boolean;
 }
 
-export default function FeaturedProductsSection({ products }: FeaturedProductsSectionProps) {
-  const featuredProducts = products.filter(product => product.featured);
+export default function FeaturedProductsSection({
+  products,
+  title = "Featured Products",
+  listName = "featured-products",
+  filterFeatured = true,
+}: FeaturedProductsSectionProps) {
+  const displayProducts = useMemo(
+    () =>
+      filterFeatured
+        ? products.filter((product) => product.featured)
+        : products,
+    [products, filterFeatured],
+  );
 
-  // Track product impressions on component mount
+  // Track product impressions on component mount.
   useEffect(() => {
-    if (featuredProducts.length === 0) return;
-    const productsToTrack = featuredProducts.slice(0, 3).map(product => ({
+    if (displayProducts.length === 0) return;
+    const productsToTrack = displayProducts.slice(0, 3).map((product) => ({
       id: getCatalogProductId(product),
       name: product.title,
       category: product.category,
       price: product.price,
-      currency: product.currency || 'USD',
-      brand: 'Pantaleone Digital Services'
+      currency: product.currency || "USD",
+      brand: "Pantaleone Digital Services",
     }));
 
-    track.productImpression(productsToTrack, 'featured-products');
-  }, [featuredProducts]);
+    track.productImpression(productsToTrack, listName);
+  }, [displayProducts, listName]);
 
-  if (featuredProducts.length === 0) {
+  if (displayProducts.length === 0) {
     return null;
   }
 
   return (
     <div className="relative mx-auto max-w-7xl px-6 py-8 md:py-10 lg:px-8">
-      <BackgroundDots gridId="featured-products" className="text-gray-200/80" />
+      <BackgroundDots
+        gridId={`featured-products-${listName}`}
+        className="text-gray-200/80"
+      />
       <section>
-        <h2 className="text-xl font-semibold mb-6">Featured Products</h2>
+        <h2 className="text-xl font-semibold mb-6">{title}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          {featuredProducts.slice(0, 3).map((product, index) => (
+          {displayProducts.slice(0, 3).map((product, index) => (
             <ProductCard
               key={product.id}
               product={product}
-              categorySlug={product.category.toLowerCase().replace(/\s+/g, '-')}
-              listName="featured-products"
+              categorySlug={getProductCategorySlug(product.category)}
+              listName={listName}
               index={index}
             />
           ))}
         </div>
-        {featuredProducts.length > 3 && (
+        {displayProducts.length > 3 && (
           <div className="mt-8 text-center">
             <Button variant="outline" asChild>
-              <LinkWrapper href="/shop">
-                Browse All Products
-              </LinkWrapper>
+              <LinkWrapper href="/shop">Browse All Products</LinkWrapper>
             </Button>
           </div>
         )}

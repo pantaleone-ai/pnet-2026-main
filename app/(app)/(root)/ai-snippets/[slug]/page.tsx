@@ -5,6 +5,7 @@ import AiSnippetSourceLink from "@/features/ai-snippets/components/AiSnippetSour
 import AiSnippetsAnalytics from "@/features/ai-snippets/components/AiSnippetsAnalytics";
 import RelatedLinks from "@/features/ai-snippets/components/RelatedLinks";
 import SnippetBreadcrumbs from "@/features/ai-snippets/components/SnippetBreadcrumbs";
+import SnippetProductsSection from "@/features/ai-snippets/components/SnippetProductsSection";
 import {
   aiSnippetSource,
   getAiSnippetBySlug,
@@ -62,7 +63,9 @@ export default async function AiSnippetPage({ params }: SnippetPageProps) {
   if (!snippet) notFound();
 
   const allSnippets = getAiSnippets();
-  const snippetIndex = allSnippets.findIndex((item) => item.slug === snippet.slug);
+  const snippetIndex = allSnippets.findIndex(
+    (item) => item.slug === snippet.slug,
+  );
   const newerSnippet = allSnippets[snippetIndex - 1];
   const olderSnippet = allSnippets[snippetIndex + 1];
   const blogPosts = getBlogPosts();
@@ -230,6 +233,8 @@ export default async function AiSnippetPage({ params }: SnippetPageProps) {
           type: "blueprint",
         }))}
       />
+      <SeparatorHorizontal short={true} />
+      <SnippetProductsSection snippet={snippet} />
       <SeparatorHorizontal short={true} />
       <SeparatorHorizontal borderBottom={false} />
     </>
