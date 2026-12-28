@@ -95,7 +95,9 @@ ${products}
 - [AI Readiness Guide](${abs("/resources/ai-readiness-guide")}): Checklist for preparing a process and site for AI agents.
 - [AI Blueprints](${abs("/ai-blueprints")}): Documented AI agents and automation workflows with architecture and code.
 - [AI Snippets](${abs("/ai-snippets")}): Short, reusable code examples and engineering patterns for TypeScript, Python, SQL, Cloudflare Workers, Next.js, automation, and AI systems.
+- [AI Snippets (markdown)](${abs("/ai-snippets.md")}): Topic and snippet index with canonical URLs and per-snippet Markdown links.
 - [AI Snippets JSON index](${abs("/ai-snippets/index.json")}): Machine-readable list of published snippets with canonical URLs, dates, languages, frameworks, topics, and source URLs.
+- [AI Snippets RSS](${abs("/ai-snippets/feed.xml")}): Freshness discovery for published snippets.
 - [Blog](${abs("/blog")}): Practical writing on AI systems, agents, and automation.
 
 ## Technical
@@ -112,10 +114,10 @@ ${ecosystem}
 
 ## Optional
 
-- [llms-full.txt](${abs("/llms-full.txt")}): Consolidated company, services, projects, and selected articles.
+- [llms-full.txt](${abs("/llms-full.txt")}): Consolidated company, services, projects, AI snippets, and selected articles.
 - [agents.md](${abs("/agents.md")}): Machine-readable portfolio index for AI agents.
 - [Sitemap](${abs("/sitemap.xml")}): Canonical URL discovery.
-- [RSS feed](${abs("/rss.xml")}): Freshness discovery for posts and products.
+- [RSS feed](${abs("/rss.xml")}): Freshness discovery for posts, AI snippets, blueprints, and products.
 ${aiAppMarkdown}
 - [Projects (markdown)](${abs("/projects.md")}): Machine-readable project list.
 - [Shop (markdown)](${abs("/shop.md")}): Machine-readable product list.

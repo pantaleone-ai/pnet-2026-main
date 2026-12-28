@@ -118,7 +118,14 @@ export function getAiSnippetTopicMetadata(topic: TopicSeoInput): Metadata {
   return {
     title,
     description: topic.description.slice(0, 160),
-    alternates: { canonical: getBaseUrl(`ai-snippets/topics/${topic.slug}`) },
+    alternates: {
+      canonical: getBaseUrl(`ai-snippets/topics/${topic.slug}`),
+      types: {
+        "text/markdown": getBaseUrl(
+          `ai-snippets/topics/${topic.slug}/index.md`,
+        ),
+      },
+    },
     robots: { index: true, follow: true },
     openGraph: {
       title,

@@ -134,11 +134,14 @@ references, duplicate snippet slugs, and unknown topics throw during
 - `/ai-snippets/topics/[topic]` - curated topic collection
 - `/ai-snippets/feed.xml` - RSS feed (published only)
 - `/ai-snippets/index.json` - machine-readable index (published only)
+- `/ai-snippets.md` - Markdown index of topics and published snippets
+- `/ai-snippets/topics/[topic]/index.md` - Markdown topic collection
 - `/ai-snippets.mdx/[slug]` - Markdown representation (published only)
 
 Published snippets are also linked from the main `/rss.xml` feed, the footer
 directory, `llms.txt`, `llms-full.txt`, `agents.md`, `index.md`, `services.md`,
-`b2b.md`, the chat quick links, and the consolidated `/sitemap.xml`.
+`b2b.md`, the chat quick links, and the consolidated `/sitemap.xml`. The
+snippet index and topic pages expose RSS, JSON, and Markdown alternate links.
 
 ## Adding a snippet
 

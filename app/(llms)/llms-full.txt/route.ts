@@ -86,7 +86,7 @@ async function getBlogContent() {
 
 const aiSnippetsText = `## AI Snippets
 
-Short, reusable code examples and engineering patterns. Machine-readable index: ${CANONICAL_ORIGIN}/ai-snippets/index.json
+Short, reusable code examples and engineering patterns. Markdown index: ${CANONICAL_ORIGIN}/ai-snippets.md. Machine-readable index: ${CANONICAL_ORIGIN}/ai-snippets/index.json
 
 ${AI_SNIPPETS.map(
   (snippet) =>
@@ -115,7 +115,7 @@ ${products.map((product) => {
 }).join("\n\n")}
 `;
 
-  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, AI snippet, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug]. For the snippet index use ${CANONICAL_ORIGIN}/ai-snippets/index.json and per-snippet Markdown at ${CANONICAL_ORIGIN}/ai-snippets.mdx/[slug].</SYSTEM>
+  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, AI snippet, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug]. For the snippet index use ${CANONICAL_ORIGIN}/ai-snippets.md and ${CANONICAL_ORIGIN}/ai-snippets/index.json, topic Markdown at ${CANONICAL_ORIGIN}/ai-snippets/topics/[topic]/index.md, and per-snippet Markdown at ${CANONICAL_ORIGIN}/ai-snippets.mdx/[slug].</SYSTEM>
 
 # pantaleone.net
 

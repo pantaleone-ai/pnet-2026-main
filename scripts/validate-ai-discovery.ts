@@ -228,18 +228,31 @@ checks.push({
     exists("app/(app)/(root)/ai-snippets/feed.xml/route.ts") &&
     exists("app/(app)/(root)/ai-snippets/index.json/route.ts") &&
     exists("app/(llms)/ai-snippets.mdx/[slug]/route.ts") &&
+    exists("app/(llms)/ai-snippets.md/route.ts") &&
+    exists("app/(llms)/ai-snippets/topics/[topic]/index.md/route.ts") &&
     has(llms, /AI Snippets/) &&
+    has(llms, /ai-snippets\.md/) &&
     has(agents, /AI Snippets/) &&
+    has(agents, /ai-snippets\.md/) &&
+    has(read("app/(llms)/index.md/route.ts"), /ai-snippets\.md/) &&
+    has(read("lib/seo/ai-discovery.ts"), /"\/ai-snippets\.md"/) &&
     has(robots, /ai-snippets\/feed\.xml/) &&
     has(robots, /ai-snippets\/index\.json/) &&
+    has(robots, /ai-snippets\.md/) &&
     has(sitemap, /ai-snippets/) &&
     has(read("app/(llms)/llms-full.txt/route.ts"), /getAiSnippets/) &&
+    has(read("app/(llms)/llms-full.txt/route.ts"), /ai-snippets\.md/) &&
     has(read("app/(llms)/services.md/route.ts"), /\/ai-snippets/) &&
     has(read("app/(llms)/b2b.md/route.ts"), /\/ai-snippets/) &&
     has(read("app/rss.xml/route.ts"), /getAiSnippets/) &&
     has(read("components/footer/FooterDirectory.tsx"), /\/ai-snippets/) &&
     has(read("features/chat/store.ts"), /\/ai-snippets/) &&
-    has(read("lib/chat-intents.ts"), /\/ai-snippets/),
+    has(read("lib/chat-intents.ts"), /\/ai-snippets/) &&
+    has(read("next.config.mjs"), /ai-snippets\/topics\/:topic\/index\.md/) &&
+    has(
+      read("app/(app)/(root)/ai-snippets/topics/[topic]/page.tsx"),
+      /getAiSnippetTopicMetadata/,
+    ),
   critical: true,
 });
 

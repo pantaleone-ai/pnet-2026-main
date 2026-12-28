@@ -10,6 +10,7 @@ import {
 } from "@/features/ai-snippets/data/aiSnippetSource";
 import { getAiSnippetListJsonLd } from "@/features/ai-snippets/lib/seo";
 import type { SnippetSearchRecord } from "@/features/ai-snippets/lib/search";
+import { getBaseUrl } from "@/lib/helpers";
 import { getPageMetadata } from "@/lib/seo/page-metadata";
 import type { HeadType } from "@/types";
 import type { Metadata } from "next";
@@ -18,8 +19,19 @@ export const dynamic = "force-static";
 
 const PAGE = "AI Snippets";
 const page = HEAD.find((item: HeadType) => item.page === PAGE) as HeadType;
+const baseMetadata = getPageMetadata(page);
 
-export const metadata: Metadata = getPageMetadata(page);
+export const metadata: Metadata = {
+  ...baseMetadata,
+  alternates: {
+    ...baseMetadata.alternates,
+    types: {
+      "application/rss+xml": getBaseUrl("/ai-snippets/feed.xml"),
+      "application/json": getBaseUrl("/ai-snippets/index.json"),
+      "text/markdown": getBaseUrl("/ai-snippets.md"),
+    },
+  },
+};
 
 export default function AiSnippetsPage() {
   const snippets = getAiSnippets();

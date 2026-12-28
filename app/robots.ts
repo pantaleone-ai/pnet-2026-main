@@ -34,6 +34,8 @@ export default function robots(): MetadataRoute.Robots {
           "/rss.xml",
           "/*.md",
           "/blog.mdx/",
+          "/ai-snippets/",
+          "/ai-snippets.md",
           "/ai-snippets/feed.xml",
           "/ai-snippets/index.json",
           "/ai-snippets.mdx/",
@@ -58,7 +60,7 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     // Both sitemaps are generated at build time:
-    // - /sitemap.xml covers static pages, blog posts, and shop hubs.
+    // - /sitemap.xml covers static pages, blog posts, AI snippets/topics, and shop hubs.
     // - /products/sitemap.xml (app/products/sitemap.ts) covers product detail.
     sitemap: [getBaseUrl("/sitemap.xml"), getBaseUrl("/products/sitemap.xml")],
   };

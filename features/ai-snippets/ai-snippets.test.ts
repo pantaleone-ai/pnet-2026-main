@@ -32,6 +32,7 @@ import {
   getAiSnippetListJsonLd,
   getAiSnippetMetadata,
   getAiSnippetTopicJsonLd,
+  getAiSnippetTopicMetadata,
 } from "@/features/ai-snippets/lib/seo";
 import robots from "@/app/robots";
 
@@ -489,6 +490,16 @@ describe("AI Snippets SEO and discovery surfaces", () => {
       published,
     );
     expect(topic["@type"]).toBe("CollectionPage");
+    expect(
+      getAiSnippetTopicMetadata({
+        slug: "cloudflare",
+        name: "Cloudflare",
+        description: "Cloudflare code patterns.",
+      }).alternates?.types,
+    ).toMatchObject({
+      "text/markdown":
+        "https://www.pantaleone.net/ai-snippets/topics/cloudflare/index.md",
+    });
   });
 
   it("builds sitemap entries for published snippets and topics without drafts", () => {
@@ -558,6 +569,8 @@ describe("AI Snippets SEO and discovery surfaces", () => {
     );
     expect(allowed).toEqual(
       expect.arrayContaining([
+        "/ai-snippets/",
+        "/ai-snippets.md",
         "/ai-snippets/feed.xml",
         "/ai-snippets/index.json",
         "/ai-snippets.mdx/",
@@ -571,6 +584,32 @@ describe("AI Snippets SEO and discovery surfaces", () => {
     expect(read("app/(llms)/llms-full.txt/route.ts")).toContain(
       "getAiSnippets",
     );
+    expect(read("app/(llms)/llms-full.txt/route.ts")).toContain(
+      "ai-snippets.md",
+    );
+    expect(read("app/(llms)/llms.txt/route.ts")).toContain("/ai-snippets.md");
+    expect(read("app/(llms)/agents.md/route.ts")).toContain("/ai-snippets.md");
+    expect(read("app/(llms)/index.md/route.ts")).toContain("/ai-snippets.md");
+    expect(read("lib/seo/ai-discovery.ts")).toContain('"/ai-snippets.md"');
+    expect(read("app/(llms)/ai-snippets.md/route.ts")).toContain(
+      'dynamic = "force-static"',
+    );
+    expect(
+      read("app/(llms)/ai-snippets/topics/[topic]/index.md/route.ts"),
+    ).toContain('dynamicParams = false');
+    expect(read("app/(app)/(root)/ai-snippets/page.tsx")).toContain(
+      'application/rss+xml',
+    );
+    expect(read("app/(app)/(root)/ai-snippets/page.tsx")).toContain(
+      'text/markdown',
+    );
+    expect(read("app/(app)/(root)/ai-snippets/page.tsx")).toContain(
+      'application/json',
+    );
+    expect(read("next.config.mjs")).toContain(
+      "ai-snippets/topics/:topic/index.md",
+    );
+    expect(read("next.config.mjs")).toContain("ai-snippets.md");
     expect(read("app/(llms)/services.md/route.ts")).toContain(
       "/ai-snippets",
     );
