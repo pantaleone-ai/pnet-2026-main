@@ -6,7 +6,7 @@ import {
   type Node as HtmlNode,
 } from "node-html-parser";
 import { stringify as stringifyYaml } from "yaml";
-import { AI_SNIPPET_TOPICS } from "@/config/aiSnippets";
+import { AI_SNIPPET_TOPICS } from "../../config/aiSnippets";
 
 export const SNIPPET_EMAIL_ADDRESS = "snippets@pantaleone.net";
 export const DEFAULT_ALLOWED_SENDERS = [

@@ -225,6 +225,5 @@ Email intake rules:
 - A failed or duplicate intake never affects the live site.
 
 The pipeline is documented in `docs/email-routing.md`. Processor code:
-`lib/snippet-email/`, `scripts/snippet-email/process.ts`,
-`.github/workflows/snippet-email.yml`, and
-`workflows/n8n-snippet-email.json`.
+`lib/snippet-email/`, `workers/snippet-inbox/`,
+`scripts/snippet-email/process.ts`, and `.github/workflows/snippet-email.yml`.
