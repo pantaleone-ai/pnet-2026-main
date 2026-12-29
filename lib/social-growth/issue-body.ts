@@ -29,6 +29,11 @@ export function socialIssueTitle(contentId: string, hook: string): string {
   return `[Social] ${contentId} — ${short}`;
 }
 
+function optionalField(name: string, value: string | undefined): string {
+  const trimmed = value?.trim();
+  return trimmed ? `**${name}:** \`${trimmed}\`` : `**${name}:**`;
+}
+
 export function socialIssueBody(c: SocialContent): string {
   return [
     `**App:** \`${c.appId}\``,
@@ -40,13 +45,13 @@ export function socialIssueBody(c: SocialContent): string {
     `**Body:** \`${c.body}\``,
     `**CTA:** \`${c.cta}\``,
     `**Destination:** \`${c.destinationUrl}\``,
-    `**Media:** \`${c.format ?? ""}\``,
+    optionalField("Media", c.format),
     `**Campaign:** \`${c.campaignId}\``,
     `**Creative:** \`${c.creativeId}\``,
-    `**Publish at:** \`${c.publishAt ?? ""}\``,
+    optionalField("Publish at", c.publishAt),
     `**Priority:** \`${c.priority}\``,
-    `**Audience:** \`${c.audience ?? ""}\``,
-    `**Source asset:** \`${c.sourceAsset ?? ""}\``,
+    optionalField("Audience", c.audience),
+    optionalField("Source asset", c.sourceAsset),
     ``,
     `## Execution`,
     ``,
