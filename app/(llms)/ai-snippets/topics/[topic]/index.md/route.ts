@@ -58,6 +58,7 @@ ${snippets}
   return new Response(content, {
     headers: {
       "Content-Type": "text/markdown;charset=utf-8",
+      "X-Robots-Tag": "noindex",
       "Cache-Control":
         "public, s-maxage=31536000, stale-while-revalidate=31536000",
       "Vercel-CDN-Cache-Control":
