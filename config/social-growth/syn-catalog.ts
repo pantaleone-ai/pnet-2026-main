@@ -3487,4 +3487,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "the cluster has veins abstract landscape cellular forms 6481393",
     format: "avif",
   },
+  {
+    id: "2026-11-09-bands-architectural-abstraction-parallel-63480599",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-09-bands-architectural-abstraction-parallel-63480599.avif",
+    firstSeen: "2026-11-09",
+    descriptor: "bands architectural abstraction parallel 63480599",
+    format: "avif",
+  },
+  {
+    id: "2026-11-10-limestone-color-field-radial-structure-99829408",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-10-limestone-color-field-radial-structure-99829408.avif",
+    firstSeen: "2026-11-10",
+    descriptor: "limestone color field radial structure 99829408",
+    format: "avif",
+  },
+  {
+    id: "2026-11-10-signs-conceptual-minimalism-constellation-33536069",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-10-signs-conceptual-minimalism-constellation-33536069.avif",
+    firstSeen: "2026-11-10",
+    descriptor: "signs conceptual minimalism constellation 33536069",
+    format: "avif",
+  },
 ];
