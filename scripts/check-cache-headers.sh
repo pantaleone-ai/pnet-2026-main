@@ -118,5 +118,23 @@ case "${BASE}" in
     else echo "ok: legacy blog/post edge-served (no x-vercel-id)"; fi ;;
 esac
 
+# 9. Legacy 301s: shop/apps -> shop/ai-apps, admin/agent, removed blog slugs.
+check_redirect() { # $1 = path, $2 = expected Location substring
+  local code loc
+  code="$(curl -s -D "${HDR}" -o /dev/null -w "%{http_code}" --max-time 30 "${BASE}$1" || true)"
+  loc="$(hval "${HDR}" location)"
+  check "legacy $1 status" "301" "${code}"
+  case "${loc}" in
+    *"$2"*) echo "ok: legacy $1 location -> $2" ;;
+    *) echo "FAIL: legacy $1 location -- expected *$2*, got [${loc}]"; FAIL=1 ;;
+  esac
+}
+check_redirect "/shop/apps/qr-generator-tool?ref=google" "/shop/ai-apps/qr-generator-tool?ref=google"
+check_redirect "/admin" "/login"
+check_redirect "/agent" "/chat"
+check_redirect "/blog/ai-agency-client-acquisition" "/services"
+check_redirect "/blog/ai-agency-pricing-models-2026" "/services"
+check_redirect "/blog/ai-agent-vs-traditional-automation" "/blog/ai-agent-workflows"
+
 if [ "${FAIL}" = "0" ]; then echo "ALL HEADER CHECKS PASSED"; else
   echo "HEADER CHECKS FAILED"; exit 1; fi

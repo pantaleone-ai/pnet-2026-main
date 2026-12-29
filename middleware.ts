@@ -64,13 +64,27 @@ function getNftArtDestination(): URL {
 }
 
 /**
+ * Removed blog posts that have a closest live equivalent. The posts were
+ * deleted 2026-09-18; 301 preserves any external links instead of serving
+ * a 404 from the static [slug] route.
+ */
+const REMOVED_BLOG_DESTINATIONS: Record<string, string> = {
+  "/blog/ai-agency-client-acquisition": "/services",
+  "/blog/ai-agency-pricing-models-2026": "/services",
+  "/blog/ai-agent-vs-traditional-automation": "/blog/ai-agent-workflows",
+};
+
+/**
  * Legacy paths that DO have a true equivalent. Returns the destination
  * pathname, or null when the path is not a legacy redirect.
  *
- * NOTE: production serves /blog/post/* at the Cloudflare edge first
+ * NOTE: production serves /blog/post/*, /shop/apps/*, the removed blog
+ * slugs, and imgsquash.pantaleone.net root at the Cloudflare edge first
  * (Single Redirect, scripts/cf-redirect-rules.sh — zero origin hit). This
  * function is the backstop for localhost, preview deployments, and any CF
- * bypass — keep it in sync with that rule.
+ * bypass — keep it in sync with that rule. /admin and /agent are handled
+ * here only: the Free zone is at the 10 Single Redirect rule limit and
+ * those paths are low-volume.
  */
 function getLegacyDestination(pathname: string): string | null {
   const normalized =
@@ -86,12 +100,16 @@ function getLegacyDestination(pathname: string): string | null {
     normalized === "/experience"
   )
     return "/";
-  if (
-    normalized === "/blog/post" ||
-    normalized.startsWith("/blog/post/")
-  ) {
+  if (normalized === "/admin") return "/login";
+  if (normalized === "/agent") return "/chat";
+  if (normalized === "/blog/post" || normalized.startsWith("/blog/post/")) {
     return `/blog${normalized.slice("/blog/post".length)}`;
   }
+  if (normalized === "/shop/apps" || normalized.startsWith("/shop/apps/")) {
+    return `/shop/ai-apps${normalized.slice("/shop/apps".length)}`;
+  }
+  const removedBlogDestination = REMOVED_BLOG_DESTINATIONS[normalized];
+  if (removedBlogDestination) return removedBlogDestination;
   // Projects consolidation (2026-10-24): /apps is the single canonical
   // portfolio page. No /projects/[slug] detail routes ever existed — only
   // the /projects index — so every legacy path maps to /apps.
@@ -117,8 +135,7 @@ function isFlightRequest(request: NextRequest): boolean {
   if (request.headers.get("rsc") === "1") return true;
   if (request.headers.get("next-router-prefetch") === "1") return true;
   if (request.headers.get("next-router-state-tree") !== null) return true;
-  if (request.headers.get("next-router-segment-prefetch") !== null)
-    return true;
+  if (request.headers.get("next-router-segment-prefetch") !== null) return true;
   return request.nextUrl.searchParams.has("_rsc");
 }
 
