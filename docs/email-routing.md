@@ -61,63 +61,76 @@ Create → Apply label `<Label>`, Never send to spam.
 ## Snippet email intake (`snippets@pantaleone.net`)
 
 This is the low-friction path for adding AI Snippets by email. It never
-publishes directly: n8n forwards the email to GitHub, a GitHub Action validates
-it and opens a PR, and merging the PR publishes the snippet and triggers the
-normal social-card workflow.
+publishes directly: Cloudflare Email Routing sends the message to the
+`snippet-inbox` Worker, which validates it and dispatches a GitHub event; a
+GitHub Action creates the PR, and merging the PR publishes the snippet and
+triggers the normal social-card workflow.
 
 ### One-time setup
 
-1. Email Routing: add an explicit rule for `snippets@pantaleone.net` forwarding
-   to `mattpantaleone@gmail.com` (keep the existing catch-all unchanged).
-2. Gmail: Gmail forwarding already preserves the original `To:` domain.
-   The Gmail trigger uses the search query `to:snippets@pantaleone.net`, so
-   no Gmail label or filter is required. Confirm the Gmail OAuth2 credential in
-   n8n is connected and authorized; if it is expired, reconnect it in n8n.
-3. n8n: import `workflows/n8n-snippet-email.json`. Select the Gmail OAuth2
-   credential on the trigger and a GitHub OAuth2 credential on the HTTP Request
-   node (Predefined Credential Type → GitHub OAuth2; the token needs repository
-   access for `pantaleone-ai/pnet-2026-main`). Activate the workflow. Alternatively
-   the HTTP node can use a Header Auth credential with
-   `Authorization: Bearer <GitHub PAT>` if a GitHub OAuth credential is not
-   available.
-4. GitHub: confirm Actions variable `SNIPPET_EMAIL_ALLOWED_SENDERS` (comma
+1. Deploy the Worker from `workers/snippet-inbox`:
+
+   ```bash
+   npx wrangler deploy --config workers/snippet-inbox/wrangler.jsonc
+   npx wrangler secret put GITHUB_TOKEN --config workers/snippet-inbox/wrangler.jsonc
+   ```
+
+   `GITHUB_TOKEN` is a GitHub PAT with contents write access to
+   `pantaleone-ai/pnet-2026-main` so the Worker can call repository dispatch.
+   Bindings/vars are in `workers/snippet-inbox/wrangler.jsonc`: `EMAIL`
+   send-email binding, `GITHUB_REPO`, `INBOX_ADDRESS`, `ALLOWED_SENDERS`.
+
+2. Email Routing: point `snippets@pantaleone.net` at the Worker
+   (`pnet-snippet-inbox`) instead of forwarding to Gmail. Keep the existing
+   catch-all unchanged.
+
+   ```bash
+   npx wrangler email routing rules update pantaleone.net <rule-id> \
+     --action-type worker --action-value pnet-snippet-inbox
+   ```
+
+3. GitHub: confirm Actions variable `SNIPPET_EMAIL_ALLOWED_SENDERS` (comma
    separated) or rely on the defaults: `matt@pantaleone.net`,
-   `mattpantaleone@gmail.com`. Add Actions secret `RESEND_API_KEY` if reply
-   emails should be sent (optional; the PR still opens without it).
-5. `PROJECTS_TOKEN` is preferred for opening the PR when available so the
+   `mattpantaleone@gmail.com`. Optional: add `RESEND_API_KEY` for GitHub Action
+   replies, or rely on the Worker’s `EMAIL` binding for acknowledgements.
+4. `PROJECTS_TOKEN` is preferred for opening the PR when available so the
    normal `pull_request` checks and preview deployment trigger; the default
    `GITHUB_TOKEN` remains a fallback.
-6. Send a test email from an allowlisted address with a short description, a
+5. Send a test email from an allowlisted address with a short description, a
    `##` heading, and one fenced code block. Confirm exactly one
    `snippet-email/*` branch/PR is created.
 
-### n8n payload
+The n8n/Gmail path is retired for snippets. Do not reactivate
+`Pantaleone snippet email` in n8n.
 
-The workflow's Set node emits:
+### Worker flow
 
-```json
-{
-  "from": "sender@example.com",
-  "to": "snippets@pantaleone.net",
-  "subject": "Snippet title",
-  "text": "plain body",
-  "html": "optional html body",
-  "messageId": "gmail message id",
-  "threadId": "gmail thread id",
-  "date": "email date"
-}
-```
+`workers/snippet-inbox/src/index.ts`:
 
-The HTTP Request node calls GitHub `POST /repos/pantaleone-ai/pnet-2026-main/dispatches`
-with `event_type: "snippet-email"` and that payload.
+- receives the raw MIME message from Email Routing;
+- parses it with `postal-mime`;
+- validates it with the shared parser in `lib/snippet-email/` (allowlist,
+  recipient, reply/auto-mail guards, size limit, heading/code/topics/language,
+  unsafe MDX);
+- on validation failure, replies with the specific error and stores nothing;
+- on success, dispatches `snippet-email` to GitHub with the normalized payload;
+- replies with an acknowledgement. Reply delivery is best-effort: on the
+  Workers Free plan the `send_email` binding may only reach verified
+  destination addresses, so reply failures are logged and never block the
+  GitHub dispatch.
+
+The Worker does not hold a queue or retry store. Duplicate messages are
+deduplicated by the deterministic `snippet-email/<hash>-<slug>` branch in the
+GitHub Action. If GitHub dispatch fails, the Worker replies with a temporary
+failure and asks the sender to resend.
 
 ### GitHub Action
 
 `.github/workflows/snippet-email.yml` triggers on `repository_dispatch:
 [snippet-email]`. It runs `scripts/snippet-email/process.ts`, which:
 
-- enforces the allowlist, recipient, reply/auto-mail guards, size limit and
-  duplicate branch guard;
+- enforces the allowlist, recipient, auto-submitted/reply guards, size limit
+  and duplicate branch guard;
 - parses plain text or HTML-only mail with the shared parser in
   `lib/snippet-email/`;
 - derives frontmatter and slug, rejects collisions/topics/related errors;
@@ -145,8 +158,10 @@ npm run snippets:email -- --payload-file /tmp/snippet-email.json --dry-run
 
 ### Rollback
 
-- Disable or delete the n8n workflow and remove the Gmail filter.
-- Remove the explicit `snippets@pantaleone.net` Email Routing rule.
+- Point `snippets@pantaleone.net` Email Routing back to Gmail/forwarding or
+  remove the explicit rule.
+- Redeploy or delete Worker `pnet-snippet-inbox` with
+  `npx wrangler delete --config workers/snippet-inbox/wrangler.jsonc`.
 - Disable `.github/workflows/snippet-email.yml` in Actions if needed.
 - The catch-all and all existing human mail routing remain unchanged.
 

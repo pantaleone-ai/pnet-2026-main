@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "pnet-snippet-inbox",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "GITHUB_REPO": "pantaleone-ai/pnet-2026-main",
+    "INBOX_ADDRESS": "snippets@pantaleone.net",
+    "ALLOWED_SENDERS": "matt@pantaleone.net,mattpantaleone@gmail.com"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

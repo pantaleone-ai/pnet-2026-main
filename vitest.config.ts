@@ -9,6 +9,7 @@ export default defineConfig({
       "features/**/*.test.ts",
       "config/**/*.test.ts",
       "scripts/social-issues/publish/*.test.ts",
+      "workers/**/*.test.ts",
     ],
   },
   resolve: {
