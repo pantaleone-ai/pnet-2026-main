@@ -58,9 +58,10 @@ export async function generateMetadata({
   const url = getBaseUrl(`shop/${category}/${slug}`);
   const availability = product.inventory === 0 ? "out of stock" : "in stock";
   const images = getOpenGraphImages(product);
+  const title = `${product.title} | Pantaleone`;
 
   return {
-    title: `${product.title} - ${pageConfig.title}`,
+    title: { absolute: title },
     description: product.description || "Shop AI products",
     keywords: [
       product.title,
@@ -73,7 +74,7 @@ export async function generateMetadata({
     ].filter(Boolean) as string[],
     alternates: { canonical: url },
     openGraph: {
-      title: `${product.title} - ${pageConfig.title}`,
+      title,
       description: product.description || "Shop AI products",
       images: images,
       url: url,
@@ -83,7 +84,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.title} - ${pageConfig.title}`,
+      title,
       description: product.description || "Shop AI products",
       images: [
         {

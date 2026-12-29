@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { PORTFOLIO_APPS } from "@/config/portfolio";
 import {
   getAiSnippetTopics,
   getAiSnippets,
@@ -7,8 +8,13 @@ import {
 import { buildAiSnippetSitemapEntries } from "@/features/ai-snippets/lib/discovery";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
 import { getBlueprints } from "@/features/blueprints/data/blueprintSource";
+import { WORK_EXAMPLES } from "@/features/services/data";
 import { getCategories } from "@/features/shop/data/shopSource";
-import { getBaseUrl, getProductCategorySlug } from "@/lib/helpers";
+import {
+  getBaseUrl,
+  getProductCategorySlug,
+  toAbsoluteImageUrl,
+} from "@/lib/helpers";
 
 // Deploy revision date for undated static pages (services, b2b, contact,
 // privacy, changelog, shop hubs). Dated content (blog posts) uses real
@@ -21,6 +27,20 @@ const LAST_MODIFIED = "2026-12-24";
 export const revalidate = false;
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = getBaseUrl();
+  const appsImages = Array.from(
+    new Set(
+      PORTFOLIO_APPS.map((app) => toAbsoluteImageUrl(app.image.src, baseUrl)),
+    ),
+  );
+  const servicesImages = Array.from(
+    new Set(
+      WORK_EXAMPLES.map((example) => example.image?.src)
+        .filter((src): src is string => Boolean(src))
+        .map((src) => toAbsoluteImageUrl(src, baseUrl)),
+    ),
+  );
+
   // Define static pages with their configurations
   const staticPages = [
     {
@@ -34,6 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: LAST_MODIFIED,
       changeFrequency: "weekly" as const,
       priority: 0.9,
+      images: appsImages,
     },
     {
       url: getBaseUrl("/tools/cms-migration"),
@@ -64,6 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.9,
+      images: servicesImages,
     },
     {
       url: getBaseUrl("/b2b"),

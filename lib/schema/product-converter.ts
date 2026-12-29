@@ -31,7 +31,7 @@ export function convertShopProductToMerchantProduct(
   // priceValidUntil default preserves the documented Google Merchant
   // validation behavior (see GOOGLE_MERCHANT_VALIDATION_PLAN.md); it can
   // be overridden per product via frontmatter.
-  const defaultPriceValidUntil = "2026-12-31";
+  const defaultPriceValidUntil = "2027-12-31";
 
   // Digital products: no shipping, no physical-return claims. Physical
   // products: only real shipping/return data — never fabricated.

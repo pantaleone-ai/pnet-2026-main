@@ -1,6 +1,7 @@
-import { Product, Organization, BreadcrumbList } from "schema-dts";
+import type { Product, Organization, BreadcrumbList } from "schema-dts";
 import type { MerchantProduct, BreadcrumbItem } from "./merchant-types";
 import type { ShopProduct } from "@/features/shop/types/ShopProduct";
+import { getProductCategorySlug } from "@/lib/helpers";
 import {
   buildProductSchema,
   buildOrganizationSchema,
@@ -45,15 +46,19 @@ interface ProductListJsonLdProps {
   categoryName?: string;
 }
 
-export function ProductListJsonLd({ products, categoryName }: ProductListJsonLdProps) {
+export function ProductListJsonLd({
+  products,
+  categoryName,
+}: ProductListJsonLdProps) {
   if (!products || products.length === 0) return null;
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.pantaleone.net";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://www.pantaleone.net";
 
   const itemListElement = products.map((product, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    url: `${baseUrl}/shop/${product.category.toLowerCase().replace(/\s+/g, "-")}/${product.slug}`,
+    url: `${baseUrl}/shop/${getProductCategorySlug(product.category)}/${product.slug}`,
     name: product.title,
     image: product.imageUrl || `${baseUrl}/summary_large_image.png`,
   }));

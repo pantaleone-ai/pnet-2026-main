@@ -32,6 +32,7 @@ export async function GET(
   return new Response(await getLLMText(blueprint), {
     headers: {
       "Content-Type": "text/markdown;charset=utf-8",
+      "X-Robots-Tag": "noindex",
       // Deploy-time static (dynamicParams=false, redeploy on change;
       // Vercel purges CDN on deploy) => 1yr CDN pin. Zero ISR.
       "Cache-Control":

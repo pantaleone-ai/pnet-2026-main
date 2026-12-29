@@ -273,6 +273,13 @@ const productPage = read("app/(app)/(root)/shop/[category]/[slug]/page.tsx");
 if (/"og:type": "product"/.test(productPage)) {
   err('product page emits conflicting og:type "product" alongside openGraph website type');
 }
+if (productPage.includes("`${product.title} - ${pageConfig.title}`")) {
+  err("product page title duplicates the brand suffix — use title.absolute");
+}
+const productListJsonLd = read("lib/schema/json-ld.tsx");
+if (!productListJsonLd.includes("getProductCategorySlug(product.category)")) {
+  err("ProductListJsonLd must use getProductCategorySlug for product URLs");
+}
 
 // --- AI DISCOVERY -----------------------------------------------------------------
 for (const route of MARKDOWN_ROUTES) {
