@@ -23,6 +23,10 @@ import {
 } from "./channels";
 import { deletePost, publishPhotoPost, selectFbImage } from "./facebook";
 import { publishCarousel, publishPhoto } from "./instagram";
+import { linkedInCredentialsFromEnv, publishLinkedInPost } from "./linkedin";
+import { publishXPost, xCredentialsFromEnv } from "./x";
+import { xWeightedLength } from "@/lib/social-cards/copy";
+import { editorialIssueMeta } from "@/lib/social-cards/editorial";
 import { pendingPlan } from "./pending-channels";
 import {
   claimImage,
@@ -59,16 +63,26 @@ function buildCaption(body: string, platform: string, pillar: string): string {
   const cta = field(body, "CTA");
   const destination = field(body, "Destination");
   const tags = field(body, "Hashtags");
+  const editorial = editorialIssueMeta(body).isEditorial;
+  const captionPlatform =
+    platform === "instagram" ||
+    platform === "facebook" ||
+    platform === "pinterest" ||
+    platform === "x" ||
+    platform === "linkedin"
+      ? platform
+      : "facebook";
   const { text: composed, lint } = composeCaption({
     hook,
     body: text,
     cta: cta || "Learn more",
     destinationUrl: destination,
-    platform: platform === "instagram" ? "instagram" : "facebook",
+    platform: captionPlatform,
     pillar,
     hashtags: tags
       ? tags.split(/[\s,]+/).map((t) => t.replace(/^#/, ""))
       : undefined,
+    noHashtags: editorial,
   });
   if (!lint.ok)
     console.error(`caption lint warnings: ${lint.violations.join("; ")}`);
@@ -84,9 +98,9 @@ function proofPosted(
       c.body.includes("Platform publish proof") && c.body.includes(channel),
   );
   const url = hit?.body.match(
-    /https:\/\/(www\.)?(instagram\.com|facebook\.com|pinterest\.com)\/\S+/,
+    /https:\/\/(?:(?:www\.)?(?:instagram\.com|facebook\.com|pinterest\.com|linkedin\.com)|(?:www\.)?(?:x\.com|twitter\.com))\/\S+/,
   );
-  return url?.[0];
+  return url?.[0]?.replace(/[)`]+$/, "");
 }
 
 /** Board ID from a `**Board:** `id`` field (label-triggered runs have no CLI args). */
@@ -110,7 +124,7 @@ function reshareOfFromBody(
  */
 async function gateCopyAudit(
   issue: IssueView,
-  channelId: "instagram" | "facebook" | "pinterest",
+  channelId: "instagram" | "facebook" | "pinterest" | "x" | "linkedin",
   dryRun: boolean,
 ): Promise<void> {
   if (!AUTOMATION_POLICY.social.audit.enabled) {
@@ -122,7 +136,10 @@ async function gateCopyAudit(
   const { auditSocialCopy } = await import("@/lib/social-growth/social-audit");
   const { suggestHashtags } = await import("@/lib/social-growth/caption");
   const auditPlatform =
-    channelId === "instagram" || channelId === "facebook"
+    channelId === "instagram" ||
+    channelId === "facebook" ||
+    channelId === "x" ||
+    channelId === "linkedin"
       ? channelId
       : "instagram";
   const result = await auditSocialCopy({
@@ -487,6 +504,108 @@ async function main(): Promise<void> {
     gh(["issue", "edit", String(issue.number), "--add-label", "needs-asset"]);
     console.error(`dead image - #${issue.number}: ${deadImages.join(", ")}`);
     process.exit(1);
+  }
+
+  if (channel.id === "x" || channel.id === "linkedin") {
+    const image = images[0];
+    if (!image) {
+      console.error(`${channel.id} needs a public card image (**Images:**)`);
+      process.exit(1);
+    }
+    if (verifyDelete) {
+      console.error(`${channel.id} --verify-delete is not supported by this adapter`);
+      process.exit(1);
+    }
+    await gateCopyAudit(issue, channel.id, dryRun);
+    if (channel.id === "x" && xWeightedLength(caption) > 280) {
+      console.error(
+        `x post exceeds the 280-character weighted limit (${xWeightedLength(caption)})`,
+      );
+      process.exit(1);
+    }
+    if (dryRun) {
+      console.log(
+        `would-publish-${channel.id} - #${issue.number}\n---caption---\n${caption}\n---image---\n${image}`,
+      );
+      return;
+    }
+    try {
+      const result =
+        channel.id === "x"
+          ? await (async () => {
+              const creds = xCredentialsFromEnv();
+              if (!creds) throw new Error("X credentials are incomplete");
+              return publishXPost({
+                text: caption,
+                imageUrl: image,
+                creds,
+              });
+            })()
+          : await (async () => {
+              const creds = linkedInCredentialsFromEnv();
+              if (!creds) throw new Error("LinkedIn credentials are incomplete");
+              return publishLinkedInPost({
+                text: caption,
+                imageUrl: image,
+                creds,
+              });
+            })();
+      const proof = [
+        `## Platform publish proof — ${channel.id}`,
+        ``,
+        `- Post: ${result.permalink}`,
+        `- Post ID: \`${result.postId}\``,
+        `- Image: ${image} (editorial card)`,
+        screenshotUrl
+          ? `- Screenshot:\n\n![${channel.id} post proof](${screenshotUrl})`
+          : `- Screenshot: pending (re-run with --screenshot-url to close)`,
+      ].join("\n");
+      gh(["issue", "comment", String(issue.number), "--body", proof]);
+      if (screenshotUrl) {
+        gh([
+          "issue",
+          "edit",
+          String(issue.number),
+          "--remove-label",
+          "status:packet-ready",
+          "--remove-label",
+          "needs-manual-post",
+          "--remove-label",
+          "needs-screenshot",
+          "--add-label",
+          "status:published",
+          "--add-label",
+          "status:done",
+        ]);
+        gh(["issue", "close", String(issue.number), "--reason", "completed"]);
+        console.log(`published + closed - #${issue.number} ${result.permalink}`);
+      } else {
+        gh([
+          "issue",
+          "edit",
+          String(issue.number),
+          "--add-label",
+          "status:packet-ready",
+          "--add-label",
+          "needs-screenshot",
+          "--remove-label",
+          "needs-manual-post",
+        ]);
+        console.log(`published, awaiting screenshot - #${issue.number} ${result.permalink}`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      gh([
+        "issue",
+        "comment",
+        String(issue.number),
+        "--body",
+        `## Publish failed — ${channel.id}\n\n${message}\n\nStays at \`status:packet-ready\`; no proof was recorded.`,
+      ]);
+      console.error(`${channel.id} publish failed - #${issue.number}: ${message}`);
+      process.exit(1);
+    }
+    return;
   }
 
   if (channel.id === "instagram") {

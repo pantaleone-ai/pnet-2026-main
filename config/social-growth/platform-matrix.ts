@@ -171,6 +171,16 @@ export const APP_PLATFORM_FIT: Record<string, Record<string, PlatformFit>> = {  
     "youtube-shorts": "avoid",
     tiktok: "avoid",
   },
+  pantaleone: {
+    pinterest: "secondary",
+    instagram: "secondary",
+    facebook: "secondary",
+    x: "primary",
+    reddit: "avoid",
+    linkedin: "primary",
+    "youtube-shorts": "avoid",
+    tiktok: "avoid",
+  },
 };
 
 /**

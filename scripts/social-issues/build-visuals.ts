@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { SYN_CATALOG } from "@/config/social-growth/syn-catalog";
 import { gh, ghJson } from "../content-issues/gh";
+import { editorialIssueMeta } from "@/lib/social-cards/editorial";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -77,6 +78,12 @@ async function main(): Promise<void> {
     "number,title,labels,body",
   ]);
   const labelNames = issue.labels.map((l) => l.name);
+  if (editorialIssueMeta(issue.body).isEditorial) {
+    console.log(
+      `skip-editorial - #${issue.number} uses pre-built editorial cards; gallery visual generation not run`,
+    );
+    return;
+  }
   const platform = labelNames.includes("platform:instagram")
     ? "instagram"
     : labelNames.includes("platform:facebook")

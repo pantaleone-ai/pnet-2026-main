@@ -13,7 +13,12 @@
  *   "{Title} — " via stripTitlePrefix().
  */
 
-export type CaptionPlatform = "instagram" | "facebook";
+export type CaptionPlatform =
+  | "instagram"
+  | "facebook"
+  | "pinterest"
+  | "x"
+  | "linkedin";
 
 const MAX_HASHTAGS = 3;
 
@@ -70,7 +75,7 @@ export function stripTitlePrefix(raw: string, title: string): string {
 }
 
 /** Platform CTA styles (mirrors config/social-growth/platform-matrix.ts). */
-export const PLATFORM_CTA_STYLE: Record<CaptionPlatform, string[]> = {
+export const PLATFORM_CTA_STYLE: Partial<Record<CaptionPlatform, string[]>> = {
   instagram: [
     "Explore the gallery",
     "Save this artwork",
@@ -78,6 +83,9 @@ export const PLATFORM_CTA_STYLE: Record<CaptionPlatform, string[]> = {
     "Try it",
   ],
   facebook: ["Explore the gallery", "Learn more", "Shop the product"],
+  pinterest: ["Read the note", "Learn more"],
+  x: ["Read the note", "Learn more"],
+  linkedin: ["Read the note", "Learn more"],
 };
 
 /** Pillar -> specific hashtag pool. Curated, art-led, no generic hype. */
@@ -196,6 +204,8 @@ export interface CaptionInput {
   platform: CaptionPlatform;
   pillar?: string;
   hashtags?: string[];
+  /** Editorial cards stay tag-free; do not fall back to the gallery hashtag pools. */
+  noHashtags?: boolean;
 }
 
 export interface CaptionLint {
@@ -252,7 +262,7 @@ export function buildCaption(input: CaptionInput): {
   lint: CaptionLint;
 } {
   const tags =
-    input.platform === "instagram"
+    input.platform === "instagram" && !input.noHashtags
       ? suggestHashtags(input.pillar, input.hashtags)
       : [];
   const lines = [

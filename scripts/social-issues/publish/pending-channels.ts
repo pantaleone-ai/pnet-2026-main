@@ -38,7 +38,7 @@ const PLANS: PendingChannelPlan[] = [
     missing: ["LINKEDIN_ACCESS_TOKEN", "LINKEDIN_PERSON_URN"],
     endpoint: "POST https://api.linkedin.com/v2/ugcPosts (or /v2/posts)",
     payloadShape: `{ author: <person URN>, commentary (150-300 words founder insight), article share with UTM link }`,
-    setup: "LinkedIn app with w_member_social -> OAuth 3-legged token (~60d refresh). Matrix scope: aiceo + profitsignals only.",
+    setup: "LinkedIn app with w_member_social -> OAuth 3-legged token (~60d refresh). Required before the approval-gated publisher can post.",
   },
   {
     channel: "reddit",

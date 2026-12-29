@@ -45,6 +45,8 @@ var blogPostSchema = frontmatterSchema.extend({
   cluster: z.string().optional(),
   intent: z.string().optional(),
   status: z.string().optional(),
+  /** Editorial social cards are opt-in; see docs/SOCIAL_CARDS.md. */
+  socialCards: z.boolean().optional(),
   relatedSnippets: z.array(z.string()).optional()
 });
 var dateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -54,6 +56,7 @@ var aiSnippetSchema = frontmatterSchema.extend({
   date: dateOnlySchema,
   updatedAt: dateOnlySchema.optional(),
   status: z.enum(["published", "draft"]).default("published"),
+  socialCards: z.boolean().optional(),
   author: z.string().min(1).default("Matt Pantaleone"),
   language: z.string().min(1),
   frameworks: z.array(z.string()).optional(),

@@ -1,5 +1,30 @@
 # Social Publishing Pipeline
 
+## Editorial cards (Pantaleone blog + AI Snippets)
+
+Full operating, issue contract, extension and troubleshooting guide:
+[`docs/SOCIAL_CARDS.md`](./SOCIAL_CARDS.md).
+
+Cards are deterministic static PNGs generated in Node from changed MDX after a
+successful production `cf-deploy` on `main`, then committed, deployed and
+verified before separate social issues are created.
+
+- Blog cards are opt-in (`socialCards: true`); published AI Snippets are
+  eligible by default. No old content is backfilled automatically.
+- Exact quotations are verified against source Markdown; code is preserved
+  byte-for-byte and only split at line boundaries.
+- Editorial issues carry `Source type: editorial-card`, a `Card key` and
+  verified `Images` URLs. They bypass gallery visual generation only through
+  that explicit marker; gallery validation is unchanged.
+- Editorial issues are never auto-approved. `auto-packet.ts` does not re-add
+  `publish:approved`, and `auto-approve.ts` skips the editorial source type.
+- X and LinkedIn have adapters and use explicit approval only; Instagram,
+  Facebook and Pinterest keep their existing scheduling.
+- SMS and iMessage are share-ready output only. There is no provider, consent
+  store or iMessage server transport.
+- Never edit generated card files by hand; change source/code, bump
+  `RENDERER_VERSION` when the design changes, regenerate and inspect PNGs.
+
 Packet-merged issues (`status:packet-ready`) become live platform posts here.
 One orchestrator, per-channel publishers, credential-gated: channels without
 stored credentials report `blocked` and the issue stays `packet-ready`.
@@ -68,8 +93,8 @@ to close. All runs are idempotent and never double-post.
 | Instagram      | 5 open           | **LIVE** (proven #91, #101)                                                                                                       | `META_CAPI_ACCESS_TOKEN` ✅ stored                                               |
 | Facebook       | 3 open           | **LIVE** (same token, `pages_manage_posts`) — photo posts with per-post visuals; bare link posts refused (link-scrape duplicates) | `META_CAPI_ACCESS_TOKEN` ✅ stored                                               |
 | Pinterest      | queue grows daily | **LIVE** (proven #96, #114) — 8 public strategy boards, 28 slots/wk (4/day), nightly due-publish + API audit-close | `PINTEREST_ACCESS_TOKEN` ✅ stored (+ Actions secret, refresh in `.env.local`) |
-| X              | 8 open           | Blocked — owner app + OAuth                                                                                                       | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET`           |
-| LinkedIn       | 2 open           | Blocked — owner OAuth (aiceo/profitsignals only)                                                                                  | `LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_PERSON_URN`                                   |
+| X              | 8 open           | Adapter implemented (`publish/x.ts`) — blocked until owner OAuth credentials are configured                  | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET`           |
+| LinkedIn       | 2 open           | Adapter implemented (`publish/linkedin.ts`) — blocked until owner OAuth token is configured                    | `LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_PERSON_URN`                                   |
 | Reddit         | 2 open           | Manual-only by policy                                                                                                             | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USERNAME`, `REDDIT_PASSWORD` |
 | YouTube Shorts | 1 open           | Blocked — owner OAuth + video creative                                                                                            | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`            |
 

@@ -14,6 +14,7 @@ import { POST_FRAMEWORKS } from "@/config/social-growth/templates";
 import { channelForLabelNames } from "./publish/channels";
 import { pendingPlan } from "./publish/pending-channels";
 import { buildCaption } from "@/lib/social-growth/caption";
+import { editorialIssueMeta } from "@/lib/social-cards/editorial";
 import { titleMatchesArtwork } from "@/lib/social-growth/media-registry";
 import { SYN_CATALOG } from "@/config/social-growth/syn-catalog";
 import { writeFileSync, existsSync } from "node:fs";
@@ -101,6 +102,7 @@ async function main(): Promise<void> {
   ]);
   const labelNames = issue.labels.map((l) => l.name);
   const parsed = parseSocialIssueBody(issue.body);
+  const editorial = editorialIssueMeta(issue.body);
   const errors: string[] = [];
   if (!parsed.hook) errors.push("missing Hook in issue body");
   if (!parsed.cta) errors.push("missing CTA in issue body");
@@ -166,7 +168,7 @@ async function main(): Promise<void> {
 
   // Title/artwork relevance: the hook must share vocabulary with at least
   // one named source artwork descriptor (catalog lookup by artwork id).
-  {
+  if (!editorial.isEditorial) {
     const ids = [
       ...(parsed.sourceAsset ?? "").matchAll(
         /20\d\d-\d\d-\d\d-[a-z0-9-]+?(?=\.[a-z]+(?:,|\s|$)|(?:,|\s|$))/g,
@@ -192,13 +194,22 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  const captionPlatform =
+    platform === "instagram" ||
+    platform === "facebook" ||
+    platform === "pinterest" ||
+    platform === "x" ||
+    platform === "linkedin"
+      ? platform
+      : "facebook";
   const composed = buildCaption({
     hook: parsed.hook ?? "",
     body: parsed.body ?? "",
     cta: parsed.cta ?? "Learn more",
     destinationUrl: parsed.destinationUrl ?? "",
-    platform: platform === "instagram" ? "instagram" : "facebook",
+    platform: captionPlatform,
     pillar,
+    noHashtags: editorial.isEditorial,
   });
   const caption = composed.text;
   if (!composed.lint.ok)
@@ -216,10 +227,18 @@ async function main(): Promise<void> {
       hook: parsed.hook ?? "",
       body: parsed.body ?? "",
       cta: parsed.cta ?? "",
-      platform: (platform === "instagram" ? "instagram" : platform === "facebook" ? "facebook" : "instagram") as "instagram" | "facebook",
+      platform: (editorial.isEditorial
+        ? captionPlatform
+        : platform === "instagram"
+          ? "instagram"
+          : platform === "facebook"
+            ? "facebook"
+            : "instagram") as "instagram" | "facebook",
       pillar,
       hashtags:
-        platform === "instagram" ? suggestHashtags(pillar, undefined) : [],
+        platform === "instagram" && !editorial.isEditorial
+          ? suggestHashtags(pillar, undefined)
+          : [],
       sourceAsset: parsed.sourceAsset ?? undefined,
       destinationUrl: parsed.destinationUrl ?? undefined,
       campaignId: parsed.campaignId ?? undefined,
@@ -287,7 +306,7 @@ async function main(): Promise<void> {
     `Body: ${parsed.body}`,
     `CTA: ${parsed.cta}`,
     `Framework: ${framework.name} (${framework.id}) — ${framework.bodyStructure}`,
-    `Hashtags: ${composed.hashtags.length > 0 ? composed.hashtags.map((t) => `#${t}`).join(" ") : "none (facebook stays clean)"}`,
+    `Hashtags: ${composed.hashtags.length > 0 ? composed.hashtags.map((t) => `#${t}`).join(" ") : editorial.isEditorial ? "none (editorial cards stay tag-free)" : "none (facebook stays clean)"}`,
     ``,
     `## Destination + UTM`,
     `Full URL:`,
@@ -312,16 +331,21 @@ async function main(): Promise<void> {
     `## Paid variant (advisory, opt-in --paid; organic path unchanged)`,
     paidNote,
     ``,
-    `## Creative spec (gallery-only)`,
+    `## Creative spec (${editorial.isEditorial ? "editorial cards, supplied" : "gallery-only"})`,
     `- Format: ${parsed.contentType} — ${parsed.body}`,
-    `- Source asset: ${parsed.sourceAsset} (real asset only, no generated imagery)`,
+    editorial.isEditorial
+      ? `- Source asset: ${parsed.sourceAsset} (canonical article; pre-built cards are in **Images:**)`
+      : `- Source asset: ${parsed.sourceAsset} (real asset only, no generated imagery)`,
     ...channelBlock(channel?.id ?? platform, platform).map((l) => `- ${l}`),
     `- Media note: ${parsed.body ? "" : ""}${issue.body.match(/\*\*Media:\*\*\s*`([^`]+)`/)?.[1] ?? "see issue Media field"}`,
     ``,
     `## Manual publish steps (owner)`,
     channel?.id === "reddit"
       ? `1. Post answers-first in the target subreddit per platform-matrix (link only if requested).\n2. Screenshot the answer + save permalink.\n3. Paste permalink + screenshot back on the issue.`
-      : `1. Build creative from the source asset above (gallery artwork / recipe / product page only).\n2. Post natively to ${platform} with copy above + destination link.\n3. Screenshot published post + save post URL.\n4. Report back: reach / saves / clicks (no fabricated stats).`,
+      : editorial.isEditorial &&
+          (channel?.id === "x" || channel?.id === "linkedin")
+        ? `1. Review the packet and approve the issue explicitly.\n2. Existing publisher posts the supplied platform card; no gallery visual build is used.\n3. Add the screenshot proof when requested to close the issue.`
+        : `1. Build creative from the source asset above (gallery artwork / recipe / product page only).\n2. Post natively to ${platform} with copy above + destination link.\n3. Screenshot published post + save post URL.\n4. Report back: reach / saves / clicks (no fabricated stats).`,
     ``,
     `## Evidence for close`,
     `- Hook: present (see Copy)`,
@@ -344,7 +368,7 @@ async function main(): Promise<void> {
     `CTA: ${parsed.cta}`,
     `Destination: \`${parsed.destinationUrl}\``,
     `UTM verification: campaign \`${parsed.campaignId}\` + creative \`${parsed.creativeId}\` validated via lib/social-growth/social-utm.ts`,
-    `Creative spec: ${parsed.contentType} from source asset \`${parsed.sourceAsset}\` (gallery-only, see ${packetPath})`,
+    `Creative spec: ${parsed.contentType} from ${editorial.isEditorial ? "editorial cards" : "source asset"} \`${parsed.sourceAsset}\` (${editorial.isEditorial ? "cards supplied" : "gallery-only"}, see ${packetPath})`,
     `Platform screenshot note: to be added after ${platform} post — packet merge only, issue stays open at status:packet-ready.`,
     ...(errors.length > 0
       ? [``, `Warnings:`, ...errors.map((e) => `- ${e}`)]
@@ -371,7 +395,8 @@ async function main(): Promise<void> {
   if (
     channel?.id === "instagram" ||
     channel?.id === "facebook" ||
-    channel?.id === "pinterest"
+    channel?.id === "pinterest" ||
+    (editorial.isEditorial && (channel?.id === "x" || channel?.id === "linkedin"))
   )
     writeFileSync(captionPath, caption);
   writeFileSync(`/tmp/packet-${issue.number}-pr-body.md`, prBody);
