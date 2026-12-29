@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "sourceType": "blog",
+  "source": {
+    "slug": "how-to-reduce-cloudflare-workers-cpu-time",
+    "title": "How to Reduce Cloudflare Workers CPU Time",
+    "description": "A practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings.",
+    "canonicalUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time",
+    "sourceVersion": "4874d341ff3c00c3",
+    "filePath": "features/blog/content/how-to-reduce-cloudflare-workers-cpu-time.mdx"
+  },
+  "cardKey": "b7841fc185f8",
+  "rendererVersion": "1",
+  "generatedAt": "2026-12-29T00:40:26.245Z",
+  "selection": {
+    "quotes": [
+      {
+        "text": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload parsing typically use 10–20 ms.",
+        "sourceMarkdown": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload parsing typically use 10–20 ms.",
+        "sourceStart": 2859,
+        "sourceEnd": 3106,
+        "score": 9
+      },
+      {
+        "text": "Workers attaches Cache-Control: public, max-age=0, must-revalidate to static assets by default, along with an ETag derived from the file hash. The browser may cache the asset, but it must check for changes before reusing it. Every asset request is a revalidation round trip.",
+        "sourceMarkdown": "Workers attaches `Cache-Control: public, max-age=0, must-revalidate` to static assets by default, along with an `ETag` derived from the file hash. The browser may cache the asset, but it must check for changes before reusing it. Every asset request is a revalidation round trip.",
+        "sourceStart": 21949,
+        "sourceEnd": 22227,
+        "score": 9
+      }
+    ],
+    "statement": "A practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings."
+  },
+  "platforms": {
+    "instagram": {
+      "width": 1080,
+      "height": 1350,
+      "images": [
+        {
+          "template": "quote",
+          "index": 0,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "template": "quote",
+          "index": 1,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-1.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-1.png",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "template": "statement",
+          "index": 0,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/statement-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/statement-0.png",
+          "width": 1080,
+          "height": 1350
+        }
+      ],
+      "copy": {
+        "hook": "How to Reduce Cloudflare Workers CPU Time",
+        "body": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload…",
+        "cta": "Read the post",
+        "destinationUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time?utm_source=instagram&utm_medium=organic_social&utm_campaign=PANTALEONE_INSTAGRAM_INSIGHT_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_QUOTE_INSTAGRAM_V1",
+        "campaignId": "PANTALEONE_INSTAGRAM_INSIGHT_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_QUOTE_INSTAGRAM_V1",
+        "hashtags": []
+      }
+    },
+    "facebook": {
+      "width": 1200,
+      "height": 630,
+      "images": [
+        {
+          "template": "quote",
+          "index": 0,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/facebook/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/facebook/quote-0.png",
+          "width": 1200,
+          "height": 630
+        }
+      ],
+      "copy": {
+        "hook": "How to Reduce Cloudflare Workers CPU Time",
+        "body": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication,…",
+        "cta": "Read the post",
+        "destinationUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time?utm_source=facebook&utm_medium=organic_social&utm_campaign=PANTALEONE_FACEBOOK_INSIGHT_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_QUOTE_FACEBOOK_V1",
+        "campaignId": "PANTALEONE_FACEBOOK_INSIGHT_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_QUOTE_FACEBOOK_V1",
+        "hashtags": []
+      }
+    },
+    "pinterest": {
+      "width": 1000,
+      "height": 1500,
+      "images": [
+        {
+          "template": "quote",
+          "index": 0,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/pinterest/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/pinterest/quote-0.png",
+          "width": 1000,
+          "height": 1500
+        }
+      ],
+      "copy": {
+        "hook": "How to Reduce Cloudflare Workers CPU Time",
+        "body": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication,…",
+        "cta": "Read the note",
+        "destinationUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time?utm_source=pinterest&utm_medium=organic_social&utm_campaign=PANTALEONE_PINTEREST_INSIGHT_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_QUOTE_PINTEREST_V1",
+        "campaignId": "PANTALEONE_PINTEREST_INSIGHT_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_QUOTE_PINTEREST_V1",
+        "hashtags": []
+      }
+    },
+    "x": {
+      "width": 1200,
+      "height": 675,
+      "images": [
+        {
+          "template": "quote",
+          "index": 0,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/x/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/x/quote-0.png",
+          "width": 1200,
+          "height": 675
+        }
+      ],
+      "copy": {
+        "hook": "How to Reduce Cloudflare Workers CPU Time",
+        "body": "Cloudflare also publishes a baseline for what normal looks like. The average Worker…",
+        "cta": "Read the post",
+        "destinationUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time?utm_source=x&utm_medium=organic_social&utm_campaign=PANTALEONE_X_INSIGHT_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_QUOTE_X_V1",
+        "campaignId": "PANTALEONE_X_INSIGHT_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_QUOTE_X_V1",
+        "hashtags": []
+      }
+    },
+    "linkedin": {
+      "width": 1200,
+      "height": 627,
+      "images": [
+        {
+          "template": "quote",
+          "index": 0,
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/linkedin/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/linkedin/quote-0.png",
+          "width": 1200,
+          "height": 627
+        }
+      ],
+      "copy": {
+        "hook": "How to Reduce Cloudflare Workers CPU Time",
+        "body": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload parsing typically use 10–20 ms.",
+        "cta": "Read the post",
+        "destinationUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time?utm_source=linkedin&utm_medium=organic_social&utm_campaign=PANTALEONE_LINKEDIN_INSIGHT_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_QUOTE_LINKEDIN_V1",
+        "campaignId": "PANTALEONE_LINKEDIN_INSIGHT_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_QUOTE_LINKEDIN_V1",
+        "hashtags": []
+      }
+    }
+  },
+  "shareReady": {
+    "sms": {
+      "text": "How to Reduce Cloudflare Workers CPU Time\nhttps://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time\nhttps://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+      "canonicalUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time",
+      "imageUrl": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+      "segments": 2
+    },
+    "imessage": {
+      "text": "How to Reduce Cloudflare Workers CPU Time\n\nA practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings.\n\nhttps://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time\nhttps://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+      "canonicalUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time",
+      "imageUrl": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png"
+    }
+  },
+  "generation": {
+    "status": "generated",
+    "skipped": []
+  }
+}
