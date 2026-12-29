@@ -11,15 +11,17 @@
           ]
         },
         "simple": false,
-        "filters": {},
+        "filters": {
+          "q": "to:snippets@pantaleone.net"
+        },
         "options": {}
       },
       "id": "gmail-trigger",
       "name": "Gmail inbox trigger",
       "type": "n8n-nodes-base.gmailTrigger",
-      "typeVersion": 1.2,
+      "typeVersion": 1.4,
       "position": [220, 320],
-      "notes": "Connect Gmail OAuth2 for mattpantaleone@gmail.com. Optional: create a Gmail label named Snippets for mail To snippets@pantaleone.net and set filters.labelIds to its label id. The IF node below still checks the recipient."
+      "notes": "Connect the Gmail OAuth2 credential. The Gmail search query limits polling to mail To snippets@pantaleone.net; no Gmail label is required. If the OAuth credential needs reconnecting, re-authorize it in n8n."
     },
     {
       "parameters": {
@@ -126,8 +128,8 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.github.com/repos/pantaleone-ai/pnet-2026-main/dispatches",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubOAuth2Api",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -142,6 +144,7 @@
           ]
         },
         "sendBody": true,
+        "contentType": "json",
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ event_type: 'snippet-email', client_payload: $json }) }}",
         "options": {}
@@ -149,13 +152,13 @@
       "id": "dispatch-github",
       "name": "Dispatch snippet-email",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "typeVersion": 4.5,
       "position": [880, 320],
-      "notes": "Create an HTTP Header Auth credential with Authorization: Bearer <GitHub PAT>; the token needs contents:write on pantaleone-ai/pnet-2026-main so it can call repository_dispatch. Select that credential here.",
+      "notes": "Select the GitHub OAuth2 credential (repo access for pantaleone-ai/pnet-2026-main). That token calls POST /repos/pantaleone-ai/pnet-2026-main/dispatches with event_type=snippet-email. A GitHub OAuth2 credential can be selected under Predefined Credential Type.",
       "credentials": {
-        "httpHeaderAuth": {
+        "githubOAuth2Api": {
           "id": "",
-          "name": "REPLACE_WITH_GITHUB_DISPATCH_HEADER_AUTH"
+          "name": "REPLACE_WITH_GITHUB_OAUTH_CREDENTIAL"
         }
       }
     }
