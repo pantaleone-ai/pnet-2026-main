@@ -8,14 +8,20 @@
 # initial create: the phase entrypoint does not exist yet (verified
 # 2026-10-28), so the first apply POSTs a new zone ruleset.
 #
-# Why this exists: legacy `/blog/post/*` URLs (old photo-blog prefix) must
-# 301 to `/blog/*` at the EDGE, and retired `/nft-art/*` URLs must 301 to
-# https://www.synthetic.pics (permanent cross-domain move, GA-tagged).
-# middleware.ts already does this, but every cache MISS re-hits origin
-# (Vercel Fluid CPU) and 504s with the origin when Vercel is sick (observed
-# 2026-10: ~1.8k MISS 504s on the veo3 slug wave). An edge Single Redirect
-# serves the 301 with zero origin traffic. middleware.ts stays as backstop
-# (localhost, preview, CF bypass).
+# Why this exists: legacy `/blog/post/*` URLs (old photo-blog prefix),
+# `/shop/apps/*` (renamed `/shop/ai-apps/*`), removed blog posts, retired
+# `/nft-art/*` URLs (-> https://www.synthetic.pics), and the retired
+# imgsquash.pantaleone.net root must 301 at the EDGE. middleware.ts already
+# does this, but every cache MISS re-hits origin (Fluid CPU) and 504s when
+# the origin is sick (observed 2026-10: ~1.8k MISS 504s on the veo3 slug
+# wave). An edge Single Redirect serves the 301 with zero origin traffic.
+# middleware.ts stays as backstop (localhost, preview, CF bypass).
+#
+# Rule budget (Cloudflare Free = 10 Single Redirect rules per zone):
+# 8 owned rules below + 2 preserved foreign rules (apex->www 308,
+# /opengraph-image -> static 302) = 10/10. `/admin` -> `/login` and
+# `/agent` -> `/chat` are intentionally middleware-only (low-volume paths;
+# do not add edge rules without first freeing a slot).
 #
 # Required env (never commit values — export locally or use a secret manager):
 #   CLOUDFLARE_API_TOKEN   token with Single Redirect edit on the zone
@@ -57,14 +63,39 @@ BLOG_POST_BARE_EXPR='(http.host in {"www.pantaleone.net" "pantaleone.net"} and h
 BLOG_POST_PREFIX_EXPR='(http.host in {"www.pantaleone.net" "pantaleone.net"} and starts_with(http.request.uri.path, "/blog/post/"))'
 NFT_ART_EXPR='(http.host in {"www.pantaleone.net" "pantaleone.net"} and (http.request.uri.path eq "/nft-art" or http.request.uri.path eq "/nft-art/" or starts_with(http.request.uri.path, "/nft-art/")))'
 NFT_ART_TARGET='https://www.synthetic.pics/?utm_source=pantaleone.net&utm_medium=redirect&utm_campaign=nft-art-legacy'
+SHOP_APPS_EXPR='(http.host in {"www.pantaleone.net" "pantaleone.net"} and (http.request.uri.path eq "/shop/apps" or starts_with(http.request.uri.path, "/shop/apps/")))'
+REMOVED_BLOG_HOST='http.host in {"www.pantaleone.net" "pantaleone.net"}'
+IMGSQUASH_ROOT_EXPR='(http.host eq "imgsquash.pantaleone.net" and http.request.uri.path eq "/")'
+IMGSQUASH_ROOT_TARGET='https://imgsquash.com/'
 
 # "/blog/post/" is 11 chars (indices 0-10); remainder starts at 11.
 BLOG_POST_PREFIX_TARGET='concat("https://www.pantaleone.net/blog/", substring(http.request.uri.path, 11))'
+# "/shop/apps" is 10 chars (indices 0-9); bare path yields "", prefix yields "/..." .
+SHOP_APPS_TARGET='concat("https://www.pantaleone.net/shop/ai-apps", substring(http.request.uri.path, 10))'
 
 PAYLOAD_FILE="$(mktemp)"; trap 'rm -f "${PAYLOAD_FILE}"' EXIT
 export BLOG_POST_BARE_EXPR BLOG_POST_PREFIX_EXPR BLOG_POST_PREFIX_TARGET NFT_ART_EXPR NFT_ART_TARGET
+export SHOP_APPS_EXPR SHOP_APPS_TARGET REMOVED_BLOG_HOST IMGSQUASH_ROOT_EXPR IMGSQUASH_ROOT_TARGET
 python3 -c "
 import json, os
+host = os.environ['REMOVED_BLOG_HOST']
+def removed_blog(ref, desc, slug, target):
+    path_eq = 'http.request.uri.path eq \"/blog/' + slug + '\"'
+    path_slash_eq = 'http.request.uri.path eq \"/blog/' + slug + '/\"'
+    return {
+        'ref': ref,
+        'description': desc,
+        'expression': '(' + host + ' and (' + path_eq + ' or ' + path_slash_eq + '))',
+        'action': 'redirect',
+        'action_parameters': {
+            'from_value': {
+                'target_url': {'value': target},
+                'status_code': 301,
+                'preserve_query_string': True,
+            },
+        },
+        'enabled': True,
+    }
 print(json.dumps({'rules': [
   {
     'ref': 'pnet2026_blog_post_bare',
@@ -108,6 +139,52 @@ print(json.dumps({'rules': [
     },
     'enabled': True,
   },
+  {
+    'ref': 'pnet2026_shop_apps_to_ai_apps',
+    'description': '[pnet-2026] shop/apps/* -> shop/ai-apps/* (edge 301, suffix + query preserved)',
+    'expression': os.environ['SHOP_APPS_EXPR'],
+    'action': 'redirect',
+    'action_parameters': {
+      'from_value': {
+        'target_url': {'expression': os.environ['SHOP_APPS_TARGET']},
+        'status_code': 301,
+        'preserve_query_string': True,
+      },
+    },
+    'enabled': True,
+  },
+  removed_blog(
+    'pnet2026_blog_agency_client_acquisition',
+    '[pnet-2026] removed blog/ai-agency-client-acquisition -> /services (edge 301)',
+    'ai-agency-client-acquisition',
+    'https://www.pantaleone.net/services',
+  ),
+  removed_blog(
+    'pnet2026_blog_agency_pricing_models',
+    '[pnet-2026] removed blog/ai-agency-pricing-models-2026 -> /services (edge 301)',
+    'ai-agency-pricing-models-2026',
+    'https://www.pantaleone.net/services',
+  ),
+  removed_blog(
+    'pnet2026_blog_agent_vs_automation',
+    '[pnet-2026] removed blog/ai-agent-vs-traditional-automation -> /blog/ai-agent-workflows (edge 301)',
+    'ai-agent-vs-traditional-automation',
+    'https://www.pantaleone.net/blog/ai-agent-workflows',
+  ),
+  {
+    'ref': 'pnet2026_imgsquash_to_product',
+    'description': '[pnet-2026] imgsquash.pantaleone.net root -> imgsquash.com (edge 301)',
+    'expression': os.environ['IMGSQUASH_ROOT_EXPR'],
+    'action': 'redirect',
+    'action_parameters': {
+      'from_value': {
+        'target_url': {'value': os.environ['IMGSQUASH_ROOT_TARGET']},
+        'status_code': 301,
+        'preserve_query_string': True,
+      },
+    },
+    'enabled': True,
+  },
 ]}))" > "${PAYLOAD_FILE}"
 PAYLOAD="$(cat "${PAYLOAD_FILE}")"
 
@@ -119,7 +196,7 @@ import json, sys
 p = json.load(sys.stdin)
 rules = p['rules']
 assert all(r['description'].startswith('[pnet-2026]') for r in rules), 'all rules must carry the owned prefix'
-assert len(rules) == 3, f'expected 3 owned rules, payload has {len(rules)}'
+assert len(rules) == 8, f'expected 8 owned rules, payload has {len(rules)}'
 assert all(r['action'] == 'redirect' for r in rules), 'single-redirect action'
 assert all(r['action_parameters']['from_value']['status_code'] == 301 for r in rules), 'permanent redirect to match middleware'
 blog = [r for r in rules if 'blog/post' in r['description']]
@@ -129,7 +206,13 @@ assert len(nft) == 1, 'nft-art rule missing'
 assert nft[0]['action_parameters']['from_value']['preserve_query_string'] is False, 'nft-art must use preserve=false so CF keeps the UTM (CF discards target query when preserve=true)'
 assert 'utm_campaign=nft-art-legacy' in nft[0]['action_parameters']['from_value']['target_url']['value'], 'GA campaign tag missing'
 assert 'synthetic.pics' in nft[0]['action_parameters']['from_value']['target_url']['value'], 'target must be synthetic.pics'
-print('dry-run ok: 3 owned rules, edge 301, blog query preserved, nft-art GA-tagged (preserve=false), no network touched')
+shop = [r for r in rules if r['ref'] == 'pnet2026_shop_apps_to_ai_apps']
+assert len(shop) == 1 and 'substring(http.request.uri.path, 10)' in shop[0]['action_parameters']['from_value']['target_url']['expression'], 'shop/apps suffix rule missing'
+assert len([r for r in rules if r['ref'].startswith('pnet2026_blog_') and r['ref'] not in ('pnet2026_blog_post_bare','pnet2026_blog_post_prefix')]) == 3, 'expected 3 removed-blog rules'
+imgsquash = [r for r in rules if r['ref'] == 'pnet2026_imgsquash_to_product']
+assert len(imgsquash) == 1 and 'imgsquash.com' in imgsquash[0]['action_parameters']['from_value']['target_url']['value'], 'imgsquash rule missing'
+assert all('http.host in' in r['expression'] or 'http.host eq' in r['expression'] for r in rules), 'every rule must guard host'
+print('dry-run ok: 8 owned rules, edge 301, shop suffix + blog query preserved, nft-art GA-tagged (preserve=false), no network touched')
 "
   exit 0
 fi

@@ -80,6 +80,24 @@ entrypoint via POST on first apply since none existed before 2026-10-28):
    → `concat("https://www.pantaleone.net/blog/", substring(path, 11))`, 301,
    query preserved. `substring` (not `regex_replace` — the latter requires
    Business/WAF-Advanced) strips the known 11-char prefix.
+3. `[pnet-2026] nft-art/* -> synthetic.pics` — 301, GA-tagged, query dropped.
+4. `[pnet-2026] shop/apps/* -> shop/ai-apps/*` — bare `/shop/apps` and
+   `/shop/apps/*` → `concat("https://www.pantaleone.net/shop/ai-apps",
+   substring(path, 10))`, 301, query preserved (category slug is `ai-apps`).
+5. Three `[pnet-2026] removed blog ...` rules — exact deleted slugs 301 to
+   their closest live page: `ai-agency-client-acquisition` and
+   `ai-agency-pricing-models-2026` → `/services`;
+   `ai-agent-vs-traditional-automation` → `/blog/ai-agent-workflows`.
+6. `[pnet-2026] imgsquash.pantaleone.net root -> imgsquash.com` — 301 to the
+   live product. `img.pantaleone.net` root is intentionally left to the R2
+   custom domain (404) — the old `[fix-404] ... 308 -> www` rules for both
+   subdomains were removed 2026-12-29.
+
+**Rule budget:** Cloudflare Free allows 10 Single Redirect rules per zone.
+The 8 owned rules above + 2 foreign rules (apex→www 308, `/opengraph-image`
+static 302) use all 10 slots. `/admin` → `/login` and `/agent` → `/chat`
+are handled in `middleware.ts` only; do not add edge rules without freeing
+a slot first.
 
 Why edge, not `next.config`: `middleware.ts#getLegacyDestination` already
 301s these paths, but every cache MISS re-hits origin (Fluid CPU) and 504s
