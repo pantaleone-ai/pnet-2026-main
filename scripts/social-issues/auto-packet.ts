@@ -7,6 +7,7 @@
 import { execFileSync } from "node:child_process";
 import { gh, ghJson } from "../content-issues/gh";
 import { channelForLabelNames } from "./publish/channels";
+import { editorialIssueMeta } from "@/lib/social-cards/editorial";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -91,7 +92,7 @@ async function main(): Promise<void> {
   // --no-reapprove: build packet + visuals, merge, land packet-ready, but do
   // NOT re-add publish:approved. Used by the nightly scheduled flow, where
   // schedule-queue assigns slots instead of publishing immediately.
-  const noReapprove = process.argv.includes("--no-reapprove");
+  const noReapproveRequested = process.argv.includes("--no-reapprove");
   if (!issueArg) {
     console.error(
       "Usage: auto-packet.ts --issue <n> [--dry-run] [--no-reapprove]",
@@ -122,17 +123,25 @@ async function main(): Promise<void> {
     console.log(`already-ready - #${issueArg} (publish pipeline owns it)`);
     return;
   }
+  const editorial = editorialIssueMeta(issue.body).isEditorial;
+  const noReapprove = noReapproveRequested || editorial;
   const platform = names.includes("platform:instagram")
     ? "instagram"
     : names.includes("platform:facebook")
       ? "facebook"
       : names.includes("platform:pinterest")
         ? "pinterest"
-        : "";
-  if (!platform) {
-    // Soft-park: channels without a credentialed publisher (x/linkedin/
-    // reddit/youtube-shorts) are held for manual posting, never failed.
-    // No retry loop, no fix-loop signal — they cannot fail until creds exist.
+        : names.includes("platform:x")
+          ? "x"
+          : names.includes("platform:linkedin")
+            ? "linkedin"
+            : "";
+  const galleryPlatform =
+    platform === "instagram" || platform === "facebook" || platform === "pinterest";
+  if (!platform || (!galleryPlatform && !editorial)) {
+    // Soft-park: channels without a gallery auto-packet path are held for
+    // manual posting (X/LinkedIn gallery sources still need adapted visuals).
+    // Editorial cards already arrive with final per-platform images.
     const parkBody = [
       `Parked: no credentialed auto-packet exists for this channel yet.`,
       ``,
@@ -174,8 +183,10 @@ async function main(): Promise<void> {
     "comment",
     issueArg,
     "--body",
-    `Auto-packet started. Building packet + visuals on \`${branch}\`. ` +
-      `The \`publish:approved\` label will be re-added automatically once the issue is packet-ready.`,
+    `Auto-packet started. Building packet${editorial ? " (editorial cards already supplied)" : " + visuals"} on \`${branch}\`. ` +
+      (editorial
+        ? `The issue will stay packet-ready after merge; explicit owner approval is still required.`
+        : `The \`publish:approved\` label will be re-added automatically once the issue is packet-ready.`),
   ]);
   if (!names.includes("status:in-progress")) {
     gh(["issue", "edit", issueArg, "--add-label", "status:in-progress"]);
@@ -205,26 +216,28 @@ async function main(): Promise<void> {
       "Auto-packet stopped at packet build (see logs). Fix the issue body and re-add `publish:approved`.",
     );
   }
-  try {
-    execFileSync(
-      "npx",
-      [
-        "tsx",
-        "scripts/social-issues/build-visuals.ts",
-        "--issue",
+  if (!editorial) {
+    try {
+      execFileSync(
+        "npx",
+        [
+          "tsx",
+          "scripts/social-issues/build-visuals.ts",
+          "--issue",
+          issueArg,
+          "--write",
+        ],
+        {
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "inherit"],
+        },
+      );
+    } catch {
+      fail(
         issueArg,
-        "--write",
-      ],
-      {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "inherit"],
-      },
-    );
-  } catch {
-    fail(
-      issueArg,
-      "Auto-packet stopped at visual build (see run logs for the exact error — often the runner imaging toolchain or unnamed/missing catalog art). Fix and re-add `publish:approved`.",
-    );
+        "Auto-packet stopped at visual build (see run logs for the exact error — often the runner imaging toolchain or unnamed/missing catalog art). Fix and re-add `publish:approved`.",
+      );
+    }
   }
 
   // PR operations need a token allowed to create PRs. GITHUB_TOKEN is blocked
@@ -335,7 +348,7 @@ async function main(): Promise<void> {
         "user.email=mdptrading@gmail.com",
         "commit",
         "-m",
-        `feat(social): auto-packet ${contentId} for #${issueArg} (gallery-only)`,
+        `feat(social): auto-packet ${contentId} for #${issueArg} (${editorial ? "editorial cards" : "gallery-only"})`,
       ]);
       gitPushWithFallback();
     }
@@ -612,7 +625,7 @@ async function main(): Promise<void> {
   ]);
   const imgUrls = [
     ...body.matchAll(
-      /https:\/\/www\.pantaleone\.net\/[a-z]+\/[a-z0-9-]+\/\d+\.jpg/gi,
+      /https:\/\/www\.pantaleone\.net\/(?:[a-z]+\/[a-z0-9-]+\/\d+\.jpg|social-cards\/[^\s`]+\.png)/gi,
     ),
   ].map((m) => m[0]);
   // Friday-evening Vercel queues have exceeded 10 min — allow 20.

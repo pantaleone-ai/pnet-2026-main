@@ -21,6 +21,7 @@ import {
   PANTA_RESHARE_CAPS,
 } from "@/config/social-growth/cadence";
 import { strategyFor } from "@/config/social-growth/product-matrix";
+import { editorialIssueMeta } from "@/lib/social-cards/editorial";
 
 function flag(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -209,6 +210,7 @@ async function rule1(apply: boolean, limit: number): Promise<void> {
   for (const i of issues) {
     if (acted >= limit || shown >= limit) break;
     const names = i.labels.map((l) => l.name);
+    if (editorialIssueMeta(i.body).isEditorial) continue;
     if (siteOf(i) !== "synthetic-pics") continue;
     const platform = platformOf(i);
     if (platform !== "instagram" && platform !== "facebook") continue;
@@ -556,6 +558,7 @@ async function rule3(apply: boolean, limit: number): Promise<void> {
   for (const i of issues) {
     if (acted >= limit || shown >= limit) break;
     const names = i.labels.map((l) => l.name);
+    if (editorialIssueMeta(i.body).isEditorial) continue;
     if (!names.includes("status:packet-ready")) continue;
     if (approved(i)) continue;
     // Skip Rule 1/2 territory (synthetic-pics originals + reshares own those paths).

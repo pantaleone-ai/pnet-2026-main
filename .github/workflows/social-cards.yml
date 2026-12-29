@@ -1,0 +1,76 @@
+name: social-cards
+
+# After a successful production deploy, turn eligible newly published
+# Pantaleone.net content into static per-platform cards and queue separate
+# social records. Never blocks cf-deploy and never auto-approves a post.
+on:
+  workflow_run:
+    workflows: [cf-deploy]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "Content type for a manual card build"
+        type: choice
+        options: [snippet, blog]
+        default: snippet
+      slug:
+        description: "Content slug (blank = no-op)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Generate into temp storage only"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: social-cards
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out deployed revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generate cards, deploy assets, queue channel records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            ARGS=(--from-deploy "${{ github.event.workflow_run.head_sha }}" --commit --wait-deploy --enqueue)
+          else
+            if [ -z "${{ inputs.slug }}" ]; then
+              echo "manual dispatch without a slug: nothing to do"
+              exit 0
+            fi
+            ARGS=(--type "${{ inputs.type }}" --slug "${{ inputs.slug }}")
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              ARGS+=(--dry-run)
+            else
+              ARGS+=(--commit --wait-deploy --enqueue)
+            fi
+          fi
+          npx tsx scripts/social-cards/pipeline.ts "${ARGS[@]}"

@@ -8,6 +8,7 @@ Repeatable system, not a list of ideas. Code is authoritative; this doc summariz
 - Portfolio truth: `config/portfolio.ts` (8 live apps), `config/ecosystem.ts` (verified domains).
 - Campaign OS: blog to LinkedIn/Web/Email only. No Pinterest/X/Reddit adapters. Single-brand seed.
 - Social depth: only `docs/social-presence/synthetic-pics.*` has a calendar. 7 of 8 apps have no audit.
+- Editorial social cards: `docs/SOCIAL_CARDS.md` documents the deterministic post-deploy flow from published Pantaleone blog posts and AI Snippets into separate queued social issues.
 - Analytics: Meta pixel + CAPI for pantaleone.net only. All per-app `ga4/meta` ids null by design.
 
 ## Gaps closed by this change

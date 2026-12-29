@@ -13,6 +13,7 @@ export type AiSnippetFrontmatter = {
   date: string;
   updatedAt?: string;
   status?: AiSnippetStatus;
+  socialCards?: boolean;
   author?: string;
   language: string;
   frameworks?: string[];

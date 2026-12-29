@@ -9,6 +9,12 @@ This guide provides essential information for AI agents working with the pantale
 - `docs/AI_SNIPPETS.md` — AI Snippets schema, routes, related-content graph, and authoring guide (`features/ai-snippets/content/*.mdx`).
 - `config/content/` — pillars, 30-post audit (`inventory.ts`), future title backlog (`backlog.ts`). Backlog titles are NOT to be written until asked.
 
+## Social Publishing (read before changing social scripts, cards, or channels)
+
+- `docs/SOCIAL_PUBLISHING.md` — GitHub Issues queue, packet/audit flow, channel credentials, publishers, schedules, proof close.
+- `docs/SOCIAL_CARDS.md` — complete guide to Pantaleone editorial cards: post-deploy trigger, exact quote/code validation, `next/og` renderer, static artifacts, issue contract, X/LinkedIn adapters, share-ready SMS/iMessage, extension points and troubleshooting.
+- Editorial cards run only after a successful production deploy, never auto-approve, and never alter gallery card validation or existing schedules.
+
 ## Project Overview
 
 **pantaleone.net** is a minimal portfolio built with modern web technologies. It serves as:
