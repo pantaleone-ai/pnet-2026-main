@@ -1,0 +1,43 @@
+name: snippet-email
+
+# Email-to-snippet intake. The Gmail/n8n hop dispatches an already-received
+# email payload with event_type=snippet-email. This workflow validates it,
+# writes the MDX on a branch and opens a PR for human review. It never
+# auto-merges and never publishes directly.
+on:
+  repository_dispatch:
+    types: [snippet-email]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: snippet-email
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate email and open a snippet PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SNIPPET_EMAIL_ALLOWED_SENDERS: ${{ vars.SNIPPET_EMAIL_ALLOWED_SENDERS }}
+          SNIPPET_EMAIL_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: npx tsx scripts/snippet-email/process.ts
