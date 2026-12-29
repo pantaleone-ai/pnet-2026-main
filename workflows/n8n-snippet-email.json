@@ -1,0 +1,203 @@
+{
+  "name": "pantaleone-snippet-email",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "gmail-trigger",
+      "name": "Gmail inbox trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 320],
+      "notes": "Connect Gmail OAuth2 for mattpantaleone@gmail.com. Optional: create a Gmail label named Snippets for mail To snippets@pantaleone.net and set filters.labelIds to its label id. The IF node below still checks the recipient."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "messageId",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "s2",
+              "name": "threadId",
+              "type": "string",
+              "value": "={{ $json.threadId }}"
+            },
+            {
+              "id": "s3",
+              "name": "subject",
+              "type": "string",
+              "value": "={{ $json.subject }}"
+            },
+            {
+              "id": "s4",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $json.from?.value?.[0]?.address ?? $json.from?.text ?? '' }}"
+            },
+            {
+              "id": "s5",
+              "name": "to",
+              "type": "string",
+              "value": "={{ $json.to?.value?.map(e => e.address).join(', ') ?? $json.to?.text ?? '' }}"
+            },
+            {
+              "id": "s6",
+              "name": "date",
+              "type": "string",
+              "value": "={{ $json.date }}"
+            },
+            {
+              "id": "s7",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.text ?? '' }}"
+            },
+            {
+              "id": "s8",
+              "name": "html",
+              "type": "string",
+              "value": "={{ $json.html ?? '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "extract-fields",
+      "name": "Extract email fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c-to-snippets",
+              "leftValue": "={{ $json.to }}",
+              "rightValue": "snippets@pantaleone.net",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c-not-bounce",
+              "leftValue": "={{ $json.from }}",
+              "rightValue": "mailer-daemon",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "recipient-guard",
+      "name": "Addressed to snippets?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 320],
+      "notes": "Recipient guard only. Sender allowlist, quote stripping, MDX/code validation and dedupe are enforced again in the GitHub Action."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/pantaleone-ai/pnet-2026-main/dispatches",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'snippet-email', client_payload: $json }) }}",
+        "options": {}
+      },
+      "id": "dispatch-github",
+      "name": "Dispatch snippet-email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 320],
+      "notes": "Create an HTTP Header Auth credential with Authorization: Bearer <GitHub PAT>; the token needs contents:write on pantaleone-ai/pnet-2026-main so it can call repository_dispatch. Select that credential here.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "REPLACE_WITH_GITHUB_DISPATCH_HEADER_AUTH"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail inbox trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract email fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract email fields": {
+      "main": [
+        [
+          {
+            "node": "Addressed to snippets?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Addressed to snippets?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch snippet-email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "saveExecutionProgress": true
+  },
+  "pinData": {}
+}

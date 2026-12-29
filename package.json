@@ -70,6 +70,7 @@
     "social:cards:inspect": "tsx scripts/social-cards/cli.ts inspect",
     "social:cards:enqueue": "tsx scripts/social-cards/enqueue.ts",
     "social:test": "tsx scripts/social-issues/social-test.ts",
+    "snippets:email": "tsx scripts/snippet-email/process.ts",
     "social:auto-approve": "tsx scripts/social-issues/publish/auto-approve.ts",
     "automation:test": "tsx scripts/automation-policy-test.ts",
     "social:packet": "tsx scripts/social-issues/build-packet.ts",

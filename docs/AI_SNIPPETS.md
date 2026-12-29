@@ -168,3 +168,63 @@ npm run build
 
 The content collection is intentionally not exposed through a CMS or runtime
 upload path. Only repository MDX is compiled.
+
+## Adding a snippet by email
+
+Send mail to `snippets@pantaleone.net` from an allowlisted sender
+(`matt@pantaleone.net` or `mattpantaleone@gmail.com` by default). The intake
+creates a pull request; merging it publishes the snippet. No email can deploy
+directly.
+
+Minimal format:
+
+- Subject: snippet title.
+- Body: a short description paragraph, then a specific `##` heading and MDX
+  with at least one fenced code block.
+
+````text
+Subject: Upsert a record in Cloudflare D1
+
+Insert or update a D1 row in one statement using SQLite ON CONFLICT.
+
+## Keep the write idempotent with ON CONFLICT
+
+Use ON CONFLICT so retries do not create duplicate rows.
+
+```sql
+INSERT INTO snippets (id, value) VALUES (?, ?)
+ON CONFLICT(id) DO UPDATE SET value = excluded.value;
+```
+````
+
+Optional top lines override derived frontmatter:
+
+```text
+Description: ...
+Topics: cloudflare, data-engineering
+Language: sql
+Related: cloudflare-d1-upsert
+```
+
+Defaults: `status: published` in the PR, `author: Matt Pantaleone`,
+`difficulty: intermediate`, topic inference from keywords, language from
+`Language:` or the first fence, date from the email. The slug is derived from
+the subject; a collision is rejected.
+
+Email intake rules:
+
+- Plain text is preferred. HTML-only mail is converted, using `<pre>` code
+  blocks and `<h2>` headings. Gmail quoted history and common signatures are
+  stripped.
+- At least one non-empty fenced code block and a `##` heading are required.
+- MDX imports, exports, JSX components and raw HTML outside code are rejected.
+- Attachments, images and inline snippets are not supported in v1.
+- Replies/forwards (`Re:`/`Fwd:`), auto-submitted mail, unknown senders and
+  messages over 50 KB are ignored or rejected.
+- Duplicate messages do not create a second PR.
+- A failed or duplicate intake never affects the live site.
+
+The pipeline is documented in `docs/email-routing.md`. Processor code:
+`lib/snippet-email/`, `scripts/snippet-email/process.ts`,
+`.github/workflows/snippet-email.yml`, and
+`workflows/n8n-snippet-email.json`.

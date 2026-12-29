@@ -58,6 +58,95 @@ Create → Apply label `<Label>`, Never send to spam.
 - Rollback: disable the n8n workflow; delete the `support@` rule
   (catch-all keeps delivering to Gmail regardless).
 
+## Snippet email intake (`snippets@pantaleone.net`)
+
+This is the low-friction path for adding AI Snippets by email. It never
+publishes directly: n8n forwards the email to GitHub, a GitHub Action validates
+it and opens a PR, and merging the PR publishes the snippet and triggers the
+normal social-card workflow.
+
+### One-time setup
+
+1. Email Routing: add an explicit rule for `snippets@pantaleone.net` forwarding
+   to `mattpantaleone@gmail.com` (keep the existing catch-all unchanged).
+2. Gmail: create label `Snippets` and a filter for mail To
+   `snippets@pantaleone.net`. Create a filtered Gmail OAuth2 credential in n8n.
+3. n8n: import `workflows/n8n-snippet-email.json`. Replace the placeholder HTTP
+   Header Auth credential with a GitHub PAT credential:
+   `Authorization: Bearer <PAT>` for `pantaleone-ai/pnet-2026-main` with
+   Contents read/write (repository dispatch permission). Activate the workflow.
+   Optionally set the Gmail trigger's `filters.labelIds` to the `Snippets`
+   label ID; the IF node still filters on recipient.
+4. GitHub: confirm Actions variable `SNIPPET_EMAIL_ALLOWED_SENDERS` (comma
+   separated) or rely on the defaults: `matt@pantaleone.net`,
+   `mattpantaleone@gmail.com`. Add Actions secret `RESEND_API_KEY` if reply
+   emails should be sent (optional; the PR still opens without it).
+5. `PROJECTS_TOKEN` is preferred for opening the PR when available so the
+   normal `pull_request` checks and preview deployment trigger; the default
+   `GITHUB_TOKEN` remains a fallback.
+6. Send a test email from an allowlisted address with a short description, a
+   `##` heading, and one fenced code block. Confirm exactly one
+   `snippet-email/*` branch/PR is created.
+
+### n8n payload
+
+The workflow's Set node emits:
+
+```json
+{
+  "from": "sender@example.com",
+  "to": "snippets@pantaleone.net",
+  "subject": "Snippet title",
+  "text": "plain body",
+  "html": "optional html body",
+  "messageId": "gmail message id",
+  "threadId": "gmail thread id",
+  "date": "email date"
+}
+```
+
+The HTTP Request node calls GitHub `POST /repos/pantaleone-ai/pnet-2026-main/dispatches`
+with `event_type: "snippet-email"` and that payload.
+
+### GitHub Action
+
+`.github/workflows/snippet-email.yml` triggers on `repository_dispatch:
+[snippet-email]`. It runs `scripts/snippet-email/process.ts`, which:
+
+- enforces the allowlist, recipient, reply/auto-mail guards, size limit and
+  duplicate branch guard;
+- parses plain text or HTML-only mail with the shared parser in
+  `lib/snippet-email/`;
+- derives frontmatter and slug, rejects collisions/topics/related errors;
+- writes `features/ai-snippets/content/<slug>.mdx` on
+  `snippet-email/<hash>-<slug>`;
+- runs `python3 scripts/editorial-audit.py --strict`;
+- commits, pushes, and opens a PR labeled `source:inbound-email`; it does not
+  merge;
+- replies through Resend from `snippets@pantaleone.net` when configured.
+
+Local dry-run:
+
+````bash
+cat > /tmp/snippet-email.json <<'JSON'
+{
+  "from": "matt@pantaleone.net",
+  "to": "snippets@pantaleone.net",
+  "subject": "Test snippet",
+  "text": "Description.\n\n## A heading\n\n```ts\nconst x = 1;\n```",
+  "messageId": "<test@local>"
+}
+JSON
+npm run snippets:email -- --payload-file /tmp/snippet-email.json --dry-run
+````
+
+### Rollback
+
+- Disable or delete the n8n workflow and remove the Gmail filter.
+- Remove the explicit `snippets@pantaleone.net` Email Routing rule.
+- Disable `.github/workflows/snippet-email.yml` in Actions if needed.
+- The catch-all and all existing human mail routing remain unchanged.
+
 ## Rollback (per domain, instant)
 
 `wrangler email routing rules update <domain> catch-all --action-type drop
