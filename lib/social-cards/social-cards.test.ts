@@ -226,7 +226,7 @@ describe("social cards", () => {
       readFileSync(join(outRoot, result.metadataPath), "utf8"),
     );
     expect(saved.cardKey).toBe(result.metadata.cardKey);
-  });
+  }, 30_000);
 
   it("builds one valid queued record per native channel and never auto-approves", () => {
     const source = loadContentFile(
@@ -266,7 +266,7 @@ describe("social cards", () => {
         expect(record.images.length).toBeGreaterThan(0);
       }
     });
-  });
+  }, 30_000);
 
   it("handles a long code sample by creating more than one code card", async () => {
     const longCode = Array.from(

@@ -69,14 +69,17 @@ normal social-card workflow.
 
 1. Email Routing: add an explicit rule for `snippets@pantaleone.net` forwarding
    to `mattpantaleone@gmail.com` (keep the existing catch-all unchanged).
-2. Gmail: create label `Snippets` and a filter for mail To
-   `snippets@pantaleone.net`. Create a filtered Gmail OAuth2 credential in n8n.
-3. n8n: import `workflows/n8n-snippet-email.json`. Replace the placeholder HTTP
-   Header Auth credential with a GitHub PAT credential:
-   `Authorization: Bearer <PAT>` for `pantaleone-ai/pnet-2026-main` with
-   Contents read/write (repository dispatch permission). Activate the workflow.
-   Optionally set the Gmail trigger's `filters.labelIds` to the `Snippets`
-   label ID; the IF node still filters on recipient.
+2. Gmail: Gmail forwarding already preserves the original `To:` domain.
+   The Gmail trigger uses the search query `to:snippets@pantaleone.net`, so
+   no Gmail label or filter is required. Confirm the Gmail OAuth2 credential in
+   n8n is connected and authorized; if it is expired, reconnect it in n8n.
+3. n8n: import `workflows/n8n-snippet-email.json`. Select the Gmail OAuth2
+   credential on the trigger and a GitHub OAuth2 credential on the HTTP Request
+   node (Predefined Credential Type → GitHub OAuth2; the token needs repository
+   access for `pantaleone-ai/pnet-2026-main`). Activate the workflow. Alternatively
+   the HTTP node can use a Header Auth credential with
+   `Authorization: Bearer <GitHub PAT>` if a GitHub OAuth credential is not
+   available.
 4. GitHub: confirm Actions variable `SNIPPET_EMAIL_ALLOWED_SENDERS` (comma
    separated) or rely on the defaults: `matt@pantaleone.net`,
    `mattpantaleone@gmail.com`. Add Actions secret `RESEND_API_KEY` if reply
