@@ -3511,4 +3511,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "signs conceptual minimalism constellation 33536069",
     format: "avif",
   },
+  {
+    id: "2026-11-10-blackened-atmospheric-abstraction-calligraphic-beams-37046113",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-10-blackened-atmospheric-abstraction-calligraphic-beams-37046113.avif",
+    firstSeen: "2026-11-10",
+    descriptor: "blackened atmospheric abstraction calligraphic beams 37046113",
+    format: "avif",
+  },
+  {
+    id: "2026-11-10-acrylic-surreal-minimalism-cellular-forms-50812454",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-10-acrylic-surreal-minimalism-cellular-forms-50812454.avif",
+    firstSeen: "2026-11-10",
+    descriptor: "acrylic surreal minimalism cellular forms 50812454",
+    format: "avif",
+  },
+  {
+    id: "2026-11-10-surface-sculptural-abstraction-prismatic-discs-99847290",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-10-surface-sculptural-abstraction-prismatic-discs-99847290.avif",
+    firstSeen: "2026-11-10",
+    descriptor: "surface sculptural abstraction prismatic discs 99847290",
+    format: "avif",
+  },
 ];
