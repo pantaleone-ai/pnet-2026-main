@@ -1,0 +1,235 @@
+---
+title: "How an Email Becomes a Published AI Snippet"
+description: "A Cloudflare Email Worker, a shared validator, and GitHub Actions turn an email into a checked snippet PR."
+image: "/images/cf-email-send-service.webp"
+imageAlt: "An envelope above a document with connected blocks representing an email-to-snippet workflow"
+created: "2026-12-30"
+date: "2026-12-30"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Engineering"
+tags:
+  - Cloudflare Workers
+  - Email Routing
+  - GitHub Actions
+  - AI Snippets
+  - Automation
+  - MDX
+pillar: "ai-engineering"
+cluster: "ai-infrastructure"
+intent: "technical"
+status: "published"
+seo:
+  - email to GitHub pull request
+  - Cloudflare Email Worker
+  - Cloudflare Email Routing
+  - GitHub Actions automation
+  - AI snippets workflow
+  - serverless email intake
+---
+
+## A small Worker between the inbox and Git
+
+I add snippets to [AI Snippets](/ai-snippets) by sending an email to `snippets@example.com`.
+
+The message needs a subject, a `##` heading, and at least one fenced code block. A description is optional; the parser derives one from the opening paragraph or heading if I leave it out.
+
+There is no admin screen and no runtime upload endpoint. The address does not publish anything. It starts a reviewed path:
+
+```text
+email
+→ Cloudflare Email Routing
+→ snippet-inbox Worker
+→ GitHub Actions
+→ pull request
+→ checks
+→ merge
+→ deploy + social cards
+```
+
+The repository stays the source of truth. Snippets are still MDX files in `features/ai-snippets/content`, compiled at build time. Email is an input format, not a content management system.
+
+## The inbox is a Worker, not a CMS
+
+Cloudflare Email Routing sends `snippets@example.com` to `pnet-snippet-inbox`. The Worker lives in `workers/snippet-inbox` and does four things:
+
+1. Reads the raw MIME body with `postal-mime`.
+2. Validates the message with the shared parser in `lib/snippet-email`.
+3. Attempts an acknowledgement or error reply through the `send_email` binding.
+4. Dispatches a `snippet-email` event to GitHub.
+
+That is the whole Worker. Rendering pages, running tests, and image jobs belong in GitHub Actions. Keeping the email handler small avoids coupling mail delivery to the slower parts of the pipeline.
+
+The Worker runs with narrow bindings:
+
+```jsonc
+{
+  "name": "pnet-snippet-inbox",
+  "main": "src/index.ts",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "GITHUB_REPO": "pantaleone-ai/pnet-2026-main",
+    "INBOX_ADDRESS": "snippets@example.com",
+    "ALLOWED_SENDERS": "you@example.com"
+  }
+}
+```
+
+`GITHUB_TOKEN` is a Worker secret. It is not in the email, in the repo, or in a log line.
+
+## Validation happens before GitHub
+
+The parser runs twice: once in the Worker and once in the GitHub Action. The second run is the guard against a stale Worker or a manually dispatched payload.
+
+```ts
+const result = parseSnippetEmail(payload, {
+  allowedSenders: allowedList(env.ALLOWED_SENDERS),
+  now: new Date().toISOString(),
+  existingSlugs: [],
+});
+
+if (!result.ok) {
+  await sendReply(env, sender, "Re: snippet — needs changes", result.message);
+  return;
+}
+```
+
+The checks cover the details that have caused real problems:
+
+- allowlisted sender and expected recipient
+- reply, forward, and auto-submitted mail
+- 50 KB input limit
+- a specific `##` heading
+- at least one closed, non-empty fenced code block
+- valid language and curated topics
+- existing related-snippet slugs
+- raw HTML, MDX imports, exports, and JSX
+
+A failed validation returns a specific error and stores nothing. No branch is opened and no partial file is written.
+
+The code-block rule is literal. An opening fence needs a closing fence on its own line.
+
+````md
+```ts
+const value = await loadValue();
+```
+````
+
+An unclosed fence is rejected because it turns the rest of the email into code and makes the intended body impossible to read.
+
+## GitHub is the review queue
+
+The Worker sends a repository dispatch to GitHub. GitHub requires a `User-Agent` header on API requests; without it, the request returns `403 Request forbidden by administrative rules`. The Worker sets one explicitly:
+
+```ts
+const headers = {
+  Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+  Accept: "application/vnd.github+json",
+  "X-GitHub-Api-Version": "2022-11-28",
+  "Content-Type": "application/json",
+  "User-Agent": "pnet-snippet-inbox",
+};
+```
+
+If repository dispatch fails, the Worker tries a second path: `workflow_dispatch` for the same `snippet-email.yml` workflow. Both paths enter the same Action. If both fail, the sender gets a temporary failure reply and is asked to resend.
+
+The Action runs `scripts/snippet-email/process.ts`. It:
+
+- validates the payload again
+- derives frontmatter and a slug
+- rejects a slug collision
+- writes `features/ai-snippets/content/<slug>.mdx`
+- runs the strict editorial audit
+- commits to a branch named `snippet-email/<hash>-<slug>`
+- opens a pull request labeled `snippet-email`
+
+The branch name is deterministic from the email Message-ID and slug. If the same email is dispatched twice, the branch already exists and the second run exits without opening another PR.
+
+No model writes the snippet. The sender supplies the MDX, and the parser fills frontmatter from the message.
+
+## Verification is a chain, not one test
+
+Every email crosses several checks before it reaches production:
+
+| Stage | What it verifies | Where it runs |
+|---|---|---|
+| Worker parser | sender, recipient, shape, language, topics, code fence, MDX safety | Email handler |
+| GitHub Action | generated MDX, slug collision, strict editorial audit | Before the PR opens |
+| `quality-gate / verify` | tests, Worker tests, type checks, SEO and AI-discovery checks | Pull request |
+| `cf-deploy / deploy` | production build and preview upload | Pull request |
+| `snippet-email-automerge` | required checks passed on the exact PR head | After checks complete |
+| Production deploy | built site and static feeds | After merge |
+
+Auto-merge is deliberately narrow. A PR must be:
+
+- on a `snippet-email/*` branch
+- labeled `snippet-email`
+- open, non-draft, and from this repository
+- still pointing at the commit that was checked
+- green on both `quality-gate / verify` and `cf-deploy / deploy`
+- free of any failing or pending check
+
+The merge call pins the checked commit:
+
+```bash
+gh pr merge "$PR" --merge --delete-branch --match-head-commit "$SHA"
+```
+
+If a check fails, the PR stays open. A failed check is visible, and I can fix the MDX or the workflow before merging manually.
+
+## Failure paths are explicit
+
+Email delivery fails in ordinary ways, so the service treats each failure as a state.
+
+- **Invalid mail:** the Worker replies with the reason. Nothing is written.
+- **GitHub dispatch rejected:** the Worker falls back to `workflow_dispatch`.
+- **Both dispatch paths fail:** the sender is asked to resend. The Worker does not pretend the mail was accepted.
+- **Duplicate mail:** the deterministic branch already exists. No second PR is created.
+- **Failed CI or build:** auto-merge stops. The PR remains available for a fix.
+- **Reply delivery failure:** the Worker logs it and continues. On the Workers Free plan, the `send_email` binding may reach verified destination addresses, so a reply can fail. The Worker logs that failure and keeps going.
+
+I inspect Worker events in [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). A failed GitHub call is logged with the response status and body prefix. That made the missing `User-Agent` header obvious without adding any extra service.
+
+## Where the system would break under load
+
+This is a private editorial inbox, not a public newsletter. The current volume does not justify a queue, and GitHub already provides durable state through branches, commits, and PR checks.
+
+The scaling limits are still worth naming:
+
+- GitHub API rate limits and dispatch latency under bursts
+- Email Worker execution time when outbound calls are slow
+- GitHub Actions queue time when many snippet PRs are opened together
+- branch and PR noise if a sender submits many messages
+- repository dispatch payload size; the Worker rejects bodies over 50 KB
+
+If the inbox became busy, I would change the shape in this order:
+
+1. **Add a small D1 or Queues buffer.** Store one row per Message-ID with `queued`, `dispatched`, and `failed` states. Retry dispatch from a queue consumer or scheduled job instead of doing it inside the email handler.
+2. **Pass an ID, not the whole body, to GitHub.** Keep the normalized payload in D1 or R2 and send the row ID to the Action. This keeps the dispatch payload small and makes retries idempotent.
+3. **Use a GitHub App installation token.** It scopes access to this repository and removes a personal token from the Worker secret.
+4. **Add a per-sender rate limit and alert.** Reply failures and dispatch failures should show up in Workers logs or a queue metric, rather than in an email alone.
+5. **Batch content work.** `quality-gate` and the preview deploy are the expensive parts. Keep them on pull requests, but batch or debounce if the queue grows.
+
+I would add the buffer before adding more logic to the Worker. The Worker should stay a parser and dispatcher.
+
+## Keep the inbox narrow
+
+The useful part of this system is what it refuses to do.
+
+An email never publishes directly. Unknown senders are rejected. No model rewrites the content. A failed test or build stops the merge. Git remains the single copy of the content.
+
+A message from my inbox reaches a page on [AI Snippets](/ai-snippets) through one pull request, with the checks attached to it. That is enough automation for a personal publishing workflow.
+
+## References
+
+- [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/)
+- [Cloudflare Email Workers](https://developers.cloudflare.com/email-routing/email-workers/)
+- [Cloudflare Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
+- [GitHub: create a repository dispatch event](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
+- [GitHub Actions: workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+- [Cloudflare D1](https://developers.cloudflare.com/d1/)
+- [Cloudflare Queues](https://developers.cloudflare.com/queues/)
+- [How to Reduce Cloudflare Workers CPU Time](/blog/how-to-reduce-cloudflare-workers-cpu-time)
+- [Set cache headers on a Cloudflare Worker response](/ai-snippets/cloudflare-workers-cache-headers)
