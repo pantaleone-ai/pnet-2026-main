@@ -99,6 +99,37 @@ describe("snippet-inbox Worker", () => {
     expect(sent[0]!.subject).toContain("Example email snippet");
     const auth = (calls[0]!.init?.headers as Record<string, string>).Authorization;
     expect(auth).toBe("Bearer test-token");
+    expect((calls[0]!.init?.headers as Record<string, string>)["User-Agent"]).toBe(
+      "pnet-snippet-inbox",
+    );
+  });
+
+  it("falls back to workflow_dispatch when repository_dispatch is rejected", async () => {
+    const { e, sent } = env();
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const fallbackFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, init });
+      if (url.endsWith("/actions/workflows/snippet-email.yml/dispatches")) {
+        return new Response(null, { status: 204 });
+      }
+      return new Response("Request forbidden", { status: 403 });
+    }) as typeof fetch;
+    const result = await handleEmailMessage(message(rawEmail()), e, fallbackFetch);
+    expect(result).toEqual({ status: "dispatched", code: "ok" });
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.url).toBe(
+      "https://api.github.com/repos/pantaleone-ai/pnet-2026-main/actions/workflows/snippet-email.yml/dispatches",
+    );
+    const fallbackBody = JSON.parse(String(calls[1]!.init?.body)) as {
+      ref: string;
+      inputs: Record<string, string>;
+    };
+    expect(fallbackBody.ref).toBe("main");
+    expect(fallbackBody.inputs.subject).toBe("Example email snippet");
+    expect(fallbackBody.inputs.from).toBe("matt@pantaleone.net");
+    expect(fallbackBody.inputs.message_id).toBe("<worker-test-1@example.com>");
+    expect(sent).toHaveLength(1);
   });
 
   it("rejects malformed snippets and replies with actionable guidance", async () => {

@@ -7,6 +7,39 @@ name: snippet-email
 on:
   repository_dispatch:
     types: [snippet-email]
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Sender email"
+        type: string
+        required: true
+      to:
+        description: "Recipient email"
+        type: string
+        required: true
+      subject:
+        description: "Snippet title"
+        type: string
+        required: true
+      text:
+        description: "Plain-text email body"
+        type: string
+        required: false
+        default: ""
+      html:
+        description: "HTML email body"
+        type: string
+        required: false
+        default: ""
+      message_id:
+        description: "Message-ID for dedupe"
+        type: string
+        required: true
+      date:
+        description: "Email date"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -40,4 +73,5 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SNIPPET_EMAIL_ALLOWED_SENDERS: ${{ vars.SNIPPET_EMAIL_ALLOWED_SENDERS }}
           SNIPPET_EMAIL_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          SNIPPET_EMAIL_INPUTS: ${{ toJSON(github.event.inputs) }}
         run: npx tsx scripts/snippet-email/process.ts

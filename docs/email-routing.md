@@ -113,7 +113,10 @@ The n8n/Gmail path is retired for snippets. Do not reactivate
   recipient, reply/auto-mail guards, size limit, heading/code/topics/language,
   unsafe MDX);
 - on validation failure, replies with the specific error and stores nothing;
-- on success, dispatches `snippet-email` to GitHub with the normalized payload;
+- on success, dispatches `snippet-email` to GitHub with the normalized payload
+  and a `User-Agent` header (required by GitHub’s REST API);
+- if `repository_dispatch` fails, falls back to dispatching the same
+  `.github/workflows/snippet-email.yml` via `workflow_dispatch`;
 - replies with an acknowledgement. Reply delivery is best-effort: on the
   Workers Free plan the `send_email` binding may only reach verified
   destination addresses, so reply failures are logged and never block the
@@ -121,13 +124,14 @@ The n8n/Gmail path is retired for snippets. Do not reactivate
 
 The Worker does not hold a queue or retry store. Duplicate messages are
 deduplicated by the deterministic `snippet-email/<hash>-<slug>` branch in the
-GitHub Action. If GitHub dispatch fails, the Worker replies with a temporary
-failure and asks the sender to resend.
+GitHub Action. If both GitHub dispatch paths fail, the Worker replies with a
+temporary failure and asks the sender to resend.
 
 ### GitHub Action
 
 `.github/workflows/snippet-email.yml` triggers on `repository_dispatch:
-[snippet-email]`. It runs `scripts/snippet-email/process.ts`, which:
+[snippet-email]` (or the Worker’s `workflow_dispatch` fallback). It runs
+`scripts/snippet-email/process.ts`, which:
 
 - enforces the allowlist, recipient, auto-submitted/reply guards, size limit
   and duplicate branch guard;
