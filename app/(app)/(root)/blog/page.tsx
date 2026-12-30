@@ -49,6 +49,10 @@ export default async function BlogPage() {
         textStyleClassName="text-2xl font-bold sm:text-3xl"
         as="h1"
       />
+      <p className="mx-auto max-w-2xl px-6 pt-6 text-center text-lg/8 text-foreground/80">
+        Field notes on AI agents, Claude prompting, Cloudflare Workers, n8n
+        automation, and building production AI systems.
+      </p>
       <SeparatorHorizontal short={true} />
       <div className="mx-auto w-full max-w-5xl px-6">
         <CrossDiscoveryTile

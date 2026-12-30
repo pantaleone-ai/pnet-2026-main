@@ -5,9 +5,9 @@ const MAX_INPUT_MIB = MAX_INPUT_BYTES / (1024 * 1024);
 
 export const CMS_MIGRATION_PAGE = {
   seo: {
-    title: "AI CMS Migration Tool: Convert Content to MDX | Pantaleone",
+    title: "AI Website Migration Tool: CMS to MDX | Pantaleone",
     description:
-      "AI CMS Migration Tool for Next.js: convert CMS exports into MDX, preserve content and metadata, inspect conversion issues, and export migration-ready files.",
+      "Browser-based AI website migration tool: convert WordPress, Wix, Webflow, or Shopify exports to MDX with redirects and a migration report. Files stay local.",
   },
   breadcrumb: {
     label: "Breadcrumb",
@@ -21,7 +21,7 @@ export const CMS_MIGRATION_PAGE = {
     eyebrow: "Developer utility",
     title: "Move your content. Keep the important parts.",
     intro:
-      "Convert CMS exports into structured content for Next.js. Bring your posts, pages and metadata with you. See what converts, what needs attention and what doesn't make the trip.",
+      "Convert CMS exports and website content into structured MDX for Next.js. Bring your posts, pages, metadata, and image references with you. See what converts, what needs attention and what doesn't make the trip.",
     primaryCta: {
       label: "Start a migration",
       href: `#${MIGRATION_TOOL_ID}`,
@@ -257,6 +257,7 @@ export const CMS_MIGRATION_PAGE = {
     links: [
       { label: "See engineering services", href: "/services" },
       { label: "Discuss a migration", href: "/contact?book=true" },
+      { label: "Get the MigrateCMS kit", href: "/shop/ai-apps/migratecms-tool" },
     ],
     appsLink: { label: "Browse other Pantaleone apps", href: "/apps" },
   },

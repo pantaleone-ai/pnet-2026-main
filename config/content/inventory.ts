@@ -194,6 +194,15 @@ export const CONTENT_INVENTORY: InventoryEntry[] = [
     note: "Added Oct 2026. Pairs with 4.7 teardown.",
   },
   {
+    slug: "claude-opus-5-6-prompting-guide",
+    pillar: "lab",
+    class: "field-note",
+    intent: "technical",
+    cluster: "prompt-teardowns",
+    action: "keep",
+    note: "Added Dec 2026. Current Opus 5.6 prompting patterns from official docs.",
+  },
+  {
     slug: "content-engine-setup-coding-agents",
     pillar: "ai-engineering",
     class: "core-authority",

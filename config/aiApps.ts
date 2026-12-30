@@ -11,7 +11,7 @@ export const FIRST_PARTY_AI_APPS = [
     label: "AI CMS Migrator",
     href: "/tools/cms-migration",
     description:
-      "AI CMS migration tool for Next.js. Converts WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, and mapped JSON exports into MDX with a validation report and redirect examples; runs locally in the browser.",
+      "AI website migration tool for Next.js. Converts WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, and mapped JSON exports into validated MDX with redirect examples and a migration report; runs locally in the browser.",
   },
   {
     id: "b2b-ai-chatbot",

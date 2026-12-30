@@ -124,8 +124,8 @@ export const CORE_PAGES: CorePage[] = [
   },
   {
     path: "/tools/cms-migration",
-    label: "AI CMS Migrator",
-    why: "Free browser-based AI CMS migration tool that converts WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, and mapped JSON exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
+    label: "AI CMS Migrator (website migration tool)",
+    why: "Free browser-based AI website migration tool that converts WordPress WXR, Wix, Webflow, Squarespace, Shopify blog, mapped CSV, and mapped JSON exports to validated MDX with redirects and a conversion report. Files are not uploaded.",
   },
 ];
 
@@ -205,6 +205,34 @@ export const AUTHORITY_POSTS: AuthorityPost[] = [
   {
     slug: "activate-top-oauth-providers-inapp",
     why: "OAuth provider integration for shipped AI apps.",
+  },
+];
+
+/**
+ * Topical guides with active search demand. Listed separately from the
+ * business authority set so llms.txt can point agents at current reference
+ * content without expanding llms-full.txt with long prompt libraries.
+ */
+export const TOPICAL_GUIDES: AuthorityPost[] = [
+  {
+    slug: "claude-opus-5-6-prompting-guide",
+    why: "Current Opus 5.6 prompting guide: effort, focused research, progress updates, visual work, and refusals.",
+  },
+  {
+    slug: "claude-opus-4.6-system-prompt-analysis-tuning-insights-template",
+    why: "Opus 4.6 system prompt analysis and reusable template.",
+  },
+  {
+    slug: "claude-opus-5-5-system-prompt-analysis-prompting-guide",
+    why: "Opus 5.5 system prompt analysis and eleven prompt patterns.",
+  },
+  {
+    slug: "how-to-reduce-cloudflare-workers-cpu-time",
+    why: "Cloudflare Workers CPU limits, profiling, caching, and OpenNext optimization.",
+  },
+  {
+    slug: "nano-banana-pro-prompt-collection",
+    why: "Nano Banana Pro, Lyria, and Veo 3.1 prompt library.",
   },
 ];
 

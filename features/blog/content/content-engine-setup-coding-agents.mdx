@@ -4,7 +4,7 @@ description: "How I run this blog with coding agents: MDX in Git, deterministic 
 image: "/images/logo.png"
 imageAlt: "Content engine pipeline diagram"
 created: "2026-10-07"
-lastUpdated: "2026-10-08"
+lastUpdated: "2026-12-30"
 date: "2026-10-07"
 author: "Matt Pantaleone"
 authorAvatar: "/images/avatar.jpg"
@@ -165,7 +165,7 @@ Each layer earns its place. `CONTENT_ENGINE.md` is the entry point: one paragrap
 
 If you reproduce this, keep the same separation. One file per concern, each short enough that an agent reads all of it in one pass.
 
-Two honest notes on this implementation. First, pillars here are conceptual, not routing: URLs stay flat at `/blog/[slug]` and frontmatter `pillar` is advisory until hub pages ship. Do not rename URLs to match taxonomy. Second, the related-content scorer (`features/blog/lib/content-graph.ts`, rendered by `RelatedArticles.tsx`) exists as a component, but the post template currently renders chronological prev/next navigation, a `ConsultationCTA`, and featured products. Inline contextual links in the body therefore carry internal linking today; the scoring engine is the next wiring step, not a current one.
+Two honest notes on this implementation. First, pillars here are conceptual, not routing: URLs stay flat at `/blog/[slug]` and frontmatter `pillar` is advisory until hub pages ship. Do not rename URLs to match taxonomy. Second, the related-content scorer (`features/blog/lib/content-graph.ts`, rendered by `RelatedArticles.tsx`) runs in the post template alongside chronological prev/next navigation, a `ConsultationCTA`, and featured products. Inline contextual links in the body and the scored related block now share the internal-linking job.
 
 ## Building the Editorial Control Plane
 
@@ -375,7 +375,7 @@ Letting agents invent proof. Every claim must answer: can we prove this? Missing
 
 Allowing agents to bypass validation. CI must run the same commands the agent runs. If the agent's local pass and the gate disagree, the gate wins and the discrepancy gets investigated.
 
-Hand-picking related content when deterministic linking exists. Use the scorer (`getRelatedPosts`, max four; `getContinueReading` for the next step) instead of whichever posts the agent remembers. This repo's scorer is built; wiring it into the template is the remaining step.
+Hand-picking related content when deterministic linking exists. Use the scorer (`getRelatedPosts`, max four; `getContinueReading` for the next step) instead of whichever posts the agent remembers. This repo's scorer is wired into the post template and caps the block at four related posts plus one next step.
 
 Auto-merging near-duplicates without human review. This inventory carries two merge candidates right now. Merging changes URLs, canonicals, and reader expectations. Humans decide.
 

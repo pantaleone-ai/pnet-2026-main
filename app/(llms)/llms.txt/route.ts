@@ -7,6 +7,7 @@ import {
   AUTHORITY_POSTS,
   CANONICAL_ORIGIN,
   CORE_PAGES,
+  TOPICAL_GUIDES,
 } from "@/lib/seo/ai-discovery";
 
 function abs(path: string): string {
@@ -48,6 +49,13 @@ function buildContent(): string {
     .join("\n");
 
   const authority = AUTHORITY_POSTS.map((a) => {
+    const post = bySlug.get(a.slug);
+    const title = post?.title ?? a.slug;
+    const desc = post?.description ?? a.why;
+    return `- [${title}](${abs(`/blog.mdx/${a.slug}`)}): ${desc} ${a.why}`;
+  }).join("\n");
+
+  const guides = TOPICAL_GUIDES.map((a) => {
     const post = bySlug.get(a.slug);
     const title = post?.title ?? a.slug;
     const desc = post?.description ?? a.why;
@@ -105,6 +113,12 @@ ${products}
 Selected authority articles (not the full archive; full list via sitemap and RSS):
 
 ${authority}
+
+## Topical guides
+
+Current reference guides with active search demand:
+
+${guides}
 
 ## Ecosystem
 
