@@ -4,32 +4,32 @@
   "source": {
     "slug": "how-to-reduce-cloudflare-workers-cpu-time",
     "title": "How to Reduce Cloudflare Workers CPU Time",
-    "description": "A practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings.",
+    "description": "A practical guide to Cloudflare Workers CPU limits, profiling, caching, and Next.js/OpenNext optimizations that cut real CPU time.",
     "canonicalUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time",
-    "sourceVersion": "4874d341ff3c00c3",
+    "sourceVersion": "a9d106aba1453c2c",
     "filePath": "features/blog/content/how-to-reduce-cloudflare-workers-cpu-time.mdx"
   },
-  "cardKey": "b7841fc185f8",
+  "cardKey": "c80961ec7fd6",
   "rendererVersion": "1",
-  "generatedAt": "2026-12-29T00:40:26.245Z",
+  "generatedAt": "2026-12-30T17:42:39.973Z",
   "selection": {
     "quotes": [
       {
         "text": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload parsing typically use 10–20 ms.",
         "sourceMarkdown": "Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload parsing typically use 10–20 ms.",
-        "sourceStart": 2859,
-        "sourceEnd": 3106,
+        "sourceStart": 3070,
+        "sourceEnd": 3317,
         "score": 9
       },
       {
         "text": "Workers attaches Cache-Control: public, max-age=0, must-revalidate to static assets by default, along with an ETag derived from the file hash. The browser may cache the asset, but it must check for changes before reusing it. Every asset request is a revalidation round trip.",
         "sourceMarkdown": "Workers attaches `Cache-Control: public, max-age=0, must-revalidate` to static assets by default, along with an `ETag` derived from the file hash. The browser may cache the asset, but it must check for changes before reusing it. Every asset request is a revalidation round trip.",
-        "sourceStart": 21949,
-        "sourceEnd": 22227,
+        "sourceStart": 22161,
+        "sourceEnd": 22439,
         "score": 9
       }
     ],
-    "statement": "A practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings."
+    "statement": "A practical guide to Cloudflare Workers CPU limits, profiling, caching, and Next.js/OpenNext optimizations that cut real CPU time."
   },
   "platforms": {
     "instagram": {
@@ -39,24 +39,24 @@
         {
           "template": "quote",
           "index": 0,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-0.png",
           "width": 1080,
           "height": 1350
         },
         {
           "template": "quote",
           "index": 1,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-1.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-1.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-1.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-1.png",
           "width": 1080,
           "height": 1350
         },
         {
           "template": "statement",
           "index": 0,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/statement-0.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/statement-0.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/statement-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/statement-0.png",
           "width": 1080,
           "height": 1350
         }
@@ -78,8 +78,8 @@
         {
           "template": "quote",
           "index": 0,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/facebook/quote-0.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/facebook/quote-0.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/facebook/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/facebook/quote-0.png",
           "width": 1200,
           "height": 630
         }
@@ -101,8 +101,8 @@
         {
           "template": "quote",
           "index": 0,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/pinterest/quote-0.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/pinterest/quote-0.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/pinterest/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/pinterest/quote-0.png",
           "width": 1000,
           "height": 1500
         }
@@ -124,8 +124,8 @@
         {
           "template": "quote",
           "index": 0,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/x/quote-0.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/x/quote-0.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/x/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/x/quote-0.png",
           "width": 1200,
           "height": 675
         }
@@ -147,8 +147,8 @@
         {
           "template": "quote",
           "index": 0,
-          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/linkedin/quote-0.png",
-          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/linkedin/quote-0.png",
+          "publicPath": "public/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/linkedin/quote-0.png",
+          "url": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/linkedin/quote-0.png",
           "width": 1200,
           "height": 627
         }
@@ -166,15 +166,15 @@
   },
   "shareReady": {
     "sms": {
-      "text": "How to Reduce Cloudflare Workers CPU Time\nhttps://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time\nhttps://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+      "text": "How to Reduce Cloudflare Workers CPU Time\nhttps://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time\nhttps://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-0.png",
       "canonicalUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time",
-      "imageUrl": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+      "imageUrl": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-0.png",
       "segments": 2
     },
     "imessage": {
-      "text": "How to Reduce Cloudflare Workers CPU Time\n\nA practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings.\n\nhttps://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time\nhttps://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png",
+      "text": "How to Reduce Cloudflare Workers CPU Time\n\nA practical guide to Cloudflare Workers CPU limits, profiling, caching, and Next.js/OpenNext optimizations that cut real CPU time.\n\nhttps://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time\nhttps://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-0.png",
       "canonicalUrl": "https://www.pantaleone.net/blog/how-to-reduce-cloudflare-workers-cpu-time",
-      "imageUrl": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/b7841fc185f8/instagram/quote-0.png"
+      "imageUrl": "https://www.pantaleone.net/social-cards/blog/how-to-reduce-cloudflare-workers-cpu-time/c80961ec7fd6/instagram/quote-0.png"
     }
   },
   "generation": {
