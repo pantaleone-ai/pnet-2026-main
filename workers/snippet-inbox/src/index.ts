@@ -239,7 +239,7 @@ export async function handleEmailMessage(
     [
       `Received your snippet "${result.draft.title}".`,
       "",
-      "A pull request will be opened for review shortly. Merging that PR publishes the snippet and queues its social cards.",
+      "A pull request will be opened. It will auto-merge after the required checks pass, then publish the snippet and queue its social cards.",
       `From: ${inbox}`,
     ].join("\n"),
   );
