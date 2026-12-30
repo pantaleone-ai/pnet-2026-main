@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "sourceType": "snippet",
+  "source": {
+    "slug": "upsert-a-record-in-ai-engineering",
+    "title": "Upsert a record in AI-Engineering",
+    "description": "# Meta Muse Video 2 is a gamechanger!",
+    "canonicalUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering",
+    "sourceVersion": "b16a4b2b81d1a588",
+    "filePath": "features/ai-snippets/content/upsert-a-record-in-ai-engineering.mdx"
+  },
+  "cardKey": "7166fd94863e",
+  "rendererVersion": "1",
+  "generatedAt": "2026-12-30T19:55:40.322Z",
+  "selection": {
+    "quotes": [],
+    "code": {
+      "code": "Generate a 16:9 cinematic video shot on 35mm film, inside the cramped,\nunpressurized cockpit of a 1944 B-17 Flying Fortress flying at 20,000\nfeet over winter France. A medium close-up focuses on a 22-year-old\nAmerican WWII pilot wearing a worn dark brown shearling leather flight\njacket, canvas-and-leather helmet, dark rubber oxygen mask sealed over\nhis nose and mouth, and goggles pushed up on his forehead. Light frost\nclings to his eyebrows and the shearling collar. Both gloved hands\ngrip the weathered black control yoke firmly, making small, steady\ncorrections. Through scratched plexiglass windows, harsh cold winter\nsunlight slashes across his face against a pale blue high-altitude sky\nand drifting cloud deck; analog gauges, riveted olive-drab metal, and\ncoiled oxygen hoses fill the shallow-focus background. The camera\nexecutes a slow, steady push-in toward his eyes with realistic,\nlow-frequency heavy-bomber engine vibration—never chaotic shaking—as\nhe calmly scans the instrument panel and glances briefly out the right\nwindow. Desaturated 1944 archival color grade with muted olive-green\nand charcoal shadows, fine natural film grain, photorealistic\nhistorical cinema. Audio: Steady, muffled drone of four propeller\nengines, rhythmic breathing inside an oxygen mask, and a faint\nmetallic rattle.",
+      "language": "markdown",
+      "sourceStart": 560,
+      "sourceEnd": 1872
+    },
+    "statement": "# Meta Muse Video 2 is a gamechanger!"
+  },
+  "platforms": {
+    "instagram": {
+      "width": 1080,
+      "height": 1350,
+      "images": [
+        {
+          "template": "code",
+          "index": 0,
+          "publicPath": "public/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/code-0.png",
+          "url": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/code-0.png",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "template": "statement",
+          "index": 0,
+          "publicPath": "public/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/statement-0.png",
+          "url": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/statement-0.png",
+          "width": 1080,
+          "height": 1350
+        }
+      ],
+      "copy": {
+        "hook": "Upsert a record in AI-Engineering",
+        "body": "# Meta Muse Video 2 is a gamechanger!",
+        "cta": "Read the snippet",
+        "destinationUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering?utm_source=instagram&utm_medium=organic_social&utm_campaign=PANTALEONE_INSTAGRAM_EDUCATION_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_CODE_INSTAGRAM_V1",
+        "campaignId": "PANTALEONE_INSTAGRAM_EDUCATION_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_CODE_INSTAGRAM_V1",
+        "hashtags": []
+      }
+    },
+    "facebook": {
+      "width": 1200,
+      "height": 630,
+      "images": [
+        {
+          "template": "code",
+          "index": 0,
+          "publicPath": "public/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/facebook/code-0.png",
+          "url": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/facebook/code-0.png",
+          "width": 1200,
+          "height": 630
+        }
+      ],
+      "copy": {
+        "hook": "Upsert a record in AI-Engineering",
+        "body": "# Meta Muse Video 2 is a gamechanger!",
+        "cta": "Read the snippet",
+        "destinationUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering?utm_source=facebook&utm_medium=organic_social&utm_campaign=PANTALEONE_FACEBOOK_EDUCATION_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_CODE_FACEBOOK_V1",
+        "campaignId": "PANTALEONE_FACEBOOK_EDUCATION_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_CODE_FACEBOOK_V1",
+        "hashtags": []
+      }
+    },
+    "pinterest": {
+      "width": 1000,
+      "height": 1500,
+      "images": [
+        {
+          "template": "statement",
+          "index": 0,
+          "publicPath": "public/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/pinterest/statement-0.png",
+          "url": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/pinterest/statement-0.png",
+          "width": 1000,
+          "height": 1500
+        }
+      ],
+      "copy": {
+        "hook": "Upsert a record in AI-Engineering",
+        "body": "# Meta Muse Video 2 is a gamechanger!",
+        "cta": "Read the note",
+        "destinationUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering?utm_source=pinterest&utm_medium=organic_social&utm_campaign=PANTALEONE_PINTEREST_EDUCATION_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_CODE_PINTEREST_V1",
+        "campaignId": "PANTALEONE_PINTEREST_EDUCATION_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_CODE_PINTEREST_V1",
+        "hashtags": []
+      }
+    },
+    "x": {
+      "width": 1200,
+      "height": 675,
+      "images": [
+        {
+          "template": "code",
+          "index": 0,
+          "publicPath": "public/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/x/code-0.png",
+          "url": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/x/code-0.png",
+          "width": 1200,
+          "height": 675
+        }
+      ],
+      "copy": {
+        "hook": "Upsert a record in AI-Engineering",
+        "body": "# Meta Muse Video 2 is a gamechanger!",
+        "cta": "Read the snippet",
+        "destinationUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering?utm_source=x&utm_medium=organic_social&utm_campaign=PANTALEONE_X_EDUCATION_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_CODE_X_V1",
+        "campaignId": "PANTALEONE_X_EDUCATION_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_CODE_X_V1",
+        "hashtags": []
+      }
+    },
+    "linkedin": {
+      "width": 1200,
+      "height": 627,
+      "images": [
+        {
+          "template": "code",
+          "index": 0,
+          "publicPath": "public/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/linkedin/code-0.png",
+          "url": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/linkedin/code-0.png",
+          "width": 1200,
+          "height": 627
+        }
+      ],
+      "copy": {
+        "hook": "Upsert a record in AI-Engineering",
+        "body": "# Meta Muse Video 2 is a gamechanger!",
+        "cta": "Read the snippet",
+        "destinationUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering?utm_source=linkedin&utm_medium=organic_social&utm_campaign=PANTALEONE_LINKEDIN_EDUCATION_BUILDERS_GLOBAL_202612&utm_content=PANTALEONE_CODE_LINKEDIN_V1",
+        "campaignId": "PANTALEONE_LINKEDIN_EDUCATION_BUILDERS_GLOBAL_202612",
+        "creativeId": "PANTALEONE_CODE_LINKEDIN_V1",
+        "hashtags": []
+      }
+    }
+  },
+  "shareReady": {
+    "sms": {
+      "text": "Upsert a record in AI-Engineering\nhttps://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering\nhttps://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/code-0.png",
+      "canonicalUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering",
+      "imageUrl": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/code-0.png",
+      "segments": 2
+    },
+    "imessage": {
+      "text": "Upsert a record in AI-Engineering\n\n# Meta Muse Video 2 is a gamechanger!\n\nhttps://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering\nhttps://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/code-0.png",
+      "canonicalUrl": "https://www.pantaleone.net/ai-snippets/upsert-a-record-in-ai-engineering",
+      "imageUrl": "https://www.pantaleone.net/social-cards/snippet/upsert-a-record-in-ai-engineering/7166fd94863e/instagram/code-0.png"
+    }
+  },
+  "generation": {
+    "status": "generated",
+    "skipped": []
+  }
+}
