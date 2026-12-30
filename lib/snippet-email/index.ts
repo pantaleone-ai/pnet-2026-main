@@ -286,9 +286,59 @@ function parseMetadata(lines: string[]): {
   return { fields, rest: lines.slice(i) };
 }
 
+function clipDescription(value: string, max = 300): string {
+  const clean = value.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const sliced = clean.slice(0, max - 1).trimEnd();
+  const boundary = sliced.lastIndexOf(" ");
+  return `${sliced.slice(0, boundary > max * 0.6 ? boundary : sliced.length).trimEnd()}…`;
+}
+
+function deriveDescription(rest: string[], subject: string): string {
+  let inFence = false;
+  let firstHeading = "";
+  let firstProse = "";
+  const paragraph: string[] = [];
+  for (const raw of rest) {
+    const line = raw.trim();
+    if (/^```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence || !line) {
+      if (paragraph.length > 0 && !inFence) {
+        firstProse = paragraph.join(" ");
+        break;
+      }
+      continue;
+    }
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    if (heading) {
+      if (paragraph.length > 0) {
+        firstProse = paragraph.join(" ");
+        break;
+      }
+      if (!firstHeading) firstHeading = heading[1]!.trim();
+      continue;
+    }
+    if (!firstHeading && paragraph.length === 0) {
+      paragraph.push(line);
+    } else if (firstHeading && !firstProse) {
+      paragraph.push(line);
+    }
+  }
+  if (!firstProse && paragraph.length > 0) firstProse = paragraph.join(" ");
+  const candidate =
+    firstProse && firstProse.length >= 20
+      ? firstProse
+      : firstHeading || firstProse || subject;
+  return clipDescription(candidate);
+}
+
 function extractDescription(
   fields: Record<string, string>,
   rest: string[],
+  subject: string,
 ): { description: string; bodyLines: string[] } {
   if (fields.description) {
     return { description: fields.description, bodyLines: rest };
@@ -307,9 +357,15 @@ function extractDescription(
     i += 1;
   }
   while (i < rest.length && !rest[i]!.trim()) i += 1;
+  if (paragraph.length > 0) {
+    return {
+      description: paragraph.join(" ").replace(/\s+/g, " ").trim(),
+      bodyLines: rest.slice(i),
+    };
+  }
   return {
-    description: paragraph.join(" ").replace(/\s+/g, " ").trim(),
-    bodyLines: rest.slice(i),
+    description: deriveDescription(rest, subject),
+    bodyLines: rest,
   };
 }
 
@@ -419,16 +475,13 @@ export function parseSnippetEmail(
   }
   const lines = cleanedText.split("\n");
   const { fields, rest } = parseMetadata(lines);
-  const { description, bodyLines } = extractDescription(fields, rest);
+  const { description, bodyLines } = extractDescription(fields, rest, subject);
   const cleanDescription = description.replace(/\s+/g, " ").trim();
   if (!cleanDescription) {
     return error(
       "missing_description",
       "Add a `Description: ...` line or begin the body with a short summary paragraph.",
     );
-  }
-  if (cleanDescription.length > 500) {
-    return error("missing_description", "Description must be 500 characters or fewer.");
   }
   let body = bodyLines.join("\n").replace(/[ \t]+\n/g, "\n").trim();
   if (!body) return error("missing_body", "Email body has no snippet content.");
