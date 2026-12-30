@@ -173,8 +173,9 @@ upload path. Only repository MDX is compiled.
 
 Send mail to `snippets@pantaleone.net` from an allowlisted sender
 (`matt@pantaleone.net` or `mattpantaleone@gmail.com` by default). The intake
-creates a pull request; merging it publishes the snippet. No email can deploy
-directly.
+creates a pull request; after the quality-gate and preview deploy checks pass,
+`snippet-email-automerge` merges it and the resulting production deploy
+publishes the snippet. No email can deploy directly without those checks.
 
 Minimal format:
 

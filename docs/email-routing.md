@@ -93,9 +93,10 @@ triggers the normal social-card workflow.
    separated) or rely on the defaults: `matt@pantaleone.net`,
    `mattpantaleone@gmail.com`. Optional: add `RESEND_API_KEY` for GitHub Action
    replies, or rely on the Worker’s `EMAIL` binding for acknowledgements.
-4. `PROJECTS_TOKEN` is preferred for opening the PR when available so the
-   normal `pull_request` checks and preview deployment trigger; the default
-   `GITHUB_TOKEN` remains a fallback.
+4. `PROJECTS_TOKEN` should be present: it is preferred for opening the PR
+   (and triggers the PR checks) and used by the auto-merge workflow so the
+   merge push triggers production deployment and the post-deploy card flow.
+   The default `GITHUB_TOKEN` remains a fallback.
 5. Send a test email from an allowlisted address with a `##` heading and one
    fenced code block. A leading description paragraph is optional. Confirm
    exactly one `snippet-email/*` branch/PR is created.
@@ -141,9 +142,23 @@ temporary failure and asks the sender to resend.
 - writes `features/ai-snippets/content/<slug>.mdx` on
   `snippet-email/<hash>-<slug>`;
 - runs `python3 scripts/editorial-audit.py --strict`;
-- commits, pushes, and opens a PR labeled `source:inbound-email`; it does not
-  merge;
+- commits, pushes, and opens a PR labeled `source:inbound-email` and
+  `snippet-email`;
 - replies through Resend from `snippets@pantaleone.net` when configured.
+
+### Automatic merge
+
+`.github/workflows/snippet-email-automerge.yml` runs after `quality-gate` and
+`cf-deploy` complete. It merges a PR only when:
+
+- it is an open, non-draft PR on a `snippet-email/*` branch from this repo;
+- it carries the `snippet-email` label and still points at the checked commit;
+- `quality-gate/verify` and `cf-deploy/deploy` both passed, with no other
+  failing or pending check.
+
+It merges with `--match-head-commit`, deletes the branch, and the resulting
+production deploy triggers the normal post-deploy social-card workflow. A
+failed check blocks auto-merge; a person can still fix or merge manually.
 
 Local dry-run:
 
