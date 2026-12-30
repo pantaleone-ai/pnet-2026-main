@@ -34,6 +34,8 @@ export default function robots(): MetadataRoute.Robots {
           "/rss.xml",
           "/*.md",
           "/blog.mdx/",
+          "/ai-blueprints.md",
+          "/ai-blueprints.mdx/",
           "/ai-snippets/",
           "/ai-snippets.md",
           "/ai-snippets/feed.xml",

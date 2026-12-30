@@ -101,7 +101,8 @@ ${products}
 ## Resources
 
 - [AI Readiness Guide](${abs("/resources/ai-readiness-guide")}): Checklist for preparing a process and site for AI agents.
-- [AI Blueprints](${abs("/ai-blueprints")}): Documented AI agents and automation workflows with architecture and code.
+- [AI Blueprints](${abs("/ai-blueprints")}): AI workflow kits and agent blueprints for n8n, ComfyUI, and business operations, with architecture, trade-offs, workflow files, and code when available.
+- [AI Blueprints (markdown)](${abs("/ai-blueprints.md")}): Index of workflow kits and blueprints with types, tech stacks, code availability, canonical URLs, and per-blueprint Markdown links.
 - [AI Snippets](${abs("/ai-snippets")}): Short, reusable code examples and engineering patterns for TypeScript, Python, SQL, Cloudflare Workers, Next.js, automation, and AI systems.
 - [AI Snippets (markdown)](${abs("/ai-snippets.md")}): Topic and snippet index with canonical URLs and per-snippet Markdown links.
 - [AI Snippets JSON index](${abs("/ai-snippets/index.json")}): Machine-readable list of published snippets with canonical URLs, dates, languages, frameworks, topics, and source URLs.

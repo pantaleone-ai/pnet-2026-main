@@ -4,6 +4,7 @@ import { FIRST_PARTY_AI_APPS } from "@/config/aiApps";
 import { SITE_INFO } from "@/config/seo/site";
 import { getAiSnippets } from "@/features/ai-snippets/data/aiSnippetSource";
 import { getBlogPosts } from "@/features/blog/data/blogSource";
+import { getBlueprints } from "@/features/blueprints/data/blueprintSource";
 import { getLLMText } from "@/features/blog/lib/get-llm-text";
 import { getProjects } from "@/features/projects/data/projectSource";
 import { getCategories, getProductsByCategory } from "@/features/shop/data/shopSource";
@@ -17,6 +18,7 @@ const allCategories = getCategories();
 const allPosts = getBlogPosts();
 const PROJECTS = getProjects();
 const AI_SNIPPETS = getAiSnippets();
+const BLUEPRINTS = getBlueprints();
 
 const aboutText = `## About
 
@@ -84,6 +86,16 @@ async function getBlogContent() {
   return text.join("\n\n");
 }
 
+const blueprintsText = `## AI Workflow Kits & Blueprints
+
+AI workflow kits and agent blueprints for n8n, ComfyUI, and business operations. Markdown index: ${CANONICAL_ORIGIN}/ai-blueprints.md
+
+${BLUEPRINTS.map(
+  (blueprint) =>
+    `### ${blueprint.title}\n\n${blueprint.description}\n\nURL: ${CANONICAL_ORIGIN}/ai-blueprints/${blueprint.slug}\nMarkdown: ${CANONICAL_ORIGIN}/ai-blueprints.mdx/${blueprint.slug}\nType: ${blueprint.blueprintType}\nCode included: ${blueprint.hasCodePackage ? "yes" : "no"}`,
+).join("\n\n")}
+`;
+
 const aiSnippetsText = `## AI Snippets
 
 Short, reusable code examples and engineering patterns. Markdown index: ${CANONICAL_ORIGIN}/ai-snippets.md. Machine-readable index: ${CANONICAL_ORIGIN}/ai-snippets/index.json
@@ -115,7 +127,7 @@ ${products.map((product) => {
 }).join("\n\n")}
 `;
 
-  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, AI snippet, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug]. For the snippet index use ${CANONICAL_ORIGIN}/ai-snippets.md and ${CANONICAL_ORIGIN}/ai-snippets/index.json, topic Markdown at ${CANONICAL_ORIGIN}/ai-snippets/topics/[topic]/index.md, and per-snippet Markdown at ${CANONICAL_ORIGIN}/ai-snippets.mdx/[slug].</SYSTEM>
+  return `<SYSTEM>This document contains curated company, services, AI apps, project, product, AI workflow kits and blueprints, AI snippet, and selected authority-article content from pantaleone.net, formatted for LLMs. Pricing is canonical at ${CANONICAL_ORIGIN}/services. For the full article archive use the sitemap at ${CANONICAL_ORIGIN}/sitemap.xml and per-article Markdown at ${CANONICAL_ORIGIN}/blog.mdx/[slug]. For the blueprint index use ${CANONICAL_ORIGIN}/ai-blueprints.md and per-blueprint Markdown at ${CANONICAL_ORIGIN}/ai-blueprints.mdx/[slug]. For the snippet index use ${CANONICAL_ORIGIN}/ai-snippets.md and ${CANONICAL_ORIGIN}/ai-snippets/index.json, topic Markdown at ${CANONICAL_ORIGIN}/ai-snippets/topics/[topic]/index.md, and per-snippet Markdown at ${CANONICAL_ORIGIN}/ai-snippets.mdx/[slug].</SYSTEM>
 
 # pantaleone.net
 
@@ -125,6 +137,7 @@ ${aboutText}
 ${servicesText}
 ${aiAppsText}
 ${projectsText}
+${blueprintsText}
 ${shopText}
 ${aiSnippetsText}
 

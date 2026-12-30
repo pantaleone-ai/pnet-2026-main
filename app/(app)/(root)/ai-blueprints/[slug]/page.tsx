@@ -61,6 +61,12 @@ interface BlueprintPageProps {
 
 function getPageJsonLd(blueprint: BlueprintType): WithContext<TechArticle> {
   const canonicalUrl = `${SITE_INFO.url}/ai-blueprints/${blueprint.slug}`;
+  const keywords =
+    blueprint.seo?.join(", ") ||
+    [...(blueprint.techStacks ?? []), ...(blueprint.integrations ?? [])].join(
+      ", ",
+    ) ||
+    "ai workflow kit, automation workflow, ai agent";
   return {
     "@context": "https://schema.org",
     "@type": "TechArticle",
@@ -73,13 +79,15 @@ function getPageJsonLd(blueprint: BlueprintType): WithContext<TechArticle> {
     isPartOf: {
       "@type": "CollectionPage",
       "@id": `${SITE_INFO.url}/ai-blueprints#collection`,
-      name: "AI Blueprints",
+      name: "AI Workflow Kits & Blueprints",
       url: `${SITE_INFO.url}/ai-blueprints`,
     },
     datePublished: new Date(blueprint.created).toISOString(),
     dateModified: new Date(
       blueprint.lastUpdated || blueprint.created,
     ).toISOString(),
+    articleSection: blueprint.category,
+    keywords,
     author: {
       "@type": "Person",
       "@id": `${SITE_INFO.url}/#person`,
@@ -111,7 +119,7 @@ function getBreadcrumbJsonLd(blueprint: BlueprintType) {
       {
         "@type": "ListItem",
         position: 2,
-        name: "AI Blueprints",
+        name: "AI Workflow Kits & Blueprints",
         item: `${SITE_INFO.url}/ai-blueprints`,
       },
       {
@@ -141,14 +149,18 @@ export async function generateMetadata({
   const imageUrl = data.image?.startsWith("http")
     ? data.image
     : getBaseUrl(data.image || BLUEPRINT_PLACEHOLDER_IMAGE);
+  const publishedTime = new Date(data.created).toISOString();
+  const modifiedTime = new Date(data.lastUpdated || data.created).toISOString();
+  const author = data.author || USER.displayName;
+  const keywords =
+    data.seo?.join(", ") ||
+    [...(data.techStacks ?? []), ...(data.integrations ?? [])].join(", ") ||
+    "ai workflow kit, automation workflow, ai agent";
 
   return {
     title: `${data.title} | ${TYPE_LABELS[data.blueprintType]}`,
     description,
-    keywords:
-      data.seo?.join(", ") ||
-      [...(data.techStacks ?? []), ...(data.integrations ?? [])].join(", ") ||
-      "ai blueprint, automation workflow, ai agent",
+    keywords,
     alternates: {
       canonical: getBaseUrl(`ai-blueprints/${slug}`),
       types: {
@@ -173,6 +185,11 @@ export async function generateMetadata({
       ],
       type: "article",
       url: getBaseUrl(`ai-blueprints/${slug}`),
+      publishedTime,
+      modifiedTime,
+      authors: [author],
+      section: data.category,
+      tags: data.tags,
     },
     twitter: {
       card: "summary_large_image",
@@ -328,7 +345,9 @@ export default async function BlueprintPage({ params }: BlueprintPageProps) {
       </main>
       <SeparatorHorizontal short={true} />
       <LastModified
-        lastModified={blueprint.lastUpdated ?? blueprint.created ?? "2026-10-24"}
+        lastModified={
+          blueprint.lastUpdated ?? blueprint.created ?? "2026-10-24"
+        }
       />
       <SeparatorHorizontal short={true} />
       <Suspense>

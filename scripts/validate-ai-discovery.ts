@@ -48,6 +48,13 @@ checks.push({
   critical: true,
 });
 checks.push({
+  name: "llms.txt links the AI Blueprints Markdown index",
+  pass:
+    has(llms, /ai-blueprints\.md/) &&
+    has(read("app/(llms)/ai-blueprints.md/route.ts"), /force-static/),
+  critical: true,
+});
+checks.push({
   name: "llms.txt uses canonical absolute URLs",
   pass:
     has(llms, /CANONICAL_ORIGIN/) &&
@@ -80,6 +87,7 @@ for (const r of [
   "app/(llms)/index.md/route.ts",
   "app/(llms)/projects.md/route.ts",
   "app/(llms)/shop.md/route.ts",
+  "app/(llms)/ai-blueprints.md/route.ts",
 ]) {
   checks.push({
     name: `Markdown representation exists and is force-static: ${r}`,

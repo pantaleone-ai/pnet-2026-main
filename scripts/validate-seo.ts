@@ -121,6 +121,7 @@ const H1_PAGES = [
   "app/(app)/(root)/about/page.tsx",
   "app/(app)/(root)/b2b/page.tsx",
   "app/(app)/(root)/blog/page.tsx",
+  "app/(app)/(root)/ai-blueprints/page.tsx",
   "app/(app)/(root)/ai-snippets/page.tsx",
   "app/(app)/(root)/ai-snippets/topics/[topic]/page.tsx",
   "app/(app)/(root)/changelog/page.tsx",
@@ -291,6 +292,20 @@ if (
 const productListJsonLd = read("lib/schema/json-ld.tsx");
 if (!productListJsonLd.includes("getProductCategorySlug(product.category)")) {
   err("ProductListJsonLd must use getProductCategorySlug for product URLs");
+}
+const blueprintsPage = read("app/(app)/(root)/ai-blueprints/page.tsx");
+if (!blueprintsPage.includes("CollectionPage")) {
+  err("AI Blueprints page must emit CollectionPage structured data");
+}
+if (!blueprintsPage.includes("/ai-blueprints.md")) {
+  err("AI Blueprints page must advertise the /ai-blueprints.md alternate");
+}
+if (
+  !HEAD.some(
+    (h) => h.slug === "/ai-blueprints" && /Workflow Kits/i.test(h.title),
+  )
+) {
+  err("AI Blueprints metadata must target workflow kits");
 }
 
 // --- AI DISCOVERY -----------------------------------------------------------------
