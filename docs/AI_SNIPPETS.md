@@ -179,8 +179,10 @@ directly.
 Minimal format:
 
 - Subject: snippet title.
-- Body: a short description paragraph, then a specific `##` heading and MDX
-  with at least one fenced code block.
+- Body: MDX with a `##` heading and at least one fenced code block. A short
+  description paragraph before the heading is optional; when omitted, the
+  parser derives the frontmatter description from the first prose paragraph or
+  heading.
 
 ````text
 Subject: Upsert a record in Cloudflare D1

@@ -96,9 +96,9 @@ triggers the normal social-card workflow.
 4. `PROJECTS_TOKEN` is preferred for opening the PR when available so the
    normal `pull_request` checks and preview deployment trigger; the default
    `GITHUB_TOKEN` remains a fallback.
-5. Send a test email from an allowlisted address with a short description, a
-   `##` heading, and one fenced code block. Confirm exactly one
-   `snippet-email/*` branch/PR is created.
+5. Send a test email from an allowlisted address with a `##` heading and one
+   fenced code block. A leading description paragraph is optional. Confirm
+   exactly one `snippet-email/*` branch/PR is created.
 
 The n8n/Gmail path is retired for snippets. Do not reactivate
 `Pantaleone snippet email` in n8n.

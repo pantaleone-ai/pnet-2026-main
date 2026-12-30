@@ -93,6 +93,39 @@ describe("snippet email parser", () => {
     expect(result.draft.body).not.toContain("quoted history");
   });
 
+  it("accepts heading-first emails with no explicit description and derives one", () => {
+    const result = parse({
+      subject: "Upsert a record in AI-Engineering",
+      text: [
+        "## Meta Muse Video 2 generates up to 30 seconds of 720p video with native dialogue and sound. For realism, write five blocks in order: a genre line, a look-and-texture paragraph, sound and dialogue rules, five timestamped beats, and an ending line.",
+        "",
+        "## Muse Video 2 is an incredible model",
+        "",
+        "### Prompt to generate a cinematic video clip",
+        "",
+        "```md",
+        "Generate a 16:9 cinematic video shot on 35mm film.",
+        "```",
+        "",
+        "### Avoid / negative prompt:",
+        "",
+        "```md",
+        "No modern aircraft, no digital screens, no text, watermarks, or subtitles.",
+        "```",
+      ].join("\n"),
+    });
+    expect(result.ok, result.ok ? "" : result.message).toBe(true);
+    if (!result.ok) return;
+    expect(result.draft.language).toBe("markdown");
+    expect(result.draft.topics).toContain("ai-engineering");
+    expect(result.draft.description.length).toBeGreaterThan(20);
+    expect(result.draft.description.length).toBeLessThanOrEqual(320);
+    expect(result.draft.description).toContain("Meta Muse Video 2");
+    expect(result.draft.body.startsWith("## Meta Muse Video 2")).toBe(true);
+    expect(result.draft.body).toContain("## Muse Video 2 is an incredible model");
+    expect(result.draft.body).toContain("Generate a 16:9 cinematic video");
+  });
+
   it("strips quoted history outside fenced code", () => {
     const result = parse({
       text: `${base.text}\n\nOn Mon, Dec 29, 2026 at 9:00 AM Someone <a@b.com> wrote:\n> old quoted message\n> second line`,
