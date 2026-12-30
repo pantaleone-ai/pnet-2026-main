@@ -1,9 +1,9 @@
 name: snippet-email
 
-# Email-to-snippet intake. The Gmail/n8n hop dispatches an already-received
-# email payload with event_type=snippet-email. This workflow validates it,
-# writes the MDX on a branch and opens a PR for human review. It never
-# auto-merges and never publishes directly.
+# Email-to-snippet intake. The snippet-inbox Worker dispatches an already-
+# received email payload with event_type=snippet-email. This workflow validates
+# it, writes the MDX on a branch and opens a PR. snippet-email-automerge merges
+# that PR after quality-gate and cf-deploy checks pass.
 on:
   repository_dispatch:
     types: [snippet-email]
@@ -44,6 +44,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: snippet-email
@@ -65,6 +66,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Ensure labels
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npx tsx scripts/content-issues/labels.ts
 
       - name: Validate email and open a snippet PR
         env:

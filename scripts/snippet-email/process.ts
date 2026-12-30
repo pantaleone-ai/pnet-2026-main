@@ -182,6 +182,8 @@ function createPullRequest(opts: {
     opts.bodyFile,
     "--label",
     "source:inbound-email",
+    "--label",
+    "snippet-email",
   ];
   const pat = process.env.PROJECTS_TOKEN;
   if (pat) {
@@ -230,12 +232,13 @@ function buildPrBody(opts: {
     ``,
     `- Parser: exact source preservation, title/H2/fence checks, topic and related-slug validation.`,
     `- \`python3 scripts/editorial-audit.py --strict\` passed.`,
-    `- PR quality-gate, preview deploy and build checks apply normally before merge.`,
+    `- PR quality-gate and preview deploy/build checks must pass.`,
+    `- After both checks pass, the \`snippet-email-automerge\` workflow merges this PR automatically.`,
     `${validation ? `\n<details><summary>Editorial output</summary>\n\n\`\`\`text\n${validation}\n\`\`\`\n</details>` : ""}`,
     ``,
     `## Review`,
     ``,
-    `This PR was generated from an inbound email. It is not auto-merged. Review the rendered preview and merge only when the snippet and frontmatter are correct. Merging publishes it and queues the normal social-card workflow.`,
+    `This PR was generated from an inbound email and is eligible for automatic merge after all required checks pass. Merging publishes the snippet and queues the normal social-card workflow.`,
   ].join("\n");
 }
 
@@ -352,9 +355,9 @@ async function main(): Promise<void> {
         `Your snippet email was accepted.`,
         ``,
         `PR: ${prUrl}`,
-        `Preview: wait for the cf-deploy preview upload on the PR, then review the snippet page.`,
+        `Required checks: quality-gate verify and cf-deploy preview.`,
         ``,
-        `Merging the PR publishes the snippet and triggers the social-card workflow.`,
+        `The PR will auto-merge after both checks pass, then publish the snippet and trigger the social-card workflow.`,
       ].join("\n"),
       false,
     );

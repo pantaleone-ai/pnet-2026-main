@@ -1,0 +1,82 @@
+name: snippet-email-automerge
+
+# Merge only PRs created by the snippet inbox Worker, and only after both the
+# quality-gate verify job and the cf-deploy preview build have passed on the
+# exact PR head commit. Uses PROJECTS_TOKEN when present so the merge push
+# triggers cf-deploy and the post-deploy social-cards workflow. Falls back to
+# GITHUB_TOKEN plus an explicit cf-deploy dispatch when PROJECTS_TOKEN is unset.
+on:
+  workflow_run:
+    workflows: [quality-gate, cf-deploy]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: snippet-email-automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge verified snippet-email PR
+        shell: bash
+        env:
+          PAT_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PAT_TOKEN:-}" ]; then
+            export GH_TOKEN="$PAT_TOKEN"
+            USED_DEFAULT=0
+          else
+            export GH_TOKEN="$DEFAULT_TOKEN"
+            USED_DEFAULT=1
+          fi
+
+          PR=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[] | select(.state == "open") | .number' | head -n 1 || true)
+          if [ -z "$PR" ]; then
+            echo "No open PR for $SHA"
+            exit 0
+          fi
+
+          PR_JSON=$(gh pr view "$PR" --repo "$REPO" --json state,isDraft,headRefName,headRefOid,isCrossRepository,labels,url)
+          if ! jq -e --arg sha "$SHA" '
+            .state == "OPEN" and
+            (.isDraft | not) and
+            .isCrossRepository == false and
+            (.headRefName | startswith("snippet-email/")) and
+            .headRefOid == $sha and
+            ([.labels[].name] | index("snippet-email")) != null
+          ' <<<"$PR_JSON" >/dev/null; then
+            echo "Skipping PR $PR: not an eligible snippet-email PR at $SHA"
+            jq '{state,isDraft,headRefName,headRefOid,isCrossRepository,labels:[.labels[].name],url}' <<<"$PR_JSON"
+            exit 0
+          fi
+
+          CHECKS=$(mktemp)
+          gh pr checks "$PR" --repo "$REPO" --json name,workflow,bucket >"$CHECKS" || true
+          if ! jq -e '
+            ([.[] | select(.workflow == "quality-gate" and .name == "verify" and .bucket == "pass")] | length > 0) and
+            ([.[] | select(.workflow == "cf-deploy" and .name == "deploy" and .bucket == "pass")] | length > 0) and
+            ([.[] | select(.bucket == "fail" or .bucket == "pending")] | length == 0)
+          ' "$CHECKS" >/dev/null; then
+            echo "Checks are not all green yet for PR $PR"
+            cat "$CHECKS"
+            exit 0
+          fi
+
+          gh pr merge "$PR" --repo "$REPO" --merge --delete-branch --match-head-commit "$SHA"
+          echo "Merged snippet PR #$PR at $SHA"
+
+          if [ "$USED_DEFAULT" = "1" ]; then
+            # A GITHUB_TOKEN merge push does not trigger push workflows.
+            gh workflow run cf-deploy.yml --repo "$REPO" --ref main -f promote=true
+          fi
