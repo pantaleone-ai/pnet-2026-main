@@ -109,8 +109,8 @@ export const CORE_PAGES: CorePage[] = [
   },
   {
     path: "/ai-blueprints",
-    label: "AI Blueprints",
-    why: "Documented AI agents and automation workflows with architecture, implementation, and code when available.",
+    label: "AI Workflow Kits & Blueprints",
+    why: "AI workflow kits and agent blueprints for n8n, ComfyUI, and business operations, with architecture, trade-offs, workflow files, and code when available.",
   },
   {
     path: "/ai-snippets",
@@ -243,6 +243,7 @@ export const MARKDOWN_ROUTES = [
   "/contact.md",
   "/projects.md",
   "/shop.md",
+  "/ai-blueprints.md",
   "/ai-snippets.md",
   "/agents.md",
   "/custom-business-chatbot.md",

@@ -80,9 +80,9 @@ const HEAD: HeadType[] = [
   },
   {
     page: "AI Blueprints",
-    title: truncateTitle("AI Blueprints: Agents & Workflows | Pantaleone"),
+    title: truncateTitle("AI Workflow Kits & Blueprints | Pantaleone"),
     description: truncateDescription(
-      "AI workflow blueprints and agent systems, documented from architecture to implementation, with code when available.",
+      "AI workflow kits and agent blueprints for n8n, ComfyUI, and business operations: architecture, trade-offs, workflow files, and code when available.",
     ),
     slug: "/ai-blueprints",
   },

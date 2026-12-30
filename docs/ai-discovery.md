@@ -9,7 +9,7 @@ Canonical content remains the HTML pages; machine surfaces are derived, never fo
 |---|---|---|
 | Curated index | `/llms.txt` | `app/(llms)/llms.txt/route.ts` + `AUTHORITY_POSTS` + `TOPICAL_GUIDES` |
 | Consolidated file | `/llms-full.txt` | `app/(llms)/llms-full.txt/route.ts` (authority subset only) |
-| Markdown | `/index.md`, `/services.md`, `/b2b.md`, `/contact.md`, `/projects.md`, `/shop.md`, `/blog.mdx/[slug]` | per-route static generators |
+| Markdown | `/index.md`, `/services.md`, `/b2b.md`, `/contact.md`, `/projects.md`, `/shop.md`, `/ai-blueprints.md`, `/blog.mdx/[slug]` | per-route static generators |
 | Discovery links | `rel=alternate type=text/markdown`, `rel=describedby /llms.txt` | `app/layout.tsx`, services/b2b/contact/projects/blog pages |
 | Sitemap | `/sitemap.xml`, `/products/sitemap.xml` | `app/sitemap.ts` (blog uses real dates; static hubs share deploy date) |
 | RSS | `/rss.xml` | `app/rss.xml/route.ts` (author, categories, date + published) |
