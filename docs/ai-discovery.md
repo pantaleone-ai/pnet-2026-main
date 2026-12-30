@@ -7,7 +7,7 @@ Canonical content remains the HTML pages; machine surfaces are derived, never fo
 
 | Artifact | Route | Source |
 |---|---|---|
-| Curated index | `/llms.txt` | `app/(llms)/llms.txt/route.ts` + `AUTHORITY_POSTS` |
+| Curated index | `/llms.txt` | `app/(llms)/llms.txt/route.ts` + `AUTHORITY_POSTS` + `TOPICAL_GUIDES` |
 | Consolidated file | `/llms-full.txt` | `app/(llms)/llms-full.txt/route.ts` (authority subset only) |
 | Markdown | `/index.md`, `/services.md`, `/b2b.md`, `/contact.md`, `/projects.md`, `/shop.md`, `/blog.mdx/[slug]` | per-route static generators |
 | Discovery links | `rel=alternate type=text/markdown`, `rel=describedby /llms.txt` | `app/layout.tsx`, services/b2b/contact/projects/blog pages |
@@ -74,8 +74,9 @@ Expected: each answer derivable from ≤3 authoritative pages (no deep crawl nee
 
 ## Intentionally excluded from llms.txt
 
-- Full 30-post blog dump (low signal, bloats file); only 10 authority posts linked.
-  Remainder discoverable via sitemap + RSS + `/blog.mdx/[slug]`.
+- Full blog dump (low signal, bloats file); only `AUTHORITY_POSTS` plus the
+  small `TOPICAL_GUIDES` set (current model/prompting and platform guides) are
+  linked. Remainder discoverable via sitemap + RSS + `/blog.mdx/[slug]`.
 - Duplicate/off-pillar/outdated posts: `modern-saas-boilerplate…` (merge candidate),
   `claude-sonnet4-5-improve-quality` (near-duplicate), `creative-coding` (off-pillar),
   `llms-txt-for-ai-agent-discovery-and-optimization` (claims flagged outdated in inventory).

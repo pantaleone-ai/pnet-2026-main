@@ -13,12 +13,20 @@ import { CHATBOT_BANNER_SLUGS } from "@/config/campaign-banners";
 import RelatedLinks from "@/features/ai-snippets/components/RelatedLinks";
 import { getAiSnippets } from "@/features/ai-snippets/data/aiSnippetSource";
 import { resolveBlogRelatedSnippets } from "@/features/ai-snippets/lib/content-graph";
+import {
+  getContinueReading,
+  getRelatedPosts,
+} from "@/features/blog/lib/content-graph";
+import RelatedArticles, {
+  hubLabelFor,
+} from "@/features/blog/components/RelatedArticles";
 import { blogSource, getBlogPosts } from "@/features/blog/data/blogSource";
 import FeaturedProductsSectionAsync from "@/features/shop/components/FeaturedProductsSectionAsync";
 import { ConsultationCTA } from "@/components/mdx/ConsultationCTA";
 import type { BlogPostFrontmatter } from "@/features/blog/types/BlogPostFrontmatter";
 import type { BlogPostType } from "@/features/blog/types/BlogPostType";
 import { getBaseUrl } from "@/lib/helpers";
+import { getBlogKeywords } from "@/lib/seo/blog-metadata";
 import { getMDXComponents } from "@/mdx-components";
 import type { MDXComponents } from "mdx/types";
 import type { Metadata } from "next";
@@ -67,6 +75,8 @@ function getPageJsonLd(post: BlogPostType): WithContext<BlogPosting> {
     },
     datePublished: new Date(post.created).toISOString(),
     dateModified: new Date(post.lastUpdated || post.created).toISOString(),
+    articleSection: post.category,
+    keywords: getBlogKeywords(post),
     author: {
       "@type": "Person",
       "@id": `${SITE_INFO.url}/#person`,
@@ -129,10 +139,14 @@ export async function generateMetadata({
     ? data.image
     : getBaseUrl(data.image || BLOG_PLACEHOLDER_IMAGE);
 
+  const publishedTime = new Date(data.created).toISOString();
+  const modifiedTime = new Date(data.lastUpdated || data.created).toISOString();
+  const author = data.author || USER.displayName;
+
   return {
     title: data.title || "Blog Post",
     description,
-    keywords: data.seo?.join(", ") || "blog, mdx, next.js",
+    keywords: getBlogKeywords(data),
     alternates: {
       canonical: getBaseUrl(`blog/${slug}`),
       types: {
@@ -157,6 +171,11 @@ export async function generateMetadata({
       ],
       type: "article",
       url: getBaseUrl(`blog/${slug}`),
+      publishedTime,
+      modifiedTime,
+      authors: [author],
+      section: data.category,
+      tags: data.tags,
     },
     twitter: {
       card: "summary_large_image",
@@ -194,6 +213,12 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
 
   const MDXContent = post.body as React.FC<{ components: MDXComponents }>;
   const relatedSnippets = resolveBlogRelatedSnippets(post, getAiSnippets());
+  const relatedPosts = getRelatedPosts(post, posts, 4);
+  const continueReading = getContinueReading(
+    post,
+    posts,
+    relatedPosts.map((related) => related.slug),
+  );
 
   // Remove the body function from the post object to avoid serialization errors
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -276,6 +301,11 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
               </DocsBody>
             </DocsPage>
           </DocsLayout>
+          <RelatedArticles
+            related={relatedPosts}
+            continueReading={continueReading}
+            hubLabel={hubLabelFor(slug)}
+          />
           <RelatedLinks
             title="Related AI Snippets"
             source={`blog:${post.slug}`}

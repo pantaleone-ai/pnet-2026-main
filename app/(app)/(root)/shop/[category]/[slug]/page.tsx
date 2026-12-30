@@ -66,6 +66,7 @@ export async function generateMetadata({
     keywords: [
       product.title,
       product.category,
+      ...(product.targetKeywords || []),
       ...(product.techStacks || []),
       "AI products",
       "Next.js",

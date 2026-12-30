@@ -66,7 +66,7 @@ const HEAD: HeadType[] = [
     page: "Blog",
     title: truncateTitle("AI Engineering & Automation Blog | Pantaleone"),
     description: truncateDescription(
-      "Practical notes on AI engineering, LLM implementation, agentic workflows, and building reliable production systems.",
+      "Practical notes on AI agents, Claude prompting, Cloudflare Workers, n8n automation, and building production systems.",
     ),
     slug: "/blog",
   },
@@ -82,7 +82,7 @@ const HEAD: HeadType[] = [
     page: "AI Blueprints",
     title: truncateTitle("AI Blueprints: Agents & Workflows | Pantaleone"),
     description: truncateDescription(
-      "Real AI agents and automation workflows, documented from architecture to implementation, with code when available.",
+      "AI workflow blueprints and agent systems, documented from architecture to implementation, with code when available.",
     ),
     slug: "/ai-blueprints",
   },
@@ -96,9 +96,9 @@ const HEAD: HeadType[] = [
   },
   {
     page: "CmsMigration",
-    title: truncateTitle("AI CMS Migration Tool: Convert Content to MDX | Pantaleone"),
+    title: truncateTitle("AI Website Migration Tool: CMS to MDX | Pantaleone"),
     description: truncateDescription(
-      "AI CMS Migration Tool for Next.js: convert CMS exports into MDX, preserve content and metadata, inspect conversion issues, and export migration-ready files.",
+      "Browser-based AI website migration tool: convert WordPress, Wix, Webflow, or Shopify exports to MDX with redirects and a migration report. Files stay local.",
     ),
     slug: "/tools/cms-migration",
   },

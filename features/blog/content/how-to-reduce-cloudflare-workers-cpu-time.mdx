@@ -1,10 +1,10 @@
 ---
 title: "How to Reduce Cloudflare Workers CPU Time"
-description: "A practical guide to profiling Cloudflare Workers, optimizing Next.js and OpenNext, improving caching, and measuring real CPU savings."
+description: "A practical guide to Cloudflare Workers CPU limits, profiling, caching, and Next.js/OpenNext optimizations that cut real CPU time."
 image: "/images/how-to-reduce-cloudflare-workers-cpu-time.webp"
 imageAlt: "Cloudflare Workers CPU time profiling and optimization diagram"
 created: "2026-12-09"
-lastUpdated: "2026-12-24"
+lastUpdated: "2026-12-30"
 date: "2026-12-09"
 author: "Matt Pantaleone"
 authorAvatar: "/images/avatar.jpg"
@@ -25,6 +25,11 @@ socialCards: true
 seo:
   - Cloudflare Workers CPU optimization
   - reduce Cloudflare Workers CPU time
+  - Cloudflare Workers CPU limit
+  - Cloudflare Workers free plan limits
+  - Cloudflare Workers performance
+  - Cloudflare Workers benchmark
+  - Cloudflare optimization
   - Next.js Cloudflare performance
   - OpenNext optimization
   - Cloudflare Workers caching
@@ -83,6 +88,9 @@ CPU per request only means something against a limit and a baseline.
 |---|---|---|
 | CPU time per HTTP request | 10 ms | 5 min (default: 30 s) |
 | CPU time per Cron Trigger | 10 ms | 5 min (default: 30 s) for intervals under 1 hour; 15 min for intervals of 1 hour or more |
+| Requests per day | 100,000 (resets at midnight UTC) | No hard request cap |
+
+The daily request limit is separate from CPU. Exceeding it returns Cloudflare error 1027; it does not mean the code ran out of CPU.
 
 Cloudflare also publishes a baseline for what normal looks like. The average Worker uses approximately 2.2 ms of CPU per request. Heavier workloads that handle authentication, server-side rendering, or large payload parsing typically use 10–20 ms.
 
@@ -320,7 +328,7 @@ For the synthetic.pics Worker, the supplied historical measurements showed:
 | December 3 | 131.9 ms |
 | December 7 | 194.1 ms |
 
-That is roughly a 47% increase ((194.1 − 131.9) / 131.9), computed from the two supplied measurements. The first step is understanding what changed.
+The two measurements reported in the table above show roughly a 47% increase ((194.1 − 131.9) / 131.9). The first step is understanding what changed.
 
 Compare:
 

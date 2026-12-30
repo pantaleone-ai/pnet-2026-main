@@ -276,6 +276,18 @@ if (/"og:type": "product"/.test(productPage)) {
 if (productPage.includes("`${product.title} - ${pageConfig.title}`")) {
   err("product page title duplicates the brand suffix — use title.absolute");
 }
+if (!productPage.includes("targetKeywords")) {
+  err("product page metadata must include product targetKeywords");
+}
+if (
+  !HEAD.some(
+    (h) =>
+      h.slug === "/tools/cms-migration" &&
+      /Website Migration Tool/i.test(h.title),
+  )
+) {
+  err("CMS migration tool title must target website migration");
+}
 const productListJsonLd = read("lib/schema/json-ld.tsx");
 if (!productListJsonLd.includes("getProductCategorySlug(product.category)")) {
   err("ProductListJsonLd must use getProductCategorySlug for product URLs");

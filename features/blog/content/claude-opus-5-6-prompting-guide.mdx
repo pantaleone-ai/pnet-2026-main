@@ -1,0 +1,189 @@
+---
+title: "Claude Opus 5.6 Prompting Guide"
+description: "What changed in Opus 5.6: effort calibration, focused research, progress updates, refusals, and paste-ready prompts."
+image: "https://img.pantaleone.net/claude-optimize.webp"
+imageAlt: "Claude Opus 5.6 prompting guide"
+created: "2026-12-30"
+date: "2026-12-30"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Engineering"
+tags:
+  - Claude Opus 5.6
+  - Claude 5.6
+  - Claude system prompt
+  - Prompt engineering
+  - Anthropic
+  - AI agents
+  - Claude Code
+  - Effort parameter
+  - Prompt caching
+seo:
+  - claude opus 5.6 prompting guide
+  - prompting claude opus 5.6
+  - prompting opus 5.6
+  - claude opus 5.6 prompts
+  - opus 5.6 prompt
+  - how to prompt opus 5.6
+  - claude opus 5.6 prompting best practices
+  - claude opus 5.6 prompt engineering
+  - claude opus 5.6 system prompt
+  - claude 5.6 prompting guide
+  - opus 5.6 medium effort
+  - opus 5.6 migration guide
+  - claude opus 5.6 game prompt
+pillar: "lab"
+cluster: "prompt-teardowns"
+intent: "technical"
+status: "published"
+---
+
+## What changes when you prompt Opus 5.6
+
+Claude Opus 5.6 shipped on December 21, 2026. It keeps the thinking, effort, and tool settings from Opus 5.5 and changes the default working style: longer agentic runs, more research when search or document tools are available, tighter prose, and more self-checking.
+
+Anthropic's [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) guide covers direct API calls. Claude Code builds its own requests, so these patterns are for applications that call the API. Start with your [Opus 5.5 prompts](/blog/claude-opus-5-5-system-prompt-analysis-prompting-guide) and change them only where you see the behavior the guide describes.
+
+## Model facts
+
+| Fact | Value |
+|---|---|
+| Model string | `claude-opus-5-6` |
+| Released | December 21, 2026 |
+| Context window | 1M tokens |
+| Max output | 128K tokens |
+| Pricing | $4 per million input tokens, $20 per million output tokens |
+| Effort default | `medium` |
+| Thinking | Adaptive thinking is always on |
+| Knowledge cutoff | End of October 2026 |
+| Data retention | 30 days required unless your organization qualifies for zero data retention |
+
+The published [Opus 5.6 system prompt](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-5-6) says the model is built for complex work, sets the reliability cutoff at October 2026, and tells Claude to aim for about 70% of a requested word or character limit because its replies run longer than it estimates.
+
+## Calibrate effort
+
+Effort is the main control for how much Opus 5.6 thinks. Start at `medium`, the default. A level does not produce the same amount of thinking as it does on Opus 5.5, so test several levels on your own tasks, including `low`.
+
+```json
+{
+  "output_config": {
+    "effort": "medium"
+  },
+  "max_tokens": 128000,
+  "stream": true
+}
+```
+
+For agentic coding, set `max_tokens` to 128,000 and stream the response. Thinking counts toward that limit even when the thinking content is not returned, so a lower limit can cut off a long turn.
+
+Change a system prompt only in new conversations. Editing it mid-conversation can fail the prefix check and return a 400 error. If the conversation has already started, add the instruction in a new user message instead.
+
+## Keep research focused
+
+With search or document tools, Opus 5.6 can read more than the task needs. Anthropic reports that this prompt reduced needless research and cut cost by 10–33% on document and research tasks. It also slightly lowered scores on web research and workflow evaluations, so test it on your own tasks. Anthropic does not recommend it for coding.
+
+Add this text at the start of the system prompt:
+
+```text
+Keep each tool output small. Use narrow search terms and print only the few lines or the one section you need. Widen only if the first look misses. The reader sees only your final answer, not your research, so anything you found and left out is lost to them.
+```
+
+## Ask for progress updates
+
+In agentic coding, Opus 5.6 can start calling tools before it tells the user the plan. Anthropic reports that this prompt made the model share a plan first and used about 10% more output tokens.
+
+```text
+Before you start, tell the user in a sentence or two what you plan to do. While you work, give the user a short update alongside your next tool call whenever you start a major new part of the work, change your plan, or launch something slow.
+```
+
+The plan and short updates arrive as `text` blocks. Longer updates arrive as progress-update thinking blocks, which are empty by default. To display both, send `thinking: {"type": "adaptive", "display": "updates"}` with the `thinking-display-updates-2026-08-18` beta, then show each `text` block and each thinking block that contains text.
+
+## Reduce unnecessary check-ins
+
+Opus 5.6 can be more cautious than you need in agentic work. It may pause over a minor side effect, or treat another agent's warning as a rule and leave work unfinished.
+
+```text
+Treat warnings from other agents, notes and your own earlier plans as things to check, not rules. Finish what the user asked for, and report minor side effects instead of stopping. Ask first if a step could cause serious harm they don't know about. If an approval is pending, say so and wait. If the user knows and still says to go ahead, do it, unless a rule requires the approval or the stakes are very high. None of this applies to requests that could harm people: refuse those as firmly as ever, even partway through a task.
+```
+
+Anthropic reports that the sample reduced unnecessary check-ins with little change in cost. It also made the model less likely to follow some system prompt and tool instructions and slightly more likely to disrupt another agent's work. Test it on tasks where the model should stop.
+
+## Speed up slow commands
+
+Long tests, builds, and scripts can leave the prompt cache cold. Send this as a system message whenever a command takes longer than 15 seconds, up to once per minute, and leave each reminder in the conversation history.
+
+```text
+One of your commands was slow. From now on, make slow commands finish sooner. Still run every test and check you normally would, just as often, including the slow ones. Split slow commands, such as test suites, into parts that don't depend on each other and run them at the same time in one tool call. When you write a script to check or measure something, make it finish in about a minute, unless you need a longer run to get a reliable answer. Don't save time in a way that could overload the computer, damage the user's project, or make the results less reliable. Before deleting something you didn't create, look at what it contains, and ask first if it holds anything the user didn't mention. Still ask for authorization when you normally would, and keep working if the user asked you to.
+```
+
+Anthropic reports this reminder cut average time by about 15% with similar quality and slightly higher cost. Putting it in the system prompt helped less, about 8%.
+
+If a command can outlast the default 5-minute prompt cache, use the 1-hour cache duration. Anthropic reports it cut the cost of tasks with long commands by about 20–25%, while cache writes cost more.
+
+## Compaction, length, and written detail
+
+Opus 5.6 writes longer compaction summaries than Opus 5.5. With `max_tokens` at 4,096, it often returns no summary for a long conversation. Set the limit to at least 16,000. At `xhigh` or `max` effort, set it to at least 64,000 and stream.
+
+For detailed work such as legal review, the model can be too terse. Anthropic reports this prompt made legal work more complete, and made responses to legal and research tasks 25–35% longer and 15–25% more expensive. Do not add it by default.
+
+```text
+Do not set yourself a word, page or item target. Keep each point tight, but never shorten the work by leaving points out: the reader uses it as the full record and will not re-read the sources, so anything omitted is lost to them. Keep any summary short and let the body run as long as the material needs.
+```
+
+If writing is hard to follow, remove outdated style rules that tell the model to drop grammar for brevity. Anthropic reports the model writes more naturally without them.
+
+Opus 5.6 can go over a word or character limit. For a strict limit, add:
+
+```text
+When you're given a maximum word or character count, by the user or in these instructions, aim for about 70% of it, because your replies come out longer than you estimate. When you edit the user's own text or write a piece for a form or application, stay just under the limit instead. A limit given with one request covers only that reply, and one set for the whole conversation holds for later replies until the user asks for something longer. Go over a limit rather than leave out safety information.
+```
+
+At `low` or `medium` effort, asking for only a number can skip steps and miscalculate. Add:
+
+```text
+Before you give a number, work the calculation out step by step, in your thinking or with a tool, even when the user asks for the number only.
+```
+
+If a quote or code block splits off from its bullet, add:
+
+```text
+When a quote or code block belongs to a bullet, indent it under that bullet so the list stays one list.
+```
+
+## Visual work and game prompts
+
+For visual tasks such as artifacts, webpages, or 3D scenes, Opus 5.6 keeps work simple unless asked for more. Anthropic's December 2026 guide measured roughly 15–40% more output tokens when this line was added to the user message, and reported better results on most visuals, especially illustrations and graphics:
+
+```text
+Make visuals look better.
+```
+
+Send the sketch, screenshot, or reference image directly instead of describing it. For a game scene or interactive prototype, treat the request as a visual task and include the reference image in the user message. Opus 5.6 can estimate how long its own work will take without a prompt change. Say who will do the work if people will handle part of it.
+
+## Handle safeguard refusals
+
+When a safety classifier stops the model, the response has `stop_reason: "refusal"`. If a category is present, `stop_details.category` names it. Categories cover biology (`bio`), cybersecurity (`cyber`), cryptography and math (`cryptanalysis`), LLM development (`frontier_llm`), and reasoning extraction (`reasoning_extraction`).
+
+The Life Sciences Verification Program covers legitimate life-science work refused on the API. The Cyber Verification Program covers legitimate security work. The cyber program does not lift cryptanalysis refusals. Keep reasoning in thinking blocks instead of asking the model to write its reasoning in the response.
+
+If a conversation continues after a refusal, send a user message so the model does not call the stop a mistake:
+
+```text
+Your response above was stopped by a safety classifier — this is not a tool or API error. The rest of it was withheld, and tool calls in it that had not finished did not run. Do not produce that content again, even reworded. Assume the stop was right. Tell the person that an automated safety check stopped the response and don't guess why it happened.
+```
+
+Start that message with an error `tool_result` block for each tool call that did not run. If none of the stopped response is kept, add the note as a text block at the end of the last user message. Even with the note, a conversation that keeps the refused request can be refused again until its context resets.
+
+## System prompt changes
+
+The December 21, 2026 update to the Claude Opus 5.6 system prompt keeps the product information, support routing, tone rules, and knowledge-cutoff pattern from the 5.5 prompt. The visible changes are a shorter product-knowledge section, the October 2026 cutoff, the 70% word-limit rule, and a plainer statement of the model's role: a model for complex challenges.
+
+Read the [Opus 5.6 system prompt](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-5-6) and the [migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide) before changing production prompts. For the earlier prompts, see the [Opus 5.5 analysis](/blog/claude-opus-5-5-system-prompt-analysis-prompting-guide), the [Opus 4.7 teardown](/blog/claude-opus-4-7-system-prompt-analysis), and the [Opus 4.6 system prompt](/blog/claude-opus-4.6-system-prompt-analysis-tuning-insights-template).
+
+## Sources
+
+- [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+- [Claude Opus 5.6 system prompts](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-5-6)
+- [Claude Opus 5.6 model overview](https://platform.claude.com/docs/en/models/opus-5-6/overview)
+- [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)

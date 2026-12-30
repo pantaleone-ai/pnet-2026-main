@@ -190,7 +190,8 @@ export function getAiSnippetJsonLd(
       name: "Pantaleone Digital Services LLC",
       url: SITE_INFO.url,
     },
-    keywords: snippet.keywords?.join(", "),
+    keywords:
+      snippet.keywords?.join(", ") || snippet.seo?.join(", ") || undefined,
     proficiencyLevel: snippet.difficulty,
     dependencies: snippet.testedVersions?.join(", "),
   };

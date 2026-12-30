@@ -44,6 +44,14 @@ describe("middleware legacy redirects", () => {
     );
   });
 
+  it("redirects the apex host to the canonical www host in one hop", () => {
+    const response = middleware(request("/blog?ref=search", "pantaleone.net"));
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe(
+      "https://www.pantaleone.net/blog?ref=search",
+    );
+  });
+
   it("keeps dead legacy prefixes as 410 Gone", () => {
     expect(middleware(request("/p/sV248L8a")).status).toBe(410);
     expect(middleware(request("/tag/mountains")).status).toBe(410);

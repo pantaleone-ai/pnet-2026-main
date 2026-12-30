@@ -41,6 +41,13 @@ checks.push({
   critical: true,
 });
 checks.push({
+  name: "llms.txt exposes a curated topical-guides section",
+  pass:
+    has(llms, /TOPICAL_GUIDES\.map/) &&
+    has(read("lib/seo/ai-discovery.ts"), /TOPICAL_GUIDES/),
+  critical: true,
+});
+checks.push({
   name: "llms.txt uses canonical absolute URLs",
   pass:
     has(llms, /CANONICAL_ORIGIN/) &&
