@@ -59,8 +59,32 @@ function parsePayload(): SnippetEmailPayload {
   const file = arg("--payload-file");
   const envName = arg("--payload-env") ?? "SNIPPET_EMAIL_PAYLOAD";
   const raw = file ? readFileSync(resolve(file), "utf8") : process.env[envName] ?? "";
-  if (!raw.trim()) throw new Error("No snippet email payload found");
-  return JSON.parse(raw) as SnippetEmailPayload;
+  if (raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<SnippetEmailPayload> | null;
+      if (parsed && typeof parsed.from === "string" && parsed.from.trim()) {
+        return parsed as SnippetEmailPayload;
+      }
+    } catch {
+      if (file) throw new Error("Snippet email payload file is not valid JSON");
+    }
+  }
+  const inputsRaw = process.env.SNIPPET_EMAIL_INPUTS?.trim();
+  if (inputsRaw) {
+    const inputs = JSON.parse(inputsRaw) as Record<string, string | undefined>;
+    if (inputs.from) {
+      return {
+        from: inputs.from,
+        to: inputs.to ?? "",
+        subject: inputs.subject ?? "",
+        text: inputs.text ?? "",
+        html: inputs.html ?? "",
+        messageId: inputs.messageId ?? inputs.message_id ?? "",
+        date: inputs.date ?? "",
+      };
+    }
+  }
+  throw new Error("No snippet email payload found");
 }
 
 function existingSnippetSlugs(root: string): string[] {

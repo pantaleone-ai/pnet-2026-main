@@ -165,17 +165,20 @@ export async function handleEmailMessage(
   }
 
   const inbox = env.INBOX_ADDRESS ?? SNIPPET_EMAIL_ADDRESS;
+  const githubHeaders = {
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "Content-Type": "application/json",
+    "User-Agent": "pnet-snippet-inbox",
+  };
+  let dispatchError = "";
   try {
     const response = await fetchImpl(
       `https://api.github.com/repos/${env.GITHUB_REPO}/dispatches`,
       {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-          "Content-Type": "application/json",
-        },
+        headers: githubHeaders,
         body: JSON.stringify({
           event_type: "snippet-email",
           client_payload: payload,
@@ -186,17 +189,47 @@ export async function handleEmailMessage(
       const body = await response.text().catch(() => "");
       throw new Error(`GitHub dispatch ${response.status}: ${body.slice(0, 300)}`);
     }
-  } catch (error) {
-    console.error(
-      `snippet-inbox GitHub dispatch failed: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    await sendReply(
-      env,
-      sender,
-      "Snippet submission temporarily failed",
-      "The snippet email could not be handed to GitHub. Please resend it in a few minutes.",
-    );
-    return { status: "failed", code: "dispatch_failed" };
+  } catch (primaryError) {
+    dispatchError =
+      primaryError instanceof Error ? primaryError.message : String(primaryError);
+    console.error(`snippet-inbox GitHub dispatch failed: ${dispatchError}`);
+    try {
+      const fallback = await fetchImpl(
+        `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/snippet-email.yml/dispatches`,
+        {
+          method: "POST",
+          headers: githubHeaders,
+          body: JSON.stringify({
+            ref: "main",
+            inputs: {
+              from: payload.from,
+              to: payload.to,
+              subject: payload.subject,
+              text: payload.text ?? "",
+              html: payload.html ?? "",
+              message_id: payload.messageId ?? "",
+              date: payload.date ?? "",
+            },
+          }),
+        },
+      );
+      if (!fallback.ok) {
+        const body = await fallback.text().catch(() => "");
+        throw new Error(`GitHub workflow_dispatch ${fallback.status}: ${body.slice(0, 300)}`);
+      }
+      console.log("snippet-inbox fallback workflow_dispatch succeeded");
+    } catch (fallbackError) {
+      const message =
+        fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
+      console.error(`snippet-inbox GitHub fallback dispatch failed: ${message}`);
+      await sendReply(
+        env,
+        sender,
+        "Snippet submission temporarily failed",
+        "The snippet email could not be handed to GitHub. Please resend it in a few minutes.",
+      );
+      return { status: "failed", code: "dispatch_failed" };
+    }
   }
 
   await sendReply(
