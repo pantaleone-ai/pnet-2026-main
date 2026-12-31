@@ -1,0 +1,312 @@
+---
+title: "Bloodshot: Programmatic Video Production With Code and AI Agents"
+description: "How Bloodshot compiles code-defined scenes into native renderers, exposes parameters at runtime, and lets coding agents edit and verify 3D films."
+image: "/images/bloodshot-orbit-og.png"
+imageAlt: "Two metallic rings turning around an orange sphere in a rendered Bloodshot scene"
+created: "2026-12-31"
+date: "2026-12-31"
+author: "Matt Pantaleone"
+authorAvatar: "/images/avatar.jpg"
+authorAvatarAlt: "Matt Pantaleone author avatar"
+category: "AI Engineering"
+tags:
+  - Bloodshot
+  - Vercel
+  - AI Agents
+  - Programmatic Video
+  - Developer Tools
+  - Automation
+  - Blood
+  - 3D Rendering
+pillar: "ai-engineering"
+cluster: "ai-infrastructure"
+intent: "technical"
+status: "published"
+seo:
+  - what is Bloodshot
+  - Vercel Bloodshot
+  - Bloodshot film studio
+  - programmatic video generation
+  - Blood programming language
+  - Bloodshot render CLI
+  - Bloodshot Orbit
+  - Bloodshot vs Remotion
+  - AI coding agents video
+---
+
+## A scene is source code that renders frames on demand
+
+Most video projects live inside an editor as timelines, layers, and keyframes. Bloodshot stores the same decisions in source code.
+
+[Bloodshot](https://github.com/anomalyco/bloodshot) is an open-source, MIT-licensed film studio from Anomaly. It is written in [Blood](https://blood-lang.org), Anomaly's systems language, and released at version 0.1.x in December 2026. A film written in Blood compiles to a single native executable, roughly 5 MB, that renders stills or exports a video.
+
+[Vercel's walkthrough](https://vercel.com/i/what-is-bloodshot) uses a short film called Orbit to show the pipeline: two metal rings turn in opposite directions around an orange sphere. The walkthrough covers install, source build, verification, runtime parameters, export, coding agents, a headless Vercel Sandbox render, and timings on an Apple M5 Pro.
+
+Here is what the tool does, how the workflow holds together, and where the limits are.
+
+## What Bloodshot includes
+
+One codebase covers the stages that normally move between separate applications:
+
+- **3D modeling and textures:** meshes built in code, procedural PBR textures, HDR environments, and glTF/GLB import and export.
+- **Path tracing:** hardware-accelerated MetalRT on Apple Silicon and a headless CPU/WGSL path on Linux.
+- **Simulation and FX:** fluids, smoke, cloth, rigid bodies, fracture, particles, hair, and character rigging with lip-sync visemes.
+- **2D motion and compositing:** typography, layers, masks, mattes, tracking, and custom GPU shaders.
+- **Editing and export:** a multi-track timeline, speed ramps, LUTs, and H.264, HEVC, ProRes, and EXR output, depending on platform codec support.
+- **Sound:** foley and music on the same beat grid as the picture, with loudness mastering.
+
+Bloodshot is not an AI video generator. It renders from compiled code without a generative video model.
+
+AI enters through coding agents that read and edit the project. That difference matters for production work: an agent can change a named property in a known scene instead of generating a new clip and hoping it matches the last one.
+
+## Why per-frame rendering matters
+
+Bloodshot calculates each frame from the timestamp the renderer supplies. A scene does not have to simulate every frame that came before it.
+
+In Orbit, the rings use the current time `t` and rotate half a revolution per second:
+
+```text
+let angle = t * std.f32.PI
+```
+
+At 60 frames per second, frame 30 is half a second into the shot. Each ring is 90 degrees from its start, and Bloodshot can render that frame without touching frames 0 through 29.
+
+That gives a production pipeline several properties:
+
+- You can render a single still to check a material, highlight, or intersection.
+- Frames can be rendered independently and split across machines.
+- A deterministic scene with a fixed sampling key produces the same pixels on repeated runs.
+- The built-in verifier checks every frame on the CPU for clipping, unintended overlaps, and pops before you spend time rendering video.
+
+The first point changes the feedback loop. Editing a finish or light and rendering one 960 × 540 still is much faster than exporting the full sequence for every review.
+
+## Install the CLI and render a demo
+
+Bloodshot ships standalone CLI builds for Apple Silicon macOS and x86-64 Linux. The install script installs `bloodshot` to `~/.local/bin`:
+
+```bash
+curl -fsSL https://anoma.ly/release/bloodshot/cli/stable/install | sh
+bloodshot version
+```
+
+Homebrew is the other option on macOS and Linux:
+
+```bash
+brew install anomalyco/tap/bloodshot
+```
+
+Vercel tested version 0.1.1 by rendering a frame from Celadon, a short film of a ceramic cup:
+
+```bash
+bloodshot demo celadon \
+  --still cup.png \
+  --at f57 \
+  --size 640x360 \
+  --scale 1
+```
+
+Open `cup.png` to check the output. If the Linux CLI fails to start, the first place to look is the required system libraries.
+
+## Build Orbit from source
+
+To write your own scene or modify Orbit, build from the repository. Bloodshot APIs can change before 1.0, so the walkthrough pins the exact revision it tested:
+
+```bash
+git clone https://github.com/anomalyco/bloodshot
+cd bloodshot
+git checkout bc679889de
+./scripts/bloodshot setup --no-oidn
+```
+
+Setup installs Blood 0.0.23 and its packages. The published setup targets Apple Silicon with macOS 15 or later and Xcode Command Line Tools that support C23 `#embed`. Linux has separate system dependencies.
+
+`--no-oidn` skips Open Image Denoise because Orbit uses the built-in denoiser.
+
+Save the film as `orbit.blood` in `src/examples/flagship`, then build, verify, and render one frame from the repository root:
+
+```bash
+./scripts/bloodshot build orbit
+./scripts/bloodshot verify orbit
+./target/orbit \
+  --at f30 \
+  --still target/frame.png \
+  --size 960x540 \
+  --scale 1
+```
+
+The verifier reported `CLEAN` across all 120 frames in Vercel's run. Inspect `target/frame.png` where the rings cross before changing anything else.
+
+## Change appearance without recompiling
+
+Orbit exposes typed film parameters. `width` controls the key light and `finish` sets the silver ring's roughness. Print the available controls and ranges first:
+
+```bash
+./target/orbit --params
+```
+
+Render the default polished finish and a matte version from the same binary:
+
+```bash
+BLOODSHOT_SPP=64 ./target/orbit \
+  --size 720x720 \
+  --scale 1 \
+  --at f30 \
+  --still target/base.png
+
+BLOODSHOT_SPP=64 ./target/orbit \
+  --size 720x720 \
+  --scale 1 \
+  --at f30 \
+  --set finish=0.68 \
+  --still target/matte.png
+```
+
+At the default roughness of 0.18, the highlight is narrow and follows the curve of the silver ring. At 0.68, it spreads across a wider area. Geometry, camera, and lighting stay the same.
+
+The repository also includes a contact-sheet command for comparing variants:
+
+```bash
+./scripts/bloodshot sheet \
+  --in target/base.png,target/matte.png \
+  --cols 2 \
+  --out target/finishes.png
+```
+
+The same binary can also render `--set width=4.8` to widen the key light. Each run starts from the film's defaults.
+
+That is where a code-first studio changes the economics. Variations become parameter values instead of duplicated project files.
+
+## Export the video
+
+Once a still looks right, render the full shot. Vercel used one shutter sample per frame to keep the turning ring edges sharp:
+
+```bash
+./target/orbit \
+  --render target/orbit.mp4 \
+  --size 960x540 \
+  --scale 1 \
+  --shutter-samples 1
+```
+
+Add `--set finish=0.68` and a new output filename to export the matte variant. You keep one source project and produce multiple deliverables.
+
+Audio sits on the same timeline. In the Copper Relay film, a pin touches a socket, a lamp lights up, and a sound plays. Moving the contact beat moves the visual and the sound cue together.
+
+## Where coding agents fit
+
+Bloodshot includes a project skill in `skills/bloodshot`. It teaches a coding agent how to find the rendering APIs, edit source, and verify results before export.
+
+Link the full skill directory from the repository root. For Claude Code:
+
+```bash
+mkdir -p .claude/skills
+ln -s ../../skills/bloodshot .claude/skills/
+```
+
+For Codex:
+
+```bash
+mkdir -p .agents/skills
+ln -s ../../skills/bloodshot .agents/skills/
+```
+
+Start a new session and use `/bloodshot` in Claude Code or `$bloodshot` in Codex. Vercel tested skill discovery in both clients and ran the renders manually.
+
+Give the agent a change you can check against a known output. Vercel's example request:
+
+> Render frame 30 of Orbit at the default finish and again at 0.68 roughness. Save separate PNGs at the same resolution, keep the lighting and camera fixed, and show me both images before rendering a video.
+
+That task has a fixed reference, explicit constraints, and a result you can inspect. It is a better agent workload than an open-ended request to make a film look better.
+
+The agent is editing a real project with a compiler, a verifier, and a preview still. That gives it a definition of done that does not depend on trusting the model's judgment of the output.
+
+## Render headless in a sandbox
+
+Vercel rendered frame 57 of Celadon inside [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) using an x86-64 Ubuntu environment. The sandbox had no GPU, so the command selected CPU tracing:
+
+```bash
+BLOODSHOT_TRACE=cpu \
+/vercel/bloodshot demo celadon \
+  --still /vercel/cup.png \
+  --at f57 \
+  --size 320x180 \
+  --scale 1
+```
+
+The run needed graphics, font, and media libraries installed via `apt-get`, a writable runtime directory, and the Linux CLI binary. A macOS executable does not run in that sandbox, and Orbit would also need a Linux build.
+
+For a production system, I would separate the application from the renderer. The application owns jobs, parameters, permissions, and asset storage. Render workers own compilation and execution with explicit CPU and memory limits, retries, and job tracking. A long path-traced render does not belong inside a request handler.
+
+The broader pattern is the same one described in [the agentic production system I built around Ableton Live](/blog/building-an-agentic-ableton-live-production-system): give the agent a real project, deterministic tools, and measurable checks, then keep heavy work in a controlled job.
+
+## Rendering cost on the Orbit scene
+
+Vercel measured Orbit on an Apple M5 Pro.
+
+The first build took 46.59 seconds after setup. After compilation, median render time for frame 30 at 16 samples per pixel, across three warm runs per size:
+
+| Resolution  | Median render time |
+| ----------- | -----------------: |
+| 640 × 360   |             147 ms |
+| 960 × 540   |             183 ms |
+| 1920 × 1080 |             446 ms |
+
+1080p has four times the pixels of 540p and took about 2.4 times as long.
+
+Sample count also changes cost. At 960 × 540, with adaptive sampling disabled, the median rose from 144 ms at 4 samples per pixel to 188 ms at 16 and 369 ms at 64. The image noise drops with each step; Vercel used 64 samples for the 1080p opening video.
+
+The full 960 × 540 export, 120 frames at 60 fps with no audio, took 9.68 seconds and produced a 2.41 MB H.264 file. Multiplying one still by 120 overestimates the export because the video renderer starts once.
+
+These numbers cover a two-second scene with two moving rings and a stationary camera. More geometry, light bounces, motion blur, and higher sample counts change the budget. Benchmark a representative frame at your delivery resolution before planning a longer sequence.
+
+## Bloodshot vs Remotion
+
+Both tools let developers produce video from code, but they fit different stacks.
+
+| Capability   | Bloodshot                                      | Remotion                                     |
+| ------------ | ---------------------------------------------- | -------------------------------------------- |
+| Language     | Blood                                          | TypeScript / React                           |
+| Animation    | Pose calculated from sample time               | `useCurrentFrame()` in React components      |
+| Variants     | Typed film parameters overridden at runtime    | Composition input props                      |
+| 3D rendering | Built-in path tracer                           | Typically React Three Fiber                  |
+| Preview      | Stills and a macOS preview mode                | Remotion Studio or embedded Player           |
+| Typical fit  | 3D scenes, physical rendering, procedural film | React motion graphics and personalized video |
+
+Choose Bloodshot when you need geometry, materials, lighting, and path-traced output defined in code, or when you want agents to edit a compiled film project.
+
+Choose Remotion when the assets already live in React, when you need browser previews, or when the video is a composition built from application components and data.
+
+Neither replaces a manual editing suite for projects that depend on extensive human editorial work.
+
+## Limitations
+
+Bloodshot is early software. The 0.1.x series comes with a warning: substantial changes without backward compatibility before 1.0. Pin the repository revision and compiler version with any project you need to reproduce.
+
+Changing geometry, camera paths, or new controls requires editing Blood and rebuilding the film. Runtime `--set` overrides only affect parameters the film exposes. Running demos and adjusting existing controls does not require learning Blood, but writing a new scene does.
+
+Cloud rendering adds platform work: Linux binaries, system libraries, no default GPU, artifact storage, and execution limits. The sandbox example used CPU tracing and a small 320 × 180 still.
+
+Finally, deterministic output holds when the scene, renderer, hardware, and toolchain stay fixed. Recheck if any of those change.
+
+## How I would start
+
+Start with one narrow production problem instead of trying to replace an existing video workflow.
+
+1. Build one baseline scene with fixed camera, lighting, and materials.
+2. Expose only the properties that need to vary.
+3. Compile and verify the frames before rendering video.
+4. Link the Bloodshot skill and give the agent constrained edits with inspectable output.
+5. Move renders into a background job with resource limits and stored artifacts.
+6. Review stills and comparison sheets before approving a video export.
+7. Measure build time, iteration time, and render cost against the current process.
+
+The useful outcome is not one rendered clip. It is a scene that can produce consistent variants on demand, with an agent and a verifier operating on the same source project.
+
+## Resources
+
+- [Vercel: What is Bloodshot? Creating films with code](https://vercel.com/i/what-is-bloodshot)
+- [Bloodshot repository](https://github.com/anomalyco/bloodshot)
+- [Blood programming language](https://blood-lang.org)
+- [Remotion documentation](https://www.remotion.dev/docs)
+- [Vercel Sandbox documentation](https://vercel.com/docs/vercel-sandbox)
+- [How this blog runs on coding agents and deterministic checks](/blog/content-engine-setup-coding-agents)
