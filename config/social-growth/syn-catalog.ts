@@ -3535,4 +3535,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "surface sculptural abstraction prismatic discs 99847290",
     format: "avif",
   },
+  {
+    id: "2026-11-10-dappled-conceptual-minimalism-calligraphic-beams-35049288",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-10-dappled-conceptual-minimalism-calligraphic-beams-35049288.avif",
+    firstSeen: "2026-11-10",
+    descriptor: "dappled conceptual minimalism calligraphic beams 35049288",
+    format: "avif",
+  },
+  {
+    id: "2026-11-11-mass-architectural-abstraction-black-square-97935719",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-mass-architectural-abstraction-black-square-97935719.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "mass architectural abstraction black square 97935719",
+    format: "avif",
+  },
+  {
+    id: "2026-11-11-punctuates-monochromatic-study-hovering-rectangles-56664015",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-punctuates-monochromatic-study-hovering-rectangles-56664015.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "punctuates monochromatic study hovering rectangles 56664015",
+    format: "avif",
+  },
 ];
