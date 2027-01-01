@@ -3559,4 +3559,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "punctuates monochromatic study hovering rectangles 56664015",
     format: "avif",
   },
+  {
+    id: "2026-11-11-mineral-brutalist-abstraction-concentric-arcs-25705868",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-mineral-brutalist-abstraction-concentric-arcs-25705868.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "mineral brutalist abstraction concentric arcs 25705868",
+    format: "avif",
+  },
+  {
+    id: "2026-11-11-ambient-architectural-abstraction-stacked-slabs-57362069",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-ambient-architectural-abstraction-stacked-slabs-57362069.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "ambient architectural abstraction stacked slabs 57362069",
+    format: "avif",
+  },
+  {
+    id: "2026-11-11-breathes-topological-abstraction-nested-squares-62935409",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-breathes-topological-abstraction-nested-squares-62935409.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "breathes topological abstraction nested squares 62935409",
+    format: "avif",
+  },
 ];
