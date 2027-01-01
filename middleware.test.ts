@@ -44,6 +44,13 @@ describe("middleware legacy redirects", () => {
     );
   });
 
+  it("redirects renamed snippet slugs to the new slug", () => {
+    expectRedirect(
+      "/ai-snippets/upsert-a-record-in-ai-engineering",
+      "https://www.pantaleone.net/ai-snippets/meta-muse-video-2-is-a-gamechanger",
+    );
+  });
+
   it("redirects the apex host to the canonical www host in one hop", () => {
     const response = middleware(request("/blog?ref=search", "pantaleone.net"));
     expect(response.status).toBe(301);

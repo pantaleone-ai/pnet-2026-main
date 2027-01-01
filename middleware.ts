@@ -74,6 +74,11 @@ const REMOVED_BLOG_DESTINATIONS: Record<string, string> = {
   "/blog/ai-agent-vs-traditional-automation": "/blog/ai-agent-workflows",
 };
 
+const RENAMED_SNIPPET_DESTINATIONS: Record<string, string> = {
+  "/ai-snippets/upsert-a-record-in-ai-engineering":
+    "/ai-snippets/meta-muse-video-2-is-a-gamechanger",
+};
+
 /**
  * Legacy paths that DO have a true equivalent. Returns the destination
  * pathname, or null when the path is not a legacy redirect.
@@ -110,6 +115,8 @@ function getLegacyDestination(pathname: string): string | null {
   }
   const removedBlogDestination = REMOVED_BLOG_DESTINATIONS[normalized];
   if (removedBlogDestination) return removedBlogDestination;
+  const renamedSnippetDestination = RENAMED_SNIPPET_DESTINATIONS[normalized];
+  if (renamedSnippetDestination) return renamedSnippetDestination;
   // Projects consolidation (2026-10-24): /apps is the single canonical
   // portfolio page. No /projects/[slug] detail routes ever existed — only
   // the /projects index — so every legacy path maps to /apps.
