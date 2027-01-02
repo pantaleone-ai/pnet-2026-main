@@ -3583,4 +3583,28 @@ export const SYN_CATALOG: CatalogArtwork[] = [
     descriptor: "breathes topological abstraction nested squares 62935409",
     format: "avif",
   },
+  {
+    id: "2026-11-11-filaments-material-study-branching-73690467",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-filaments-material-study-branching-73690467.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "filaments material study branching 73690467",
+    format: "avif",
+  },
+  {
+    id: "2026-11-11-interrupts-organic-abstraction-cellular-forms-69190518",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-interrupts-organic-abstraction-cellular-forms-69190518.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "interrupts organic abstraction cellular forms 69190518",
+    format: "avif",
+  },
+  {
+    id: "2026-11-11-cascade-color-field-staircase-96766838",
+    imageUrl:
+      "https://api.synthetic.pics/image/2026-11-11-cascade-color-field-staircase-96766838.avif",
+    firstSeen: "2026-11-11",
+    descriptor: "cascade color field staircase 96766838",
+    format: "avif",
+  },
 ];
